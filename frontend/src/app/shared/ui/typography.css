@@ -60,3 +60,9 @@ html:root {
   h5 { font-size: var(--text-h5-size); font-weight: var(--text-h5-weight); }
   h6 { font-size: var(--text-h6-size); font-weight: var(--text-h6-weight); }
 }
+
+@media (min-width: 768px) {
+  html {
+    font-size: 14px;
+  }
+}
