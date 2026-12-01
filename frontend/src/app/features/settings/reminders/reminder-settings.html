@@ -45,9 +45,9 @@
       <p class="m-0 text-xs text-gray-500">{{ 'reminders.settings.textsHint' | transloco }}</p>
 
       @if (canEdit()) {
-        <div class="flex justify-end">
+        <app-settings-actions>
           <p-button type="button" [label]="'common.save' | transloco" [loading]="saving()" (onClick)="save()" />
-        </div>
+        </app-settings-actions>
       } @else {
         <p class="m-0 text-sm text-gray-500">{{ 'reminders.settings.adminOnly' | transloco }}</p>
       }

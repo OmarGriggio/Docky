@@ -7,6 +7,8 @@
     </main>
   </div>
 </div>
+<!-- Paramètres, a modal over the page above (features/settings/settings-link.ts). -->
+<router-outlet name="modal" />
 <app-demo-banner />
 <!-- NotificationService's messages. @defer: the toast's own code stays out of
      the initial bundle, loaded right after the first render (not on idle - a

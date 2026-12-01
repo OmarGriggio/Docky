@@ -1,4 +1,3 @@
-import { PageTitleService } from '../../../shared/services/page-title.service';
 import { ReminderLevel } from '../../../shared/models/reminder';
 import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -31,6 +30,8 @@ import { DocumentStylePicker } from '../../../shared/components/document-style-p
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog';
 import { DOCUMENT_PLACEHOLDERS, placeholderToken, REMINDER_PLACEHOLDERS } from '../../../shared/utils/display';
 import { BreakpointService } from '../../../shared/services/breakpoint.service';
+import { settingsLink } from '../settings-link';
+import { SettingsActions } from '../settings-actions';
 
 // An early payment discount with no number of days to pay within means
 // nothing - the days are required as soon as there's a rate (the backend
@@ -51,11 +52,12 @@ const earlyPaymentDaysRequired: ValidatorFn = (group: AbstractControl): Validati
   standalone: true,
   imports: [
     ReactiveFormsModule, FormsModule, SelectButton, Checkbox, RouterLink, Card, Button, InputText, InputNumber, Textarea, FloatLabel, FileUpload,
-    Tabs, TabList, Tab, TabPanels, TabPanel, TabIndentDirective, TextStyleToolbar, DocumentStylePicker, ConfirmDialogComponent, TranslocoPipe,
+    Tabs, TabList, Tab, TabPanels, TabPanel, TabIndentDirective, TextStyleToolbar, DocumentStylePicker, ConfirmDialogComponent, TranslocoPipe, SettingsActions,
   ],
   templateUrl: './template-editor.html',
 })
 export class TemplateEditor implements OnInit {
+  readonly settingsLink = settingsLink;
 
   private fb = inject(FormBuilder);
   private route = inject(ActivatedRoute);
@@ -213,9 +215,6 @@ export class TemplateEditor implements OnInit {
   // The PDF itself, for "open in a new tab" (a phone can't show it inline).
   previewHref = computed(() => this.previewObjectUrl());
 
-  // Its tab in the header named after the template.
-  private setTabTitle = inject(PageTitleService).forCurrentPage();
-
   constructor() {
     // An element spotted that the layout now picked doesn't print: no longer spotted.
     effect(() => {
@@ -280,7 +279,6 @@ export class TemplateEditor implements OnInit {
 
   private fill(template: Template): void {
     this.template.set(template);
-    this.setTabTitle(template.name);
     this.palette.set(template.palette ?? []);
     this.elementColors.set(template.element_colors ?? {});
     this.form.reset({

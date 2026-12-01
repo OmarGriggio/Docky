@@ -1,21 +1,30 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { Menu } from 'primeng/menu';
-import { MenuItem } from 'primeng/api';
-import { translateSignal } from '@jsverse/transloco';
+import { Component, computed, DestroyRef, HostListener, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { TranslocoPipe, translateSignal } from '@jsverse/transloco';
+import { CLOSE_SETTINGS, settingsLink } from './settings-link';
 import { AuthService } from '../auth/auth.service';
 import { PermissionService } from '../../shared/services/permission.service';
 
-// Layout for the whole /settings section, not just a landing page: this
-// component wraps every sub-page (templates, users, uitest...) via the child
-// routes in app.routes.ts, so the menu below stays visible across all of
-// them instead of being left behind after the first navigation. The
+// One entry of its menu - a page of Paramètres (settings-link.ts).
+interface SettingsItem {
+  label: string;
+  icon: string;
+  link: unknown[];
+}
+
+// Paramètres, a large modal over the current page (the router's `modal`
+// outlet - see settings-link.ts): its pages' menu on the left, the page on
+// the right, both scrolling on their own; the page under it stays as it was
+// and doesn't scroll meanwhile. Closed by its × or Escape (not a click
+// outside: a form half filled in would be lost). This component wraps every
+// sub-page (templates, users, uitest...) via the child routes in
+// app.routes.ts, so the menu stays visible across all of them. The
 // company's own data form ("Profil") is a separate page, /profile - see
 // nav-bar.html's account popup for how the two are reached.
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [Menu, RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe],
   templateUrl: './settings.html',
 })
 export class Settings {
@@ -23,6 +32,26 @@ export class Settings {
   private authService = inject(AuthService);
   private permissions = inject(PermissionService);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
+
+  constructor() {
+    // The page under the modal doesn't scroll while it's open.
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    inject(DestroyRef).onDestroy(() => document.body.style.overflow = previous);
+  }
+
+  close(): void {
+    void this.router.navigate(CLOSE_SETTINGS);
+  }
+
+  // Escape closes it - unless a dialog of its own is open (Escape is that dialog's).
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (!document.querySelector('.p-dialog-mask')) {
+      this.close();
+    }
+  }
 
   // A page whose route data says `wide` (the template editor and its
   // preview) takes the whole width instead of the usual 900px column.
@@ -51,20 +80,20 @@ export class Settings {
   private loginHistoryLabel = translateSignal('settings.loginHistory');
   private errorsLabel = translateSignal('settings.errors');
 
-  items = computed<MenuItem[]>(() => {
-    const menu: MenuItem[] = [
-      { label: this.documentTemplatesLabel(), icon: 'pi pi-file-edit', routerLink: '/settings/templates' },
-      { label: this.numberingLabel(), icon: 'pi pi-hashtag', routerLink: '/settings/numbering' },
+  items = computed<SettingsItem[]>(() => {
+    const menu: SettingsItem[] = [
+      { label: this.documentTemplatesLabel(), icon: 'pi pi-file-edit', link: settingsLink('templates') },
+      { label: this.numberingLabel(), icon: 'pi pi-hashtag', link: settingsLink('numbering') },
       // The reminder levels are the invoices' - an employee who can't read those doesn't see them.
       ...(this.permissions.can('invoices', 'READ')
-        ? [{ label: this.remindersLabel(), icon: 'pi pi-bell', routerLink: '/settings/reminders' }]
+        ? [{ label: this.remindersLabel(), icon: 'pi pi-bell', link: settingsLink('reminders') }]
         : []),
-      { label: this.languageLabel(), icon: 'pi pi-language', routerLink: '/settings/language' },
+      { label: this.languageLabel(), icon: 'pi pi-language', link: settingsLink('language') },
     ];
 
     // The company's admin sets what its employees may do.
     if (this.authService.isAdmin() || this.isPlatformAdmin()) {
-      menu.splice(menu.length - 1, 0, { label: this.permissionsLabel(), icon: 'pi pi-lock', routerLink: '/settings/permissions' });
+      menu.splice(menu.length - 1, 0, { label: this.permissionsLabel(), icon: 'pi pi-lock', link: settingsLink('permissions') });
     }
 
     // User management was centralized to PLATFORM_ADMIN only (see
@@ -74,12 +103,12 @@ export class Settings {
     // developer's page, nothing a company's own admin needs.
     if (this.isPlatformAdmin()) {
       menu.push(
-        { label: this.uiKitLabel(), icon: 'pi pi-palette', routerLink: '/settings/uitest' },
-        { label: this.companiesLabel(), icon: 'pi pi-sitemap', routerLink: '/settings/companies' },
-        { label: this.usersLabel(), icon: 'pi pi-users', routerLink: '/settings/users' },
-        { label: this.newUserLabel(), icon: 'pi pi-user-plus', routerLink: '/settings/users/new' },
-        { label: this.loginHistoryLabel(), icon: 'pi pi-history', routerLink: '/settings/login-history' },
-        { label: this.errorsLabel(), icon: 'pi pi-exclamation-triangle', routerLink: '/settings/errors' },
+        { label: this.uiKitLabel(), icon: 'pi pi-palette', link: settingsLink('uitest') },
+        { label: this.companiesLabel(), icon: 'pi pi-sitemap', link: settingsLink('companies') },
+        { label: this.usersLabel(), icon: 'pi pi-users', link: settingsLink('users') },
+        { label: this.newUserLabel(), icon: 'pi pi-user-plus', link: settingsLink('users', 'new') },
+        { label: this.loginHistoryLabel(), icon: 'pi pi-history', link: settingsLink('login-history') },
+        { label: this.errorsLabel(), icon: 'pi pi-exclamation-triangle', link: settingsLink('errors') },
       );
     }
 

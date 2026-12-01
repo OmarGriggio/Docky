@@ -74,7 +74,7 @@
           </span>
         </summary>
         <div [class]="accountMenuClasses()">
-          <a routerLink="/settings" [class]="accountItemClasses()" [title]="'nav.settings' | transloco" (click)="accountGroup.open = false">
+          <a [routerLink]="settingsLink()" [class]="accountItemClasses()" [title]="'nav.settings' | transloco" (click)="accountGroup.open = false">
             <i class="pi pi-cog"></i>@if (expanded()) {{{ 'nav.settings' | transloco }}}
           </a>
           <a routerLink="/profile" [class]="accountItemClasses()" [title]="'nav.profile' | transloco" (click)="accountGroup.open = false">

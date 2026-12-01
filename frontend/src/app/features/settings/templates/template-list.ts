@@ -10,6 +10,7 @@ import { LAYOUT_LABELS, Template } from '../../../shared/models/template';
 import { AuthService } from '../../auth/auth.service';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog';
+import { settingsLink } from '../settings-link';
 
 // Paramètres > Modèles: the company's document templates - each a look
 // (layout, font, colors, header image) and the texts and conditions a new
@@ -60,7 +61,7 @@ export class TemplateList implements OnInit {
   }
 
   open(template: Template): void {
-    this.router.navigate(['/settings/templates', template.id]);
+    this.router.navigate(settingsLink('templates', template.id));
   }
 
   // A new template starts from the default one's texts and conditions on the

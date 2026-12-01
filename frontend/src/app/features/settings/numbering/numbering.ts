@@ -10,6 +10,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../auth/auth.service';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { NumberedType, NumberingService } from './numbering.service';
+import { SettingsActions } from '../settings-actions';
 
 // Each type's section title.
 const TYPE_LABELS: Record<NumberedType, string> = {
@@ -43,7 +44,7 @@ const PREVIEW_DELAY = 300;
 @Component({
   selector: 'app-numbering',
   standalone: true,
-  imports: [FormsModule, Card, Button, InputText, InputNumber, TranslocoPipe],
+  imports: [SettingsActions, FormsModule, Card, Button, InputText, InputNumber, TranslocoPipe],
   templateUrl: './numbering.html',
 })
 export class Numbering implements OnInit {

@@ -125,7 +125,7 @@
           <i class="pi pi-palette text-green-700 mt-0.5"></i>
           <p class="m-0 text-sm text-gray-600">
             {{ 'profile.templatesMoved' | transloco }}
-            <a routerLink="/settings/templates" class="text-green-700 hover:underline">{{ 'profile.templatesLink' | transloco }}</a>
+            <a [routerLink]="settingsLink('templates')" class="text-green-700 hover:underline">{{ 'profile.templatesLink' | transloco }}</a>
           </p>
         </div>
 

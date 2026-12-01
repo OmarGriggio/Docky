@@ -5,7 +5,7 @@ import { filter } from 'rxjs';
 import { MenuItem } from 'primeng/api';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../features/auth/auth.service';
-import { PageTitleService } from '../services/page-title.service';
+import { pageKeyOf, PageTitleService } from '../services/page-title.service';
 
 // A route's `data.breadcrumb` (see app.routes.ts): a plain label, or a
 // function for the pages whose label depends on the URL (a query param, a
@@ -23,9 +23,13 @@ interface PageTab {
   title?: string;
   path: string;
   queryParams: Record<string, string>;
-  // The full URL - what makes two tabs "the same page".
+  // The full URL but a modal (pageKeyOf) - what makes two tabs "the same
+  // page". Paramètres, a modal over the page, never opens a tab.
   key: string;
 }
+
+const primaryChildOf = (route: ActivatedRouteSnapshot): ActivatedRouteSnapshot | undefined =>
+  route.children.find(child => child.outlet === 'primary');
 
 // Persisted per browser tab, so a reload keeps the tabs.
 const TABS_KEY = 'docky_page_tabs';
@@ -56,7 +60,7 @@ export class Header {
   isAuthenticated = inject(AuthService).isAuthenticated;
 
   tabs = signal<PageTab[]>(this.loadTabs());
-  activeKey = signal<string>(this.router.url);
+  activeKey = signal<string>(pageKeyOf(this.router, this.router.url));
 
   // Each tab with the text it shows.
   shownTabs = computed(() => {
@@ -108,7 +112,7 @@ export class Header {
 
   private record(): void {
     const label = this.currentLabel();
-    const url = this.router.url;
+    const url = pageKeyOf(this.router, this.router.url);
     this.activeKey.set(url);
 
     if (label === null) {
@@ -138,7 +142,8 @@ export class Header {
     // the router also sets replaceUrl on back/forward and the first navigation.
     const navigation = this.router.lastSuccessfulNavigation();
     const replaced = navigation?.extras.state?.['replaceTrail'] === true;
-    const previousKey = navigation?.previousNavigation?.finalUrl?.toString();
+    const previousFinal = navigation?.previousNavigation?.finalUrl;
+    const previousKey = previousFinal ? pageKeyOf(this.router, previousFinal) : undefined;
     const replacedIndex = replaced ? tabs.findIndex(item => item.key === previousKey) : -1;
     let next = replacedIndex >= 0
       ? tabs.map((item, index) => index === replacedIndex ? tab : item)
@@ -153,8 +158,9 @@ export class Header {
   // The last label the active route chain declares (see RouteBreadcrumb).
   private currentLabel(): string | null {
     let leaf: ActivatedRouteSnapshot = this.router.routerState.snapshot.root;
-    while (leaf.firstChild) {
-      leaf = leaf.firstChild;
+    // Down the primary outlet only - the modal one (Paramètres) isn't the page.
+    for (let child = primaryChildOf(leaf); child; child = primaryChildOf(leaf)) {
+      leaf = child;
     }
 
     let label: string | null = null;

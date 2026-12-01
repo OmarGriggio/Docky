@@ -57,9 +57,9 @@
       }
 
       @if (canEdit()) {
-        <div class="flex justify-end">
+        <app-settings-actions>
           <p-button type="button" [label]="'common.save' | transloco" [loading]="saving()" [disabled]="hasError()" (onClick)="save()" />
-        </div>
+        </app-settings-actions>
       } @else {
         <p class="m-0 text-sm text-gray-500">{{ 'settings.numbering.adminOnly' | transloco }}</p>
       }

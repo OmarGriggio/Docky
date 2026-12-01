@@ -16,8 +16,10 @@ const LANDING_PAGES: { module: PermissionModule; path: string; queryParams?: Rec
 
 const firstAllowedPage = (permissions: PermissionService, router: Router): UrlTree => {
   const page = LANDING_PAGES.find(candidate => permissions.can(candidate.module));
-  // Nothing at all: the settings, open to everyone (the language).
-  return page ? router.createUrlTree([page.path], { queryParams: page.queryParams }) : router.createUrlTree(['/settings/language']);
+  // Nothing at all: the profile, with Paramètres > Langue open over it - both open to everyone.
+  return page
+    ? router.createUrlTree([page.path], { queryParams: page.queryParams })
+    : router.createUrlTree(['/', { outlets: { primary: ['profile'], modal: ['settings', 'language'] } }]);
 };
 
 // A quote or invoice page's module comes from its ?type= - either for a

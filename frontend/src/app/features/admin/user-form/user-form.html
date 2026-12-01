@@ -34,10 +34,10 @@
         <p class="ui-form__full user-form-error">{{ errorMessage() }}</p>
       }
 
-      <div class="ui-form__actions">
+      <app-settings-actions>
         <p-button type="button" label="Annuler" severity="secondary" (onClick)="cancel()" />
         <p-button type="submit" label="Créer" />
-      </div>
+      </app-settings-actions>
     </form>
   </p-card>
 </div>

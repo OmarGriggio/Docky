@@ -9,6 +9,7 @@ import { TranslocoPipe, translateSignal } from '@jsverse/transloco';
 import { environment } from '../../../../environments/environment';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { AccessLevel, PERMISSION_MODULES, PermissionModule, Permissions } from '../../../shared/services/permission.service';
+import { SettingsActions } from '../settings-actions';
 
 const API_BASE = environment.apiUrl;
 
@@ -19,7 +20,7 @@ const API_BASE = environment.apiUrl;
 @Component({
   selector: 'app-employee-permissions',
   standalone: true,
-  imports: [FormsModule, Card, Button, SelectButton, ToggleSwitch, TranslocoPipe],
+  imports: [SettingsActions, FormsModule, Card, Button, SelectButton, ToggleSwitch, TranslocoPipe],
   templateUrl: './employee-permissions.html',
 })
 export class EmployeePermissions implements OnInit {

@@ -4,6 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { AuthService } from '../../features/auth/auth.service';
 import { PermissionModule, PermissionService } from '../services/permission.service';
 import { APP_VERSION } from '../version';
+import { settingsLink } from '../../features/settings/settings-link';
 
 // Each link shown only to someone allowed to read its module - an admin
 // always, an employee per Paramètres > Droits des employés (PermissionService).
@@ -33,6 +34,7 @@ const NAV_EXPANDED_KEY = 'docky_nav_expanded';
   styleUrl: './nav-bar.css'
 })
 export class NavBar {
+  readonly settingsLink = settingsLink;
 
   private authService = inject(AuthService);
   private permissionService = inject(PermissionService);
@@ -108,7 +110,7 @@ export class NavBar {
   // platform admin's own company/token.
   returnToPlatformView(): void {
     this.authService.returnToPlatformView();
-    this.router.navigate(['/settings/companies']);
+    this.router.navigate(settingsLink('companies'));
   }
 
   // A flyout is a plain <details>/<summary> (see nav-bar.html - no PrimeNG

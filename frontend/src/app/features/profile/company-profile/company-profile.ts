@@ -18,6 +18,7 @@ import { splitPostalCodeCity } from '../../../shared/utils/postal-code-search';
 import { InvoicingReadinessBanner } from '../../../shared/components/invoicing-readiness-banner/invoicing-readiness-banner';
 import { Company } from '../../../shared/models/company';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog';
+import { settingsLink } from '../../settings/settings-link';
 
 @Component({
   selector: 'app-company-profile',
@@ -27,6 +28,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
   styleUrl: './company-profile.css',
 })
 export class CompanyProfile implements OnInit {
+  readonly settingsLink = settingsLink;
 
   private fb = inject(FormBuilder);
   private companyService = inject(CompanyService);

@@ -4,7 +4,7 @@
 <p-card styleClass="ui-card--elevated profile-card">
   <ng-template #title>
     <div class="flex items-center gap-2">
-      <a routerLink="/settings/templates" class="text-gray-500 hover:text-gray-800" [attr.aria-label]="'templates.back' | transloco"><i class="pi pi-arrow-left"></i></a>
+      <a [routerLink]="settingsLink('templates')" class="text-gray-500 hover:text-gray-800" [attr.aria-label]="'templates.back' | transloco"><i class="pi pi-arrow-left"></i></a>
       <span>{{ template()?.name ?? ('templates.title' | transloco) }}</span>
       @if (template()?.is_default) {
         <span class="text-xs font-normal rounded-full bg-green-100 text-green-800 px-2 py-0.5">{{ 'templates.default' | transloco }}</span>
@@ -276,9 +276,9 @@
         <p class="ui-form__full profile-error">{{ errorMessage() }}</p>
       }
       @if (canManage()) {
-        <div class="ui-form__actions">
+        <app-settings-actions>
           <p-button type="submit" [loading]="saving()" [label]="'common.save' | transloco" />
-        </div>
+        </app-settings-actions>
       }
     </form>
   }

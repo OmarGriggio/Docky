@@ -134,11 +134,18 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
-    // Layout for the whole section (router-outlet + a persistent side menu,
-    // see settings.html) - every child below renders inside it, so the menu
-    // never disappears when navigating between them. '' redirects to
-    // 'templates' so /settings itself lands on Modèles directly.
+    // An old "/settings/..." address (a bookmark, the error notifications'
+    // link): the same page of Paramètres, opened over the dashboard.
+    matcher: segments => segments[0]?.path === 'settings' ? { consumed: segments } : null,
+    redirectTo: ({ url }) => `/dashboard(modal:${url.map(segment => segment.path).join('/')})`,
+  },
+  {
+    // Paramètres: a large modal over the current page (settings.ts), in the
+    // `modal` outlet - its own side menu, every child below rendering in
+    // it. '' redirects to 'templates' so it opens on Modèles. Links go
+    // through settings-link.ts. Not a tab (shared/header ignores it).
     path: 'settings',
+    outlet: 'modal',
     loadComponent: () => import('./features/settings/settings').then(m => m.Settings),
     canActivate: [authGuard],
     data: { breadcrumb: 'nav.settings' },

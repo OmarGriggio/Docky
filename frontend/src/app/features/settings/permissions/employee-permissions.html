@@ -29,10 +29,12 @@
 
       <p class="m-0 text-xs text-gray-500">{{ 'settings.permissions.adminNote' | transloco }}</p>
 
-      <div class="flex flex-wrap justify-between gap-2">
+      <div>
         <p-button type="button" severity="secondary" [outlined]="true" icon="pi pi-wrench" [label]="'settings.permissions.workerPreset' | transloco" (onClick)="applyWorkerPreset()" />
-        <p-button type="button" [label]="'common.save' | transloco" [loading]="saving()" (onClick)="save()" />
       </div>
+      <app-settings-actions>
+        <p-button type="button" [label]="'common.save' | transloco" [loading]="saving()" (onClick)="save()" />
+      </app-settings-actions>
     </div>
   } @else {
     <p>{{ 'common.loading' | transloco }}</p>

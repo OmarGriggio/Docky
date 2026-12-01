@@ -10,11 +10,13 @@ import { UserService } from '../user.service';
 import { AuthService } from '../../auth/auth.service';
 import { UserRole } from '../../../shared/models/auth';
 import { NotificationService } from '../../../shared/services/notification.service';
+import { settingsLink } from '../../settings/settings-link';
+import { SettingsActions } from '../../settings/settings-actions';
 
 @Component({
   selector: 'app-user-form',
   standalone: true,
-  imports: [ReactiveFormsModule, InputText, FloatLabel, SelectButton, Button, Card],
+  imports: [SettingsActions, ReactiveFormsModule, InputText, FloatLabel, SelectButton, Button, Card],
   templateUrl: './user-form.html',
   styleUrl: './user-form.css',
 })
@@ -56,7 +58,7 @@ export class UserForm implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate(['/settings/users']);
+    this.router.navigate(settingsLink('users'));
   }
 
   submit(): void {
@@ -77,7 +79,7 @@ export class UserForm implements OnInit {
       passwordHash: password,
     }).subscribe({
       next: () => {
-        this.router.navigate(['/settings/users']);
+        this.router.navigate(settingsLink('users'));
       },
       error: err => {
         console.error('user-form : ' + err);

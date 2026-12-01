@@ -9,6 +9,7 @@ import { AuthService } from '../../auth/auth.service';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { ReminderService } from '../../reminders/reminder.service';
 import { ReminderLevelSettings, reminderLevelKey } from '../../../shared/models/reminder';
+import { SettingsActions } from '../settings-actions';
 
 // Paramètres > Rappels: the company's three reminder levels - the 1st
 // reminder, the 2nd and the formal notice - each with its delay after the
@@ -18,7 +19,7 @@ import { ReminderLevelSettings, reminderLevelKey } from '../../../shared/models/
 @Component({
   selector: 'app-reminder-settings',
   standalone: true,
-  imports: [FormsModule, Card, Button, InputNumber, Checkbox, TranslocoPipe],
+  imports: [SettingsActions, FormsModule, Card, Button, InputNumber, Checkbox, TranslocoPipe],
   templateUrl: './reminder-settings.html',
 })
 export class ReminderSettings implements OnInit {
