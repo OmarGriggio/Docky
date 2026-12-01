@@ -1,3 +1,4 @@
+import { letterLanguageOf } from '../../shared/utils/client-greeting';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -180,7 +181,7 @@ export class QrBillSlip implements OnInit {
     // Printed in the picked client's own language when there is one (same
     // rule as the PDFs), otherwise in the user's.
     const client = this.clients().find(c => c.id === this.selectedClientId());
-    const language = client?.language === 'EN' || (!client && this.transloco.getActiveLang() === 'en') ? 'EN' : 'FR';
+    const language = letterLanguageOf(client ? client.language : this.transloco.getActiveLang().toUpperCase());
 
     this.documentService.getQrBillSlip({
       name: this.name(),

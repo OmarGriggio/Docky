@@ -1,3 +1,4 @@
+import { formatLongDateIn, greetingOf, letterLanguageOf } from '../../../shared/utils/client-greeting';
 import { PageTitleService } from '../../../shared/services/page-title.service';
 import { InvoiceRemindersDialog } from '../../reminders/invoice-reminders/invoice-reminders';
 import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
@@ -32,7 +33,7 @@ import { Company } from '../../../shared/models/company';
 import { DocumentColors } from '../../../shared/components/rich-text-view/rich-text-view';
 import { DocumentContentSection, DocumentRecipient, DocumentStatus, DocumentType, BilledAddress } from '../../../shared/models/document';
 import { DocumentComplete } from '../../../shared/models/document-complete';
-import { addDays, clientDisplayName, fromDateOnly, toDateOnly, fillPlaceholders, formatLongDate, DEFAULT_CLIENT_TITLE } from '../../../shared/utils/display';
+import { addDays, clientDisplayName, fromDateOnly, toDateOnly, fillPlaceholders, DEFAULT_CLIENT_TITLE } from '../../../shared/utils/display';
 import { servicePeriodOfSections } from '../../../shared/utils/service-period';
 import { DocumentHeader } from './document-header/document-header';
 import { DocumentTextBlock } from './document-text-block/document-text-block';
@@ -307,14 +308,19 @@ export class DocumentForm implements OnInit, HasUnsavedChanges {
     const company = this.company();
     const client = this.manualRecipient() ? null : this.clients().find(item => item.id === this.selectedClientId()) ?? null;
     const chf = (value: number) => `${value.toFixed(2)} CHF`;
+    // As the PDF prints them: in the client's language (client-greeting.ts).
+    const language = letterLanguageOf(client?.language);
+    const formatDate = (date: Date) => formatLongDateIn(date, language);
     return fillPlaceholders(text, {
-      titre_client: this.selectedClientTitle()?.trim() || DEFAULT_CLIENT_TITLE,
+      titre_client: client
+        ? greetingOf(client.title, client.type === 'INDIVIDUAL' ? client.last_name : null, language)
+        : DEFAULT_CLIENT_TITLE,
       client: client ? clientDisplayName(client) : this.recipientName().trim(),
       numero_client: client?.client_number ?? '',
       lieu: this.previewLocation(),
       numero_document: this.documentNumber() ?? '',
-      date: formatLongDate(this.date()),
-      date_echeance: this.dueDate() ? formatLongDate(this.dueDate()!) : '',
+      date: formatDate(this.date()),
+      date_echeance: this.dueDate() ? formatDate(this.dueDate()!) : '',
       reference_client: this.referenceClient().trim(),
       montant: chf(this.amountDue()),
       montant_ht: chf(this.documentTotalAfterDiscount()),

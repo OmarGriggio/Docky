@@ -206,7 +206,8 @@ export class ClientForm implements OnInit {
   // clients.title is printed as is on the PDFs - above an individual's name
   // in the address block, and as the greeting - so it's stored in the UI's
   // language (Monsieur/Madame, Mr/Ms - same as the seeded clients of each
-  // company). "Non défini" stores nothing: the address block then has no
+  // company, Herr/Frau in German - the PDFs print it in the client's own
+  // language anyway, client-title.ts). "Non défini" stores nothing: the address block then has no
   // title line, and the greeting falls back to the client's own language's
   // "Madame, Monsieur" (pdf-labels.ts's defaultClientTitle).
   private storedTitle(code: string): string | null {
@@ -222,10 +223,10 @@ export class ClientForm implements OnInit {
   // "Dupliquer": back from a stored title to its option, in either language.
   // Anything else (an older free-text title) starts unselected.
   private titleCode(title: string | null): string {
-    if (title === 'Monsieur' || title === 'Mr') {
+    if (title === 'Monsieur' || title === 'Mr' || title === 'Herr') {
       return 'MALE';
     }
-    if (title === 'Madame' || title === 'Ms') {
+    if (title === 'Madame' || title === 'Ms' || title === 'Frau') {
       return 'FEMALE';
     }
     return '';
