@@ -64,6 +64,10 @@ export interface Document {
   // too. Always null for a quote.
   service_date_start: Date | string | null;
   service_date_end: Date | string | null;
+  // The day an invoice was paid (paid-date.ts): set when it goes to PAID,
+  // editable while it stays PAID. Null otherwise, and for invoices paid
+  // before it existed (039_add_invoice_paid_date.sql).
+  paid_date: Date | string | null;
   // The early payment discount this invoice offers - copied from its
   // template when it's created (see addDocumentServ) and
   // frozen here, never re-read from the company afterwards. A percentage,

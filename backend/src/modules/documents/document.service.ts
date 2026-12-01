@@ -1,4 +1,5 @@
 import { normalizeServicePeriod } from "./service-period";
+import { paidDateOf, swissToday } from "./paid-date";
 import { nextNumberServ } from "../numbering/numbering.service";
 import { CreateDocumentData, UpdateDocumentData, DocumentType, DocumentStatus, Document, DocumentContentSection, DocumentRecipient, DepositDeduction } from "./document.types";
 import { paymentReferenceFor } from "../../pdf/templates/dto/swiss-qr-bill.dto";
@@ -15,6 +16,7 @@ import {
   updateDocumentTotalsInDB,
   acceptDocumentInDB,
   updateDocumentStatusInDB,
+  updatePaidDateInDB,
   updateBilledAddressInDB,
   getInvoiceForProjectDocumentFromDB,
   getDepositInvoicesFromDB,
@@ -472,7 +474,13 @@ export const replaceDocumentContentServ = async (id: number, company_id: number,
   });
 };
 
-export const updateDocumentStatusServ = async (id: number, company_id: number, status: DocumentStatus) => {
+/**
+ * A document's status changed. An invoice going to PAID gets its payment
+ * date with it - `paidDate` as given, today (in Switzerland) when left out;
+ * ignored for any other status.
+ */
+export const updateDocumentStatusServ = async (id: number, company_id: number, status: DocumentStatus, paidDate?: unknown) => {
+  const paid_date = status === "PAID" ? paidDateOf(paidDate, swissToday()) : null;
   const document = await getDocumentByIdFromDB(id, company_id);
   if (!document) {
     throw new NotFoundError("Document not found");
@@ -484,13 +492,31 @@ export const updateDocumentStatusServ = async (id: number, company_id: number, s
   if (document.type === "INVOICE" && document.parent_document_id !== null) {
     return await withTransaction(async () => {
       await getDocumentByIdForUpdateFromDB(document.parent_document_id!, company_id);
-      return await changeDocumentStatus(id, company_id, status);
+      return await changeDocumentStatus(id, company_id, status, paid_date);
     });
   }
-  return await changeDocumentStatus(id, company_id, status);
+  return await changeDocumentStatus(id, company_id, status, paid_date);
 };
 
-const changeDocumentStatus = async (id: number, company_id: number, status: DocumentStatus) => {
+// A paid invoice's payment date, corrected afterwards: only an invoice
+// that is PAID (a 409 otherwise), a real day not after today (a 400).
+export const updatePaidDateServ = async (id: number, company_id: number, paidDate: unknown) => {
+  const document = await getDocumentByIdFromDB(id, company_id);
+  if (!document) {
+    throw new NotFoundError("Document not found");
+  }
+  if (paidDate === undefined || paidDate === null || paidDate === "") {
+    throw new AppError("A payment date is required", 400, "PAID_DATE_INVALID");
+  }
+  const paid_date = paidDateOf(paidDate, swissToday());
+  const updated = await updatePaidDateInDB(id, company_id, paid_date);
+  if (!updated) {
+    throw new ConflictError("Only a paid invoice has a payment date");
+  }
+  return updated;
+};
+
+const changeDocumentStatus = async (id: number, company_id: number, status: DocumentStatus, paid_date: string | null) => {
   const document = await getDocumentByIdFromDB(id, company_id);
   if (!document) {
     throw new NotFoundError("Document not found");
@@ -521,7 +547,7 @@ const changeDocumentStatus = async (id: number, company_id: number, status: Docu
   const paymentReference = document.type === "INVOICE" && document.status === "DRAFT" && status !== "DRAFT" && !document.payment_reference
     ? paymentReferenceFor(await getCompanyByIdFromDB(company_id), document.number).value || null
     : null;
-  const updated = await updateDocumentStatusInDB(id, company_id, status, billedAddress, paymentReference);
+  const updated = await updateDocumentStatusInDB(id, company_id, status, billedAddress, paymentReference, paid_date);
   if (!updated) {
     throw new ConflictError("This document's status can't be changed this way");
   }

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createDocument, updateDocument, archiveDocument, unarchiveDocument, getDocuments, getDocument, getDocumentDeductions, acceptQuote, updateDocumentStatus, replaceDocumentContent } from "./document.controller";
+import { createDocument, updateDocument, archiveDocument, unarchiveDocument, getDocuments, getDocument, getDocumentDeductions, acceptQuote, updateDocumentStatus, updatePaidDate, replaceDocumentContent } from "./document.controller";
 import { authenticate } from "../../shared/middlewares/auth.middleware";
 import { documentFromParam, requireDocumentPermission, requireDocumentTypePermission, requirePermission } from "../permissions/permission.middleware";
 
@@ -33,5 +33,8 @@ router.patch("/:id/unarchive", writeDocument, unarchiveDocument);
 router.post("/:id/accept", writeDocument, requirePermission("projects", "WRITE"), acceptQuote);
 
 router.patch("/:id/status", writeDocument, updateDocumentStatus);
+
+// A paid invoice's payment date, corrected afterwards.
+router.patch("/:id/paid-date", writeDocument, updatePaidDate);
 
 export default router;

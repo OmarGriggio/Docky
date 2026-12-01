@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { addDocumentServ, updateDocumentServ, archiveDocumentServ, unarchiveDocumentServ, getAllDocumentsServ, getDocumentsByTypeServ, getDocumentByIdServ, acceptQuoteServ, updateDocumentStatusServ, replaceDocumentContentServ, getDocumentDeductionsServ } from "./document.service";
+import { addDocumentServ, updateDocumentServ, archiveDocumentServ, unarchiveDocumentServ, getAllDocumentsServ, getDocumentsByTypeServ, getDocumentByIdServ, acceptQuoteServ, updateDocumentStatusServ, updatePaidDateServ, replaceDocumentContentServ, getDocumentDeductionsServ } from "./document.service";
 import { CreateDocumentData, UpdateDocumentData } from "./document.types";
 import { permissionsOf, readableDocumentTypes } from "../permissions/permission.middleware";
 import { ForbiddenError } from "../../shared/types/errors";
@@ -55,8 +55,13 @@ export const acceptQuote = async (req: Request, res: Response) => {
 };
 
 export const updateDocumentStatus = async (req: Request, res: Response) => {
-  const documentUpdated = await updateDocumentStatusServ(Number(req.params.id), req.user.company_id, req.body.status);
+  // An invoice going to PAID: its payment date with it (today when left out).
+  const documentUpdated = await updateDocumentStatusServ(Number(req.params.id), req.user.company_id, req.body?.status, req.body?.paid_date);
   res.json(documentUpdated);
+};
+
+export const updatePaidDate = async (req: Request, res: Response) => {
+  res.json(await updatePaidDateServ(Number(req.params.id), req.user.company_id, req.body?.paid_date));
 };
 
 export const replaceDocumentContent = async (req: Request, res: Response) => {

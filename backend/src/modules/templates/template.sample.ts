@@ -106,6 +106,7 @@ export const sampleSourceOf = (company: Company, template: Template, kind: Previ
     // An invoice's work done over the two weeks before it.
     service_date_start: isInvoice ? addDays(date, -14) : null,
     service_date_end: isInvoice ? addDays(date, -3) : null,
+    paid_date: null,
     parent_document_id: null,
     type,
     number: `${isInvoice ? "FAC" : "OFF"}-${year}-0001`,

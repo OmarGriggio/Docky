@@ -206,18 +206,33 @@ export const updateDocumentStatusInDB = async (
   company_id: number,
   status: DocumentStatus,
   billed_address: BilledAddress | null,
-  payment_reference: string | null = null
+  payment_reference: string | null = null,
+  // The day it was paid - only written when it goes to PAID.
+  paid_date: string | null = null
 ): Promise<Document | null> => {
   const query = `
     UPDATE documents SET status = $1,
       billed_address = CASE WHEN $5 THEN NULL ELSE COALESCE(billed_address, $4::jsonb) END,
       payment_reference = COALESCE(payment_reference, $6),
-      template_style = CASE WHEN $5 THEN NULL ELSE COALESCE(template_style, ${frozenStyleOf("documents.template_id")}) END
+      template_style = CASE WHEN $5 THEN NULL ELSE COALESCE(template_style, ${frozenStyleOf("documents.template_id")}) END,
+      paid_date = CASE WHEN $8 THEN $7::date ELSE paid_date END
       WHERE id = $2 AND company_id = $3 AND status IN ('DRAFT', 'SENT') AND is_active = true
     RETURNING *;
   `;
 
-  const result = await db().query(query, [status, id, company_id, billed_address, status === "DRAFT", payment_reference]);
+  const result = await db().query(query, [status, id, company_id, billed_address, status === "DRAFT", payment_reference, paid_date, status === "PAID"]);
+  return result.rows[0] ?? null;
+};
+
+// A paid invoice's payment date, changed afterwards - only while it's PAID
+// (null otherwise: nothing matched).
+export const updatePaidDateInDB = async (id: number, company_id: number, paid_date: string): Promise<Document | null> => {
+  const result = await db().query(
+    `UPDATE documents SET paid_date = $1::date
+      WHERE id = $2 AND company_id = $3 AND type = 'INVOICE' AND status = 'PAID'
+    RETURNING *;`,
+    [paid_date, id, company_id]
+  );
   return result.rows[0] ?? null;
 };
 
@@ -296,7 +311,7 @@ export const updateDocumentInDB = async (
 // Its look isn't frozen either (template_style) - a chantier's PROJECT
 // document has no template at all.
 export const createDocumentInDB = async (
-  document: Omit<Document, "id" | "billed_address" | "invoice_kind" | "deposit_deductions" | "payment_reference" | "template_style" | "template_id" | "service_date_start" | "service_date_end">
+  document: Omit<Document, "id" | "billed_address" | "invoice_kind" | "deposit_deductions" | "payment_reference" | "template_style" | "template_id" | "service_date_start" | "service_date_end" | "paid_date">
     & { invoice_kind?: InvoiceKind; template_id?: number | null } & Partial<Pick<Document, "service_date_start" | "service_date_end">>
 ): Promise<Document> => {
   const query = `
