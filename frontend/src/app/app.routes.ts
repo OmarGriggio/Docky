@@ -126,13 +126,13 @@ export const routes: Routes = [
     canActivate: [authGuard],
     data: { breadcrumb: 'nav.profile' }
   },
-  {
-    // Throwaway test page for the document-scanner feature in progress -
-    // not linked from nav-bar on purpose, reached by its URL directly.
-    path: 'document-scanner',
-    loadComponent: () => import('./features/document-scanner/document-scanner').then(m => m.DocumentScanner),
-    canActivate: [authGuard]
-  },
+  // Throwaway test page for the document scanner - switched off with it for
+  // now (its backend route is unmounted, see app.ts).
+  // {
+  //   path: 'document-scanner',
+  //   loadComponent: () => import('./features/document-scanner/document-scanner').then(m => m.DocumentScanner),
+  //   canActivate: [authGuard]
+  // },
   {
     // An old "/settings/..." address (a bookmark, the error notifications'
     // link): the same page of Paramètres, opened over the dashboard.

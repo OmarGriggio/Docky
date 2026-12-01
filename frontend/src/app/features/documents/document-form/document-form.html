@@ -52,6 +52,9 @@
             (onClick)="openPreview()"
           />
         }
+        <!-- "Scanner un document" - switched off for now (the Infomaniak AI
+             trial has ended, its backend route is unmounted in app.ts). The
+             dialog and openScanDialog() stay; put the button back to bring it back.
         @if (type() === 'INVOICE' && editingDocumentId() === null) {
           <p-button
             size="small"
@@ -63,6 +66,7 @@
             (onClick)="openScanDialog()"
           />
         }
+        -->
         <!-- The document's template (pickTemplate): its look, and the texts and
              conditions a new document starts from. -->
         @if (!locked() && selectedTemplate(); as current) {
