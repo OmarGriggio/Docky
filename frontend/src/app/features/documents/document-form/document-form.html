@@ -29,6 +29,21 @@
             (onClick)="requestStatus(closing)"
           />
         }
+        <!-- A paid invoice's payment date (askPaidDate) - one paid before it
+             existed has none yet, filled in from here. -->
+        @if (type() === 'INVOICE' && status() === 'PAID') {
+          <p-button
+            size="small"
+            type="button"
+            severity="secondary"
+            [text]="true"
+            icon="pi pi-calendar"
+            [label]="paidDate() ? ('documents.paidDate.on' | transloco: { date: (paidDate() | appDate) }) : ('documents.paidDate.missing' | transloco)"
+            [disabled]="!canEditPaidDate()"
+            [title]="'documents.paidDate.edit' | transloco"
+            (onClick)="askPaidDate('edit')"
+          />
+        }
         <!-- "Comment remplir ?": the guided tour of this form (guideSteps). -->
         <p-button data-tour="help" size="small" type="button" icon="pi pi-question-circle" severity="secondary" [text]="true" [rounded]="true" class="max-md:hidden"
           [title]="'documents.guide.open' | transloco" [ariaLabel]="'documents.guide.open' | transloco" (onClick)="tour.open()" />
@@ -332,6 +347,14 @@
     [confirmLabel]="(pendingStatus() === 'ACCEPTED' ? 'documents.acceptConfirmLabel' : 'common.confirm') | transloco"
     (confirmed)="onStatusConfirmed()"
     (cancelled)="pendingStatus.set(null)"
+  />
+
+  <!-- The day an invoice was paid (askPaidDate). -->
+  <app-paid-date-dialog
+    [(visible)]="paidDateVisible"
+    [invoiceNumber]="documentNumber() ?? ''"
+    [initial]="paidDate()"
+    (confirmed)="onPaidDateConfirmed($event)"
   />
 
   <!-- Leaving with unsaved work (unsavedChangesGuard, LeaveConfirmation). -->

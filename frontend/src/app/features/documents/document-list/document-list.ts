@@ -28,11 +28,12 @@ import { PricePipe } from '../../../shared/pipes/price.pipe';
 import { qrBillErrorKey } from '../../../shared/utils/api-error';
 import { BreakpointService } from '../../../shared/services/breakpoint.service';
 import { NotificationService } from '../../../shared/services/notification.service';
+import { PaidDateDialog } from '../paid-date-dialog/paid-date-dialog';
 
 @Component({
   selector: 'app-document-list',
   standalone: true,
-  imports: [RouterLink, ListToolbarComponent, Tabs, TabList, Tab, TableModule, TagModule, Button, Menu, Select, FormsModule, AppDatePipe, PricePipe, ConfirmDialogComponent, DocumentLedger, InvoiceRemindersDialog, TranslocoPipe],
+  imports: [RouterLink, ListToolbarComponent, Tabs, TabList, Tab, TableModule, TagModule, Button, Menu, Select, FormsModule, AppDatePipe, PricePipe, ConfirmDialogComponent, DocumentLedger, InvoiceRemindersDialog, PaidDateDialog, TranslocoPipe],
   templateUrl: './document-list.html'
 })
 export class DocumentListComponent implements OnInit {
@@ -140,6 +141,12 @@ export class DocumentListComponent implements OnInit {
   }
 
   acceptConfirmVisible = signal(false);
+
+  // The payment date asked for (PaidDateDialog): an invoice being marked
+  // paid (`status`), or a paid one's date corrected (`edit`).
+  paidDateDocument = signal<Document | null>(null);
+  paidDateVisible = signal(false);
+  private paidDateMode: 'status' | 'edit' = 'status';
   private documentPendingAccept: Document | null = null;
 
   // Expandable rows (see document-list.html) - the row's own expand/collapse
@@ -325,8 +332,16 @@ export class DocumentListComponent implements OnInit {
       this.confirmAcceptQuote(document);
       return;
     }
+    // Paid: on which day first (today unless another is picked).
+    if (status === 'PAID') {
+      this.askPaidDate(document, 'status');
+      return;
+    }
+    this.sendStatus(document, status);
+  }
 
-    this.documentService.updateStatus(document.id, status).subscribe({
+  private sendStatus(document: Document, status: DocumentStatus, paidDate?: string): void {
+    this.documentService.updateStatus(document.id, status, paidDate).subscribe({
       // Mutate the *same* document object in place with the server's
       // canonical value, rather than swapping in a new object - same
       // reasoning as every other list's own row-identity fix this session.
@@ -356,6 +371,10 @@ export class DocumentListComponent implements OnInit {
       ...(this.overdueDays(document) !== null || document.reminder_level
         ? [{ label: this.transloco.translate('reminders.dialog.menu'), command: () => this.openReminders(document) }]
         : []),
+      // A paid invoice's payment date, corrected.
+      ...(canWrite && document.type === 'INVOICE' && document.status === 'PAID'
+        ? [{ label: this.transloco.translate('documents.paidDate.edit'), command: () => this.askPaidDate(document, 'edit') }]
+        : []),
       // A quote or an invoice - a new draft pre-filled from this one (see
       // document-form.ts's applyDuplicateFrom). Not a deposit: a deposit only
       // comes from its chantier's "Facture d'acompte".
@@ -363,6 +382,51 @@ export class DocumentListComponent implements OnInit {
         ? []
         : [{ label: this.transloco.translate('clients.duplicate'), command: () => this.duplicateDocument(document) }])
     ];
+  }
+
+  // A status change called off in its dialog leaves the table's cell editor
+  // open (PrimeNG doesn't close it): it's still this row's - picking a status
+  // again there must save it, not just change the screen.
+  private keepEditing(document: Document): void {
+    this.editedDocument = document;
+  }
+
+  private askPaidDate(document: Document, mode: 'status' | 'edit'): void {
+    this.paidDateMode = mode;
+    this.paidDateDocument.set(document);
+    this.paidDateVisible.set(true);
+  }
+
+  onPaidDateConfirmed(paidDate: string): void {
+    const document = this.paidDateDocument();
+    this.paidDateDocument.set(null);
+    if (!document) {
+      return;
+    }
+    if (this.paidDateMode === 'status') {
+      this.sendStatus(document, 'PAID', paidDate);
+      return;
+    }
+    this.documentService.updatePaidDate(document.id, paidDate).subscribe({
+      next: updated => {
+        Object.assign(document, updated);
+        this.documents.update(documents => [...documents]);
+        this.notifications.success('documents.paidDate.saved');
+      },
+      error: err => this.notifications.error('document-list', err)
+    });
+  }
+
+  // Marking it paid called off: the select already shows "Payée" - put the
+  // status it had back.
+  onPaidDateCancelled(): void {
+    const document = this.paidDateDocument();
+    this.paidDateDocument.set(null);
+    if (document && this.paidDateMode === 'status') {
+      document.status = this.statusBeforeEdit;
+      this.documents.update(documents => [...documents]);
+      this.keepEditing(document);
+    }
   }
 
   private duplicateDocument(document: Document): void {
@@ -381,6 +445,7 @@ export class DocumentListComponent implements OnInit {
     const document = this.documentPendingAccept;
     if (document) {
       document.status = this.statusBeforeEdit;
+      this.keepEditing(document);
     }
     this.documentPendingAccept = null;
   }

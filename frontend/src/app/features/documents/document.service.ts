@@ -32,7 +32,7 @@ export class DocumentService {
     return this.http.get<Document>(`${API_BASE}/document/${id}`);
   }
 
-  createDocument(document: Omit<Document, 'id' | 'company_id' | 'is_active' | 'amount_excl_vat' | 'amount_incl_vat' | 'number'>) {
+  createDocument(document: Omit<Document, 'id' | 'company_id' | 'is_active' | 'amount_excl_vat' | 'amount_incl_vat' | 'number' | 'paid_date'>) {
     return this.http.post<Document>(`${API_BASE}/document`, document);
   }
 
@@ -72,8 +72,14 @@ export class DocumentService {
   // documents list's Statut cell and the document form's status bar.
   // What's allowed is the backend's SETTABLE_STATUSES (document.service.ts's
   // updateDocumentStatusServ), mirrored by shared/utils/document-status.ts.
-  updateStatus(id: number, status: DocumentStatus) {
-    return this.http.patch<Document>(`${API_BASE}/document/${id}/status`, { status });
+  // An invoice marked PAID takes its payment date ("YYYY-MM-DD") with it.
+  updateStatus(id: number, status: DocumentStatus, paidDate?: string) {
+    return this.http.patch<Document>(`${API_BASE}/document/${id}/status`, paidDate ? { status, paid_date: paidDate } : { status });
+  }
+
+  // A paid invoice's payment date, corrected afterwards.
+  updatePaidDate(id: number, paidDate: string) {
+    return this.http.patch<Document>(`${API_BASE}/document/${id}/paid-date`, { paid_date: paidDate });
   }
 
   getInvoicePdf(id: number) {

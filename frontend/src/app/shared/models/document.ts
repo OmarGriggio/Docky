@@ -41,6 +41,9 @@ export interface Document {
   // Always null for a quote.
   service_date_start: string | null;
   service_date_end: string | null;
+  // The day an invoice was paid - set when it's marked PAID, null otherwise
+  // (and for an invoice paid before it existed).
+  paid_date: string | null;
   is_active: boolean;
   // The recipient typed by hand on a document made out to the "Non défini"
   // client (null otherwise) - what its PDF prints instead of a client's

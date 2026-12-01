@@ -69,7 +69,12 @@
               appendTo="body"
             />
           } @else {
-            <p-tag [value]="statusLabel(document)" [severity]="statusSeverity(document)" />
+            <span class="inline-flex flex-col items-start gap-0.5">
+                <p-tag [value]="statusLabel(document)" [severity]="statusSeverity(document)" />
+                @if (document.status === 'PAID' && document.paid_date) {
+                  <span class="text-xs text-gray-500">{{ 'documents.paidDate.short' | transloco: { date: (document.paid_date | appDate) } }}</span>
+                }
+              </span>
           }
           <span class="flex-1"></span>
           <p-button size="small" icon="pi pi-file-pdf" [outlined]="true" (click)="openPdf(document)" />
@@ -155,7 +160,12 @@
               />
             </ng-template>
             <ng-template #output>
-              <p-tag [value]="statusLabel(document)" [severity]="statusSeverity(document)" />
+              <span class="inline-flex flex-col items-start gap-0.5">
+                <p-tag [value]="statusLabel(document)" [severity]="statusSeverity(document)" />
+                @if (document.status === 'PAID' && document.paid_date) {
+                  <span class="text-xs text-gray-500">{{ 'documents.paidDate.short' | transloco: { date: (document.paid_date | appDate) } }}</span>
+                }
+              </span>
             </ng-template>
           </p-cellEditor>
         </td>
@@ -184,6 +194,15 @@
   [title]="'clients.archiveTitle' | transloco"
   [message]="confirmMessage()"
   (confirmed)="onArchiveConfirmed()"
+/>
+
+<!-- The day an invoice was paid (askPaidDate). -->
+<app-paid-date-dialog
+  [(visible)]="paidDateVisible"
+  [invoiceNumber]="paidDateDocument()?.number ?? ''"
+  [initial]="paidDateDocument()?.paid_date ?? null"
+  (confirmed)="onPaidDateConfirmed($event)"
+  (cancelled)="onPaidDateCancelled()"
 />
 
 <app-confirm-dialog

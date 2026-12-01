@@ -1,0 +1,31 @@
+<p-dialog
+  [(visible)]="visible"
+  [header]="'documents.paidDate.title' | transloco"
+  [modal]="true"
+  [closable]="false"
+  [closeOnEscape]="false"
+  [focusOnShow]="false"
+  [style]="{ width: '25rem' }"
+>
+  <div class="flex flex-col gap-2">
+    <label for="paid_date" class="text-sm">{{ 'documents.paidDate.message' | transloco: { number: invoiceNumber() } }} *</label>
+    <!-- Neither the dialog (focusOnShow) nor the picker ([autofocus]="false", see ui-shell.md) focuses it on opening - the calendar would open by itself. -->
+    <p-datepicker
+      inputId="paid_date"
+      [ngModel]="date()"
+      (ngModelChange)="date.set($event); showRequired.set(false)"
+      dateFormat="dd.mm.yy"
+      [maxDate]="maxDate"
+      [autofocus]="false"
+      [invalid]="showRequired()"
+      [fluid]="true"
+      appendTo="body"
+    />
+    <span class="text-xs text-gray-500">{{ 'documents.paidDate.hint' | transloco }}</span>
+  </div>
+
+  <ng-template #footer>
+    <p-button [label]="'common.cancel' | transloco" severity="secondary" (onClick)="onCancel()" />
+    <p-button [label]="'common.confirm' | transloco" (onClick)="onConfirm()" />
+  </ng-template>
+</p-dialog>

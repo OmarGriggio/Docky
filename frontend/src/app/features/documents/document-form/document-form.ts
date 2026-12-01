@@ -9,6 +9,8 @@ import { firstValueFrom, of } from 'rxjs';
 import { PermissionService } from '../../../shared/services/permission.service';
 import { HasUnsavedChanges, LeaveConfirmation } from '../../../shared/guards/unsaved-changes.guard';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog';
+import { PaidDateDialog } from '../paid-date-dialog/paid-date-dialog';
+import { AppDatePipe } from '../../../shared/pipes/app-date.pipe';
 import { HttpErrorResponse } from '@angular/common/http';
 import { InputNumber } from 'primeng/inputnumber';
 import { FloatLabel } from 'primeng/floatlabel';
@@ -84,7 +86,7 @@ const isOpenForEditing = (type: DocumentType, status: DocumentStatus | null): bo
 @Component({
   selector: 'app-document-form',
   standalone: true,
-  imports: [FormsModule, RouterLink, PricePipe, InputNumber, FloatLabel, Button, Card, Dialog, DocumentHeader, DocumentTextBlock, DocumentSections, ConfirmDialogComponent, GuidedTour, Popover, InvoiceRemindersDialog, TranslocoPipe],
+  imports: [FormsModule, RouterLink, PricePipe, InputNumber, FloatLabel, Button, Card, Dialog, DocumentHeader, DocumentTextBlock, DocumentSections, ConfirmDialogComponent, GuidedTour, Popover, InvoiceRemindersDialog, PaidDateDialog, AppDatePipe, TranslocoPipe],
   templateUrl: './document-form.html',
   styleUrl: './document-form.css',
 })
@@ -513,6 +515,14 @@ export class DocumentForm implements OnInit, HasUnsavedChanges {
   // editing (loadForEdit). Shown and changed from the status bar in the
   // toolbar (statusSteps, requestStatus), or from the documents list.
   status = signal<DocumentStatus>('DRAFT');
+  // A paid invoice's payment date ("YYYY-MM-DD"/ISO) - null otherwise, or
+  // for one paid before it existed. Asked when it's marked paid, shown and
+  // corrected beside the status bar (PaidDateDialog).
+  paidDate = signal<string | null>(null);
+  paidDateVisible = signal(false);
+  private paidDateMode: 'status' | 'edit' = 'status';
+  // Whoever may change this invoice may correct its payment date.
+  canEditPaidDate = computed(() => this.canWriteType(this.type()));
   // The "Rappels" dialog of a sent invoice.
   remindersVisible = signal(false);
   // An archived document keeps its status - no change offered (refused
@@ -611,6 +621,11 @@ export class DocumentForm implements OnInit, HasUnsavedChanges {
       this.applyStatus(status);
       return;
     }
+    // Paid: on which day - the dialog is its confirmation.
+    if (status === 'PAID') {
+      this.askPaidDate('status');
+      return;
+    }
     this.pendingStatus.set(status);
     this.statusConfirmVisible.set(true);
   }
@@ -633,7 +648,30 @@ export class DocumentForm implements OnInit, HasUnsavedChanges {
     }
   }
 
-  private applyStatus(status: DocumentStatus): void {
+  askPaidDate(mode: 'status' | 'edit'): void {
+    this.paidDateMode = mode;
+    this.paidDateVisible.set(true);
+  }
+
+  onPaidDateConfirmed(paidDate: string): void {
+    const id = this.editingDocumentId();
+    if (id === null) {
+      return;
+    }
+    if (this.paidDateMode === 'status') {
+      this.applyStatus('PAID', paidDate);
+      return;
+    }
+    this.documentService.updatePaidDate(id, paidDate).subscribe({
+      next: updated => {
+        this.paidDate.set(updated.paid_date);
+        this.notifications.success('documents.paidDate.saved');
+      },
+      error: err => this.notifications.error('document-form', err)
+    });
+  }
+
+  private applyStatus(status: DocumentStatus, paidDate?: string): void {
     const id = this.editingDocumentId();
     if (id === null) {
       return;
@@ -646,7 +684,7 @@ export class DocumentForm implements OnInit, HasUnsavedChanges {
       });
       return;
     }
-    this.documentService.updateStatus(id, status).subscribe({
+    this.documentService.updateStatus(id, status, paidDate).subscribe({
       // Reloaded whole: leaving DRAFT locks the page, freezes the address
       // it's sent to and a final invoice's deductions.
       next: () => this.loadForEdit(id),
@@ -972,6 +1010,7 @@ export class DocumentForm implements OnInit, HasUnsavedChanges {
         if (source.status) {
           this.status.set(source.status);
         }
+        this.paidDate.set(source.paid_date ?? null);
         this.isActive.set(source.is_active);
         this.date.set(fromDateOnly(source.date));
         this.dueDate.set(source.due_date ? fromDateOnly(source.due_date) : null);
