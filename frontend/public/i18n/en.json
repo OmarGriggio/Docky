@@ -837,7 +837,8 @@
       "REMINDER_NOT_LATEST": "Only an invoice's latest reminder can be taken back.",
       "SERVICE_DATE_INVALID": "The service date isn't valid.",
       "SERVICE_PERIOD_INVALID": "The service period can't end before it starts.",
-      "REMINDER_INVOICE_CLOSED": "A paid or cancelled invoice keeps its reminders: they can no longer be taken back."
+      "REMINDER_INVOICE_CLOSED": "A paid or cancelled invoice keeps its reminders: they can no longer be taken back.",
+      "TRIAL_EXPIRED": "Your free trial is over: Docky is read-only until you subscribe."
     }
   },
   "invoicingReadiness": {
@@ -1006,5 +1007,11 @@
       "dueSince": "Due on",
       "remind": "Remind"
     }
+  },
+  "subscription": {
+    "expiredTitle": "Your free trial is over.",
+    "expired": "Everything you created is kept: you can view and print it. To create or change anything again, subscribe.",
+    "daysLeft": "Free trial: {{days}} days left.",
+    "lastDay": "Free trial: last day."
   }
 }
