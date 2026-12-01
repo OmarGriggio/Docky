@@ -639,6 +639,16 @@
       "help": "Dieser Knopf startet die Anleitung jederzeit neu.",
       "styleTitle": "Die Dokumentvorlage",
       "style": "Wähle hier die Vorlage dieses Dokuments: Layout, Schrift, Farben, Ausgangstexte und Bedingungen. Vorlagen erstellst du unter Einstellungen › Vorlagen. « Vorschau » zeigt das Ergebnis."
+    },
+    "paidDate": {
+      "title": "Zahlungsdatum",
+      "message": "Tag, an dem die Rechnung {{number}} bezahlt wurde",
+      "hint": "Standardmässig heute - wähle einen anderen Tag, wenn die Zahlung früher eingegangen ist.",
+      "on": "Bezahlt am {{date}}",
+      "short": "am {{date}}",
+      "missing": "Zahlungsdatum noch erfassen",
+      "edit": "Zahlungsdatum ändern",
+      "saved": "Zahlungsdatum gespeichert."
     }
   },
   "dashboard": {

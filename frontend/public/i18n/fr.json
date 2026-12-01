@@ -639,6 +639,16 @@
       "help": "Ce bouton relance le guide quand tu veux.",
       "styleTitle": "Le modèle des documents",
       "style": "Choisis ici le modèle de ce document : sa mise en page, sa police, ses couleurs, ses textes et conditions de départ. Les modèles se créent dans Paramètres › Modèles. « Aperçu » montre le résultat."
+    },
+    "paidDate": {
+      "title": "Date de paiement",
+      "message": "Jour où la facture {{number}} a été payée",
+      "hint": "Aujourd'hui par défaut - choisis un autre jour si le paiement est arrivé avant.",
+      "on": "Payée le {{date}}",
+      "short": "le {{date}}",
+      "missing": "Date de paiement à renseigner",
+      "edit": "Modifier la date de paiement",
+      "saved": "Date de paiement enregistrée."
     }
   },
   "dashboard": {

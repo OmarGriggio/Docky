@@ -639,6 +639,16 @@
       "help": "This button starts the guide again whenever you like.",
       "styleTitle": "The document template",
       "style": "Pick this document's template here: its layout, font, colors, starting texts and conditions. Templates are made in Settings › Templates. \"Preview\" shows the result."
+    },
+    "paidDate": {
+      "title": "Payment date",
+      "message": "Day invoice {{number}} was paid",
+      "hint": "Today by default - pick another day if the payment came in earlier.",
+      "on": "Paid on {{date}}",
+      "short": "on {{date}}",
+      "missing": "Payment date to fill in",
+      "edit": "Change the payment date",
+      "saved": "Payment date saved."
     }
   },
   "dashboard": {
