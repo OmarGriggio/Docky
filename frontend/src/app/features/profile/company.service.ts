@@ -18,6 +18,12 @@ export class CompanyService {
     return this.http.get<Company[]>(`${API_BASE}/company`);
   }
 
+  // The platform admin: a company switched to paying, or given a trial
+  // until a day (PATCH /company/:id/subscription).
+  setSubscription(id: number, subscription: { status: 'ACTIVE' } | { status: 'TRIAL'; trial_ends_at: string }) {
+    return this.http.patch<Company>(`${API_BASE}/company/${id}/subscription`, subscription);
+  }
+
   getCompany(id: number) {
     return this.http.get<Company>(`${API_BASE}/company/${id}`);
   }

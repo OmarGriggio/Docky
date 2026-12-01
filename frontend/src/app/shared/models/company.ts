@@ -2,6 +2,13 @@
 // conditions are its templates' (shared/models/template.ts).
 export interface Company {
   id: number;
+  // Its subscription (backend shared/subscription): a free trial until
+  // trial_ends_at, or paying. Whether the trial is over and its days left are
+  // the server's (GET /company), never written back.
+  subscription_status?: 'TRIAL' | 'ACTIVE';
+  trial_ends_at?: string | null;
+  trial_expired?: boolean;
+  trial_days_left?: number | null;
   name: string | null;
   email: string | null;
   phone: string | null;

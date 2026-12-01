@@ -12,6 +12,7 @@
             <span class="text-sm text-gray-500 truncate">{{ company.email }}{{ company.email && company.city ? ' · ' : '' }}{{ company.city }}</span>
           }
         </div>
+        <p-tag [value]="subscriptionLabel(company)" [severity]="subscriptionSeverity(company)" />
         <p-button icon="pi pi-sign-in" size="small" (onClick)="impersonate(company)" />
       </div>
     } @empty {
@@ -25,6 +26,7 @@
         <th>Nom</th>
         <th>Email</th>
         <th>Ville</th>
+        <th>Abonnement</th>
         <th></th>
       </tr>
     </ng-template>
@@ -35,6 +37,15 @@
         <td>{{ company.email ?? '—' }}</td>
         <td>{{ company.city ?? '—' }}</td>
         <td>
+          <div class="flex flex-wrap items-center gap-2">
+            <p-tag [value]="subscriptionLabel(company)" [severity]="subscriptionSeverity(company)" />
+            @if (company.subscription_status === 'TRIAL') {
+              <p-button label="Activer" size="small" severity="secondary" [outlined]="true" (onClick)="activate(company)" />
+              <p-button label="+30 jours" size="small" severity="secondary" [text]="true" (onClick)="extendTrial(company)" />
+            }
+          </div>
+        </td>
+        <td>
           <p-button label="Se connecter" icon="pi pi-sign-in" size="small" (onClick)="impersonate(company)" />
         </td>
       </tr>
@@ -42,7 +53,7 @@
 
     <ng-template #emptymessage>
       <tr>
-        <td colspan="4">Aucune entreprise.</td>
+        <td colspan="5">Aucune entreprise.</td>
       </tr>
     </ng-template>
   </p-table>

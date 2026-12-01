@@ -42,6 +42,7 @@ describe('httpErrorKey', () => {
     expect(httpErrorKey(status(404))).toBe('notifications.errors.notFound');
     expect(httpErrorKey(status(409))).toBe('notifications.errors.conflict');
     expect(httpErrorKey(status(413))).toBe('notifications.errors.tooLarge');
+    expect(httpErrorKey(status(402))).toBe('notifications.codes.TRIAL_EXPIRED');
     expect(httpErrorKey(status(429))).toBe('notifications.errors.tooManyRequests');
   });
 

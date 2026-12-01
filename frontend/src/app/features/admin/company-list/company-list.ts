@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TableModule } from 'primeng/table';
 import { Button } from 'primeng/button';
+import { TagModule } from 'primeng/tag';
 import { CompanyService } from '../../profile/company.service';
 import { AuthService } from '../../auth/auth.service';
 import { Company } from '../../../shared/models/company';
@@ -16,7 +17,7 @@ import { NotificationService } from '../../../shared/services/notification.servi
 @Component({
   selector: 'app-company-list',
   standalone: true,
-  imports: [TableModule, Button],
+  imports: [TableModule, Button, TagModule],
   templateUrl: './company-list.html'
 })
 export class CompanyListComponent implements OnInit {
@@ -34,6 +35,41 @@ export class CompanyListComponent implements OnInit {
       next: data => this.companies.set(data),
       error: err => this.notifications.error('company-list', err)
     });
+  }
+
+  // Its subscription as the list shows it.
+  subscriptionLabel(company: Company): string {
+    if (company.subscription_status !== 'TRIAL') {
+      return 'Abonnée';
+    }
+    return company.trial_expired ? 'Essai terminé' : `Essai - ${company.trial_days_left} j`;
+  }
+
+  subscriptionSeverity(company: Company): 'success' | 'info' | 'warn' {
+    return company.subscription_status !== 'TRIAL' ? 'success' : company.trial_expired ? 'warn' : 'info';
+  }
+
+  // Paid by hand (until payments are online): the company becomes a paying
+  // one, writable again.
+  activate(company: Company): void {
+    this.companyService.setSubscription(company.id, { status: 'ACTIVE' }).subscribe({
+      next: updated => this.replace(updated),
+      error: err => this.notifications.error('company-list', err)
+    });
+  }
+
+  // 30 more days of trial from today (or from its end, if it's still running).
+  extendTrial(company: Company): void {
+    const from = company.trial_ends_at && !company.trial_expired ? new Date(company.trial_ends_at) : new Date();
+    const end = new Date(from.getTime() + 30 * 24 * 60 * 60 * 1000);
+    this.companyService.setSubscription(company.id, { status: 'TRIAL', trial_ends_at: end.toISOString() }).subscribe({
+      next: updated => this.replace(updated),
+      error: err => this.notifications.error('company-list', err)
+    });
+  }
+
+  private replace(updated: Company): void {
+    this.companies.update(companies => companies.map(company => company.id === updated.id ? updated : company));
   }
 
   impersonate(company: Company): void {

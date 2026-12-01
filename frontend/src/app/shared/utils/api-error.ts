@@ -43,6 +43,7 @@ const ERROR_CODES = [
   'DEPOSIT_DRAFT_PENDING', 'DEPOSIT_DEDUCTED', 'DEPOSIT_NEEDS_QUOTE',
   'REMINDER_INVOICE_NOT_SENT', 'REMINDER_NOT_OVERDUE', 'REMINDER_NONE_LEFT', 'REMINDER_NOT_DUE', 'REMINDER_NOT_LATEST', 'REMINDER_INVOICE_CLOSED',
   'SERVICE_DATE_INVALID', 'SERVICE_PERIOD_INVALID',
+  'TRIAL_EXPIRED',
 ];
 
 // The message a failed request shows the user (NotificationService): a code's
@@ -59,6 +60,8 @@ export const httpErrorKey = (err: unknown): string => {
   }
   switch (err.status) {
     case 0: return 'notifications.errors.network';
+    // Only ever a free trial that's over (TRIAL_EXPIRED) - said even without its code.
+    case 402: return 'notifications.codes.TRIAL_EXPIRED';
     case 403: return 'notifications.errors.forbidden';
     case 404: return 'notifications.errors.notFound';
     case 409: return 'notifications.errors.conflict';
