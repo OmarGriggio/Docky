@@ -24,7 +24,7 @@
           <span class="font-medium text-gray-900">{{ 'settings.permissions.prices' | transloco }}</span>
           <span class="text-xs text-gray-500">{{ 'settings.permissions.pricesHint' | transloco }}</span>
         </span>
-        <p-toggleswitch [ngModel]="current.prices" (ngModelChange)="setPrices($event)" [attr.aria-label]="'settings.permissions.prices' | transloco" />
+        <p-toggleswitch class="shrink-0" [ngModel]="current.prices" (ngModelChange)="setPrices($event)" [attr.aria-label]="'settings.permissions.prices' | transloco" />
       </label>
 
       <p class="m-0 text-xs text-gray-500">{{ 'settings.permissions.adminNote' | transloco }}</p>
