@@ -30,6 +30,7 @@ From `git log origin/main..develop`, propose PATCH / MINOR / MAJOR (CLAUDE.md's 
 - `node .claude/skills/release/bump-version.mjs X.Y.Z` - writes both package.json, both lockfiles and `APP_VERSION`, then runs `version.test.ts`. It refuses a version not above the current one.
 - Add `## [X.Y.Z] - YYYY-MM-DD` (today) at the top of [CHANGELOG.md](../../../CHANGELOG.md), above the previous one, in its style: English, `### Added` / `### Changed` / `### Fixed` (only those that have something), what a **user** would notice - a screen, a button, a printed PDF, a rule - not refactors, docs, tests or tooling. Read the commits (`git log origin/main..develop`) and the feature docs to word it; group a feature's commits into one bullet.
 - Show Omar the CHANGELOG section.
+- **The website**: check its Added/Changed/removed items against [zz_docs/Website.md](../../../zz_docs/Website.md)'s "Keeping it in step with the app" table, and tell Omar in a line or two what the site would need (a feature to add, a screenshot gone stale, something it says that's no longer true) - or that nothing does. Don't change the site here: it's done in the website's own conversation.
 - One commit: `Docs : release X.Y.Z` (the five version files + CHANGELOG.md).
 
 ## 6. Check before merging
