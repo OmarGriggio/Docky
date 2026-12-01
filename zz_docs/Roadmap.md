@@ -48,7 +48,9 @@ Written 2026-11-13 (version 1.2.3), from an honest review of what Docky lacks to
 
 ## Phase 3 - Selling beyond a few pilots
 
-- [ ] **German** - UI and PDFs (DE/IT fall back to French today); two thirds of Switzerland. Without it, the market is Romandie only.
+- [ ] **German** - UI and PDFs; two thirds of Switzerland. Without it, the market is Romandie only.
+  - [x] **The app in German** (Paramètres > Langue: Deutsch - every screen, Swiss German wording; on `develop`, next release).
+  - [ ] **The PDFs in German** for a DE client (labels, the QR-bill's official German texts, dates, the default reminder texts) - they print in French today. The introduction and conclusion stay the template's own text (a "Standard DE" template for German clients).
 - [ ] **Billing the SaaS itself** - plans, trial period, payment (Stripe or a QR invoice), suspension when unpaid.
 - [ ] **Support** - online help, a contact channel, a response time, and a plan for when the only developer is away.
 - [ ] Stock module and long-term purchase tracking (README's earlier roadmap).
