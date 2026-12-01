@@ -1,3 +1,4 @@
+import { PageTitleService } from '../../../shared/services/page-title.service';
 import { ReminderLevel } from '../../../shared/models/reminder';
 import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
@@ -212,6 +213,9 @@ export class TemplateEditor implements OnInit {
   // The PDF itself, for "open in a new tab" (a phone can't show it inline).
   previewHref = computed(() => this.previewObjectUrl());
 
+  // Its tab in the header named after the template.
+  private setTabTitle = inject(PageTitleService).forCurrentPage();
+
   constructor() {
     // An element spotted that the layout now picked doesn't print: no longer spotted.
     effect(() => {
@@ -276,6 +280,7 @@ export class TemplateEditor implements OnInit {
 
   private fill(template: Template): void {
     this.template.set(template);
+    this.setTabTitle(template.name);
     this.palette.set(template.palette ?? []);
     this.elementColors.set(template.element_colors ?? {});
     this.form.reset({

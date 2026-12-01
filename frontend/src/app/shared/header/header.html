@@ -1,31 +1,38 @@
 @if (isAuthenticated()) {
-  <header class="h-12 shrink-0 flex items-center px-7 bg-gray-50 pt-4.5">
-    <!-- @defer: p-breadcrumb (and what it pulls in) lands in its own
-         lazy chunk instead of the initial bundle - this shell is loaded
-         eagerly, unlike the feature pages. -->
-    @defer (on idle) {
-      <p-breadcrumb [model]="items()" [home]="home" styleClass="p-0! bg-transparent!">
-        <ng-template #item let-item>
-          @if (item.ellipsis) {
-            <div class="relative">
-              <button type="button" class="px-1 text-gray-500 hover:text-gray-900 cursor-pointer bg-transparent border-0" title="Pages précédentes" (click)="toggleHidden($event)">…</button>
-              @if (hiddenOpen()) {
-                <div class="absolute left-0 top-full mt-2 min-w-40 bg-white border border-gray-200 rounded-md shadow-lg p-1 z-20">
-                  @for (entry of hiddenEntries(); track entry.key) {
-                    <a [routerLink]="entry.path" [queryParams]="entry.queryParams" class="block px-3 py-2 rounded text-gray-800 no-underline text-sm whitespace-nowrap hover:bg-gray-100">{{ entry.label | transloco }}</a>
-                  }
-                </div>
-              }
-            </div>
-          } @else if (item.icon) {
-            <a [routerLink]="item.routerLink" class="text-gray-500 hover:text-gray-900"><i [class]="item.icon"></i></a>
-          } @else if (item.routerLink) {
-            <a [routerLink]="item.routerLink" [queryParams]="item.queryParams" class="text-sm text-gray-500 hover:text-gray-900 no-underline">{{ item.label }}</a>
-          } @else {
-            <span class="text-sm font-medium text-gray-900">{{ item.label }}</span>
-          }
-        </ng-template>
-      </p-breadcrumb>
-    }
+  <!-- One tab per page opened (header.ts) - the current one joined to the
+       page under it, the others behind; a long row scrolls sideways. The
+       link and its × side by side (a button can't sit inside a link). -->
+  <header class="shrink-0 flex items-end px-5 pt-2.5 bg-gray-100 border-b border-gray-200">
+    <nav class="flex items-end gap-1 min-w-0 overflow-x-auto [scrollbar-width:none]" [attr.aria-label]="'nav.tabs' | transloco">
+      @for (tab of shownTabs(); track tab.key) {
+        @let active = tab.key === activeKey();
+        <div
+          class="group flex items-center shrink-0 max-w-56 h-9 -mb-px rounded-t-md border text-sm transition-colors"
+          [class]="active
+            ? 'bg-gray-50 border-gray-200 border-b-gray-50 text-gray-900 font-medium'
+            : 'bg-transparent border-transparent text-gray-500 hover:bg-gray-200/70 hover:text-gray-800'"
+          (auxclick)="onAuxClick(tab, $event)"
+        >
+          <a
+            [routerLink]="tab.path" [queryParams]="tab.queryParams"
+            class="min-w-0 h-full flex items-center pl-3 pr-1 no-underline text-inherit"
+            [attr.aria-current]="active ? 'page' : null"
+            [title]="tab.text"
+          >
+            <span class="truncate">{{ tab.text }}</span>
+          </a>
+          <button
+            type="button"
+            class="shrink-0 w-5 h-5 mr-1.5 flex items-center justify-center rounded border-0 bg-transparent cursor-pointer text-gray-400 hover:text-gray-800 hover:bg-gray-200 group-hover:visible focus:visible"
+            [class.invisible]="!active"
+            [attr.aria-label]="'nav.closeTab' | transloco: { page: tab.text }"
+            [title]="'nav.closeTab' | transloco: { page: tab.text }"
+            (click)="close(tab, $event)"
+          >
+            <i class="pi pi-times text-[0.65rem]" aria-hidden="true"></i>
+          </button>
+        </div>
+      }
+    </nav>
   </header>
 }

@@ -1,3 +1,4 @@
+import { PageTitleService } from '../../../shared/services/page-title.service';
 import { InvoiceRemindersDialog } from '../../reminders/invoice-reminders/invoice-reminders';
 import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { PricePipe } from '../../../shared/pipes/price.pipe';
@@ -137,6 +138,8 @@ export class DocumentForm implements OnInit, HasUnsavedChanges {
     return this.permissions.can(type === 'QUOTE' ? 'quotes' : type === 'INVOICE' ? 'invoices' : 'projects', 'WRITE');
   }
   private router = inject(Router);
+  // Its tab in the header named after the document's number, once loaded.
+  private setTabTitle = inject(PageTitleService).forCurrentPage();
   private route = inject(ActivatedRoute);
   private documentService = inject(DocumentService);
   private documentCompleteService = inject(DocumentCompleteService);
@@ -947,6 +950,7 @@ export class DocumentForm implements OnInit, HasUnsavedChanges {
       next: source => {
         this.type.set(source.type);
         this.documentNumber.set(source.number);
+        this.setTabTitle(source.number);
         // A PROJECT document's own status is always null (see
         // shared/models/document.ts) - never editable through this page
         // either way, though nothing currently routes one here.

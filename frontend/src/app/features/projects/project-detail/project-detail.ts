@@ -12,6 +12,7 @@ import { Project } from '../../../shared/models/project';
 import { Address } from '../../../shared/models/address';
 import { ProjectResources } from '../project-resources/project-resources';
 import { clientDisplayName } from '../../../shared/utils/display';
+import { PageTitleService } from '../../../shared/services/page-title.service';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { ProjectBilling } from '../project-billing/project-billing';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog';
@@ -29,6 +30,9 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
   templateUrl: './project-detail.html',
 })
 export class ProjectDetail implements OnInit {
+
+  // Its tab in the header named after what it shows, once loaded.
+  private setTabTitle = inject(PageTitleService).forCurrentPage();
 
   private notifications = inject(NotificationService);
   private route = inject(ActivatedRoute);
@@ -57,6 +61,7 @@ export class ProjectDetail implements OnInit {
     this.projectService.getProject(id).subscribe({
       next: project => {
         this.project.set(project);
+        this.setTabTitle(project.name);
         this.loadClientAndAddress(project.client_id, project.document_id);
       },
       error: err => this.notifications.error('project-detail', err)

@@ -1,3 +1,5 @@
+import { PageTitleService } from '../../../shared/services/page-title.service';
+import { clientDisplayName } from '../../../shared/utils/display';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { PermissionService } from '../../../shared/services/permission.service';
 import { ActivatedRoute } from '@angular/router';
@@ -30,6 +32,9 @@ import { NotificationService } from '../../../shared/services/notification.servi
 })
 export class ClientDetail implements OnInit {
 
+  // Its tab in the header named after what it shows, once loaded.
+  private setTabTitle = inject(PageTitleService).forCurrentPage();
+
   private notifications = inject(NotificationService);
   private route = inject(ActivatedRoute);
   private permissions = inject(PermissionService);
@@ -58,6 +63,7 @@ export class ClientDetail implements OnInit {
     this.clientService.getClient(id).subscribe({
       next: data => {
         this.client.set(data);
+        this.setTabTitle(clientDisplayName(data));
       },
       error: err => {
         this.notifications.error('client-detail', err);
