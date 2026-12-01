@@ -30,6 +30,11 @@ export class PageTitleService {
   // By page (pageKeyOf) - the header reads it.
   readonly titles = signal<Record<string, string>>({});
 
+  /** Forgets every page's name - another account or company is now in (shared/header). */
+  clear(): void {
+    this.titles.set({});
+  }
+
   /** A setter for the page being opened now - call it in the page's constructor, use it once loaded. */
   forCurrentPage(): (title: string | null | undefined) => void {
     const url = pageKeyOf(this.router, this.router.getCurrentNavigation()?.finalUrl ?? this.router.url);

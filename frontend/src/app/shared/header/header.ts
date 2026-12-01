@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
@@ -33,6 +33,8 @@ const primaryChildOf = (route: ActivatedRouteSnapshot): ActivatedRouteSnapshot |
 
 // Persisted per browser tab, so a reload keeps the tabs.
 const TABS_KEY = 'docky_page_tabs';
+// Who they were opened by (user:company) - another one in, they go.
+const IDENTITY_KEY = 'docky_page_tabs_owner';
 // Past this, opening a page closes the oldest tab that isn't the current one.
 const MAX_TABS = 12;
 
@@ -57,7 +59,8 @@ export class Header {
   // Re-renders the tabs' labels once a language's file has loaded or switched.
   private translation = toSignal(this.transloco.selectTranslation());
 
-  isAuthenticated = inject(AuthService).isAuthenticated;
+  private auth = inject(AuthService);
+  isAuthenticated = this.auth.isAuthenticated;
 
   tabs = signal<PageTab[]>(this.loadTabs());
   activeKey = signal<string>(pageKeyOf(this.router, this.router.url));
@@ -73,6 +76,28 @@ export class Header {
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(() => this.record());
+
+    // Someone else in - a logout, another login, a platform admin switching
+    // company (impersonation): the tabs and the pages' names were the previous
+    // one's (another company's clients, documents...), they all go. Compared
+    // with the identity the tabs were stored under, so a reload keeps them.
+    effect(() => {
+      const user = this.auth.currentUser();
+      const identity = user ? `${user.userId}:${user.company_id}` : '';
+      if (identity === this.storedIdentity()) {
+        return;
+      }
+      untracked(() => {
+        this.storeIdentity(identity);
+        this.pageTitles.clear();
+        this.setTabs([]);
+        // The page on screen gets its tab back unless a navigation is under way
+        // (it records the page it lands on).
+        if (identity && !this.router.currentNavigation()) {
+          this.record();
+        }
+      });
+    });
 
     // A page naming itself once loaded names its tab - kept with it.
     effect(() => {
@@ -173,6 +198,22 @@ export class Header {
       }
     }
     return label;
+  }
+
+  private storedIdentity(): string | null {
+    try {
+      return sessionStorage.getItem(IDENTITY_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  private storeIdentity(identity: string): void {
+    try {
+      sessionStorage.setItem(IDENTITY_KEY, identity);
+    } catch {
+      // Private mode - the tabs then just aren't kept.
+    }
   }
 
   private setTabs(tabs: PageTab[]): void {

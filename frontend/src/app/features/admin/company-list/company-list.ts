@@ -38,7 +38,8 @@ export class CompanyListComponent implements OnInit {
 
   impersonate(company: Company): void {
     this.authService.impersonateCompany(company.id).subscribe({
-      next: () => this.router.navigate(['/dashboard']),
+      // The dashboard, Paramètres closed - its pages belong to the platform view.
+      next: () => this.router.navigate(['/', { outlets: { primary: ['dashboard'], modal: null } }]),
       error: err => this.notifications.error('company-list', err)
     });
   }
