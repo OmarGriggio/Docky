@@ -1,18 +1,18 @@
 import { ClientLanguage } from "../../modules/clients/client.types";
 
 // The language a PDF is printed in - the client's own (clients.language), not
-// the logged-in user's UI language: it's the client who reads it. Only FR/EN
-// have labels so far, same scope as the frontend's Transloco; a DE/IT client
-// falls back to French (the language of company 1's own region).
-export type PdfLanguage = "FR" | "EN";
+// the logged-in user's UI language: it's the client who reads it. FR, EN and
+// DE (Swiss German: no "ß", MWST, Offerte); an IT client falls back to French.
+export type PdfLanguage = "FR" | "EN" | "DE";
 
-export const toPdfLanguage = (language: ClientLanguage | null | undefined): PdfLanguage => {
-    return language === "EN" ? "EN" : "FR";
+export const toPdfLanguage = (language: string | ClientLanguage | null | undefined): PdfLanguage => {
+    return language === "EN" || language === "DE" ? language : "FR";
 };
 
 const LOCALES: Record<PdfLanguage, string> = {
     FR: "fr-CH",
     EN: "en-GB",
+    DE: "de-CH",
 };
 
 export const formatLongDate = (value: Date, language: PdfLanguage = "FR"): string => {
@@ -40,6 +40,14 @@ export const PDF_LABELS = {
         depositLine: (n: number, percent: number | null, quoteNumber: string | null) =>
             `Acompte n° ${n}${percent !== null ? ` – ${formatPercentLabel(percent)} %` : ""}${quoteNumber ? ` selon offre ${quoteNumber}` : ""}`,
         quote: "Offre",
+        // Before a document's number in its title ("FACTURE N° FAC-...").
+        numberSign: "N°",
+        // After a label ("Réf. :") - French typography spaces it, German and English don't.
+        colon: " :",
+        page: (n: number, total: number) => `Page ${n}/${total}`,
+        // A client's title in this language (client-title.ts).
+        titleMale: "Monsieur",
+        titleFemale: "Madame",
         reminderTitles: { 1: "Rappel - Facture N°", 2: "2e rappel - Facture N°", 3: "Mise en demeure - Facture N°" },
         reminderInvoiceBalance: (number: string) => `Solde de la facture ${number}`,
         reminderFees: "Frais de rappel",
@@ -99,6 +107,11 @@ export const PDF_LABELS = {
         depositLine: (n: number, percent: number | null, quoteNumber: string | null) =>
             `Deposit no. ${n}${percent !== null ? ` – ${formatPercentLabel(percent)}%` : ""}${quoteNumber ? ` of quote ${quoteNumber}` : ""}`,
         quote: "Quote",
+        numberSign: "No.",
+        colon: ":",
+        page: (n: number, total: number) => `Page ${n}/${total}`,
+        titleMale: "Mr",
+        titleFemale: "Ms",
         reminderTitles: { 1: "Reminder - Invoice No.", 2: "Second reminder - Invoice No.", 3: "Formal notice - Invoice No." },
         reminderInvoiceBalance: (number: string) => `Balance of invoice ${number}`,
         reminderFees: "Reminder fees",
@@ -144,6 +157,68 @@ export const PDF_LABELS = {
         net: "Net",
         belowAmount: (amount: string) => `Under CHF ${amount} incl. VAT`,
         fromAmount: (amount: string) => `From CHF ${amount} incl. VAT`,
+    },
+    DE: {
+        placeDate: (city: string, date: string) => `${city}, ${date}`,
+        invoice: "Rechnung",
+        depositInvoice: "Akontorechnung",
+        finalInvoice: "Schlussrechnung",
+        depositDeduction: (number: string, date: string) => `./. Akonto ${number} vom ${date}`,
+        amountDue: "Zu bezahlender Saldo",
+        creditBalance: "Saldo zu Ihren Gunsten",
+        depositLine: (n: number, percent: number | null, quoteNumber: string | null) =>
+            `Akonto Nr. ${n}${percent !== null ? ` – ${formatPercentLabel(percent)} %` : ""}${quoteNumber ? ` gemäss Offerte ${quoteNumber}` : ""}`,
+        quote: "Offerte",
+        numberSign: "Nr.",
+        colon: ":",
+        page: (n: number, total: number) => `Seite ${n}/${total}`,
+        titleMale: "Herr",
+        titleFemale: "Frau",
+        reminderTitles: { 1: "Mahnung - Rechnung Nr.", 2: "2. Mahnung - Rechnung Nr.", 3: "Letzte Mahnung - Rechnung Nr." },
+        reminderInvoiceBalance: (number: string) => `Saldo der Rechnung ${number}`,
+        reminderFees: "Mahngebühren",
+        reminderTotal: "Total zu bezahlen",
+        location: "Ort/Gebäude",
+        serviceDate: "Leistungsdatum",
+        servicePeriod: "Leistungszeitraum",
+        serviceShort: "Leistung",
+        subtotal: "Zwischentotal",
+        discount: "Rabatt",
+        vat: "MWST",
+        total: "Total",
+        dueDate: "Fälligkeit",
+        validUntil: (date: string) => `Offerte gültig bis ${date}`,
+        validUntilShort: "Gültig bis",
+        approval: "Auftrag erteilt",
+        date: "Datum:",
+        signature: "Unterschrift:",
+        description: "Beschreibung",
+        quantity: "Menge",
+        price: "Preis",
+        lineType: "Typ",
+        lineTypes: { MATERIAL: "Material", SERVICE: "Leistung" },
+        defaultClientTitle: "Sehr geehrte Damen und Herren",
+        qrReceipt: "Empfangsschein",
+        qrPaymentPart: "Zahlteil",
+        qrAccount: "Konto / Zahlbar an",
+        qrPayableBy: "Zahlbar durch",
+        qrPayableByBlank: "Zahlbar durch (Name/Adresse)",
+        qrCurrency: "Währung",
+        qrAmount: "Betrag",
+        qrAcceptancePoint: "Annahmestelle",
+        qrAdditionalInfo: "Zusätzliche Informationen",
+        qrReference: "Referenz",
+        qrAttention: (name: string) => `Zuhanden von ${name}`,
+        clientNumber: "Kd.-Nr.",
+        vatWithNumber: (number: string) => `MWST-Nr. ${number}`,
+        reference: "Ref.",
+        position: (n: number) => `Pos ${n}`,
+        earlyPayment: (days: number) => `Bei Zahlung innert ${days} Tagen`,
+        paymentConditions: "Zahlungsbedingungen",
+        days: (n: number) => `${n} Tage`,
+        net: "Netto",
+        belowAmount: (amount: string) => `Unter CHF ${amount} inkl. MWST`,
+        fromAmount: (amount: string) => `Ab CHF ${amount} inkl. MWST`,
     },
 } satisfies Record<PdfLanguage, Record<string, unknown>>;
 

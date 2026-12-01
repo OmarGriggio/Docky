@@ -8,7 +8,7 @@ import { SwissQrBillDto } from "./swiss-qr-bill/swiss-qr-bill.types";
 import { validateSwissQrBill } from "./swiss-qr-bill/swiss-qr-bill.validator";
 import { SwissQrBillValidationError } from "./swiss-qr-bill/swiss-qr-bill.generator";
 import { buildQrBillCreditor, toIsoCountryCode } from "./templates/dto/swiss-qr-bill.dto";
-import { PDF_LABELS } from "./templates/pdf-labels";
+import { PDF_LABELS, toPdfLanguage } from "./templates/pdf-labels";
 import { renderSwissQrBillSvg } from "./templates/swiss-qr-bill.svg";
 
 // What the standalone slip page sends: who pays, typed or prefilled from a
@@ -75,7 +75,7 @@ export const generateQrBillSlipSvgServ = async (company_id: number, input: QrBil
     }
 
     const company = await getCompanyByIdServ(company_id);
-    const labels = PDF_LABELS[input.language === "EN" ? "EN" : "FR"];
+    const labels = PDF_LABELS[toPdfLanguage(input.language)];
 
     const dto: SwissQrBillDto = {
         creditor: buildQrBillCreditor(company),

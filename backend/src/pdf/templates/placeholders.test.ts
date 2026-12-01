@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { fillPlaceholders } from "./placeholders";
 import { buildDocumentValues, DEFAULT_CLIENT_TITLE, PlaceholderSource } from "./document.placeholders";
-import { formatLongDate, toPdfLanguage } from "./pdf-labels";
+import { formatLongDate, PDF_LABELS, toPdfLanguage } from "./pdf-labels";
 
 const values = {
     numero_facture: "FAC-2026-0002",
@@ -97,10 +97,19 @@ describe("PDF language", () => {
         expect(formatLongDate(document.date, "EN")).toBe("24 September 2026");
     });
 
-    it("falls back to French for a language without labels yet", () => {
+    it("prints French, English and German, and falls back to French for a language without labels yet", () => {
         expect(toPdfLanguage("EN")).toBe("EN");
-        expect(toPdfLanguage("DE")).toBe("FR");
+        expect(toPdfLanguage("DE")).toBe("DE");
         expect(toPdfLanguage("IT")).toBe("FR");
+        expect(toPdfLanguage(null)).toBe("FR");
+    });
+
+    it("writes German dates and labels the Swiss way", () => {
+        expect(formatLongDate(new Date(2026, 2, 5), "DE")).toBe("5. März 2026");
+        expect(PDF_LABELS.DE.numberSign).toBe("Nr.");
+        expect(PDF_LABELS.DE.qrReceipt).toBe("Empfangsschein");
+        // Swiss German: never a sharp s.
+        expect(JSON.stringify(Object.values(PDF_LABELS.DE).map(value => typeof value === "function" ? value.toString() : value))).not.toContain("ß");
     });
 
 });

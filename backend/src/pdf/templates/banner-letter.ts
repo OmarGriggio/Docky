@@ -372,7 +372,7 @@ export const conditionsBesideTotals = (
         height,
         draw: (top: number) => {
             let y = top - 12;
-            pdf.drawTextAt(`${heading} :`, left, y, headingOptions);
+            pdf.drawTextAt(heading, left, y, headingOptions);
             y -= 16;
             for (const line of wrapped) {
                 pdf.drawTextAt(line, left, y, textOptions);

@@ -1,3 +1,4 @@
+import { greetingOf, titleIn } from "../client-title";
 import { ClientWithAddresses } from "../../../modules/clients/client.types";
 import { clientDisplayName } from "../../../modules/clients/client.display";
 import { Company } from "../../../modules/companies/company.types";
@@ -99,7 +100,7 @@ export const buildLetterDto = (
             // "Monsieur" above "Jean Dupont" is an address line; a company's
             // title is a greeting ("Madame, Monsieur", "Dear Sir/Madam" - its
             // {{titre_client}}), not something to print above its name.
-            title: typedRecipient || client.type !== "INDIVIDUAL" ? null : client.title,
+            title: typedRecipient || client.type !== "INDIVIDUAL" ? null : titleIn(client.title, language),
         },
         referenceClient: document.reference_client,
         sections: buildSections(document),
@@ -128,7 +129,9 @@ export const placeholderSourceOf = (
         document,
         amountDue,
         client: {
-            title: client.title,
+            // The greeting ({{titre_client}}): in the client's language, the
+            // whole German formula with an individual's last name (client-title.ts).
+            title: greetingOf(client.title, typedRecipient || client.type !== "INDIVIDUAL" ? null : client.last_name, language),
             name: buildClientDto(client, document).name,
             number: typedRecipient ? null : client.client_number,
             location: billedAddressOf(document, client)?.location ?? formatLocation(document, client),

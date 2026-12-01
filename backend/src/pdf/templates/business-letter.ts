@@ -188,7 +188,7 @@ export const drawLetterHead = async (
     pdf.moveDown(30);
 
     if (letter.referenceClient) {
-        pdf.text(`${labels.reference} : ${letter.referenceClient}`, { size: 10, marginBottom: 2 });
+        pdf.text(`${labels.reference}${labels.colon} ${letter.referenceClient}`, { size: 10, marginBottom: 2 });
     }
     for (const line of extraReferenceLines) {
         pdf.text(line, { size: 10, marginBottom: 2 });
@@ -318,7 +318,7 @@ export const drawConditionsBlock = (
     }
     const indent = ADDRESS_X - pdf.marginValue();
     const blocks: { text: string; options: PdfTextOptions }[] = [
-        { text: `${heading} :`, options: { size: 10, bold: true, marginBottom: 4, indent, ...(colors.conditionsHeading ? { color: colors.conditionsHeading } : {}) } },
+        { text: heading, options: { size: 10, bold: true, marginBottom: 4, indent, ...(colors.conditionsHeading ? { color: colors.conditionsHeading } : {}) } },
         ...lines.map(text => ({ text, options: { size: 10, indent } })),
     ];
     const scaleHeight = scale.length > 0 ? SCALE_GAP + scale.length * SCALE_ROW : 0;

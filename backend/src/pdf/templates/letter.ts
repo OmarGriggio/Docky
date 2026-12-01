@@ -85,7 +85,7 @@ export const drawSectionDetails = (
             pdf.text(section.description, { size: 10, marginBottom: TABLE_TOP_GAP });
         }
         pdf.table(createSectionTable(section, language));
-        drawSectionTotal(pdf, `${labels.total} ${section.title} :`, formatAmount(section.total), color);
+        drawSectionTotal(pdf, `${labels.total} ${section.title}${labels.colon}`, formatAmount(section.total), color);
     }
 };
 

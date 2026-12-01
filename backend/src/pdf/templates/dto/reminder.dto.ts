@@ -1,3 +1,4 @@
+import { greetingOf } from "../client-title";
 import { ClientWithAddresses } from "../../../modules/clients/client.types";
 import { DocumentComplete } from "../../../modules/documents/document_complete.types";
 import { Company } from "../../../modules/companies/company.types";
@@ -31,7 +32,7 @@ export const createReminderDto = (
         // the reminder's text stands in for them.
         letter: { ...letter, date: reminder.date, introduction: [], conclusion: [] },
         level: reminder.level,
-        greeting: client.title?.trim() || PDF_LABELS[language].defaultClientTitle,
+        greeting: greetingOf(client.title, client.type === "INDIVIDUAL" ? client.last_name : null, language),
         text: richTextOf(reminder.text, values),
         amounts: reminder.totalFees > 0 ? { balance, fees: reminder.totalFees, total: round2(balance + reminder.totalFees) } : null,
     };

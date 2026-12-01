@@ -16,7 +16,7 @@ export class QuoteTemplate {
     static async renderRecap(pdf: PdfWriter, quote: QuoteDto, logoBytes: Buffer | null, hasHeaderImage: boolean) {
         const labels = PDF_LABELS[quote.language];
 
-        const title = `${labels.quote.toUpperCase()} N° ${quote.number}`;
+        const title = `${labels.quote.toUpperCase()} ${labels.numberSign} ${quote.number}`;
         const conditions: string[] = [];
         if (quote.validUntil) {
             conditions.push(labels.validUntil(formatLongDate(quote.validUntil, quote.language)));
@@ -29,16 +29,16 @@ export class QuoteTemplate {
             // Every line here, a table per section (banner-letter.ts) - no
             // details page - and the conditions beside the totals.
             const details = quote.validUntil ? [{ label: labels.validUntilShort, value: formatShortDate(quote.validUntil) }] : [];
-            await drawBannerHead(pdf, quote, { kind: labels.quote.toUpperCase(), number: `N° ${quote.number}`, logoBytes, hasHeaderImage, details });
+            await drawBannerHead(pdf, quote, { kind: labels.quote.toUpperCase(), number: `${labels.numberSign} ${quote.number}`, logoBytes, hasHeaderImage, details });
             drawBannerItems(pdf, quote);
             // Its validity is in the grid already.
             const terms = quote.paymentTerms ? [quote.paymentTerms] : [];
-            const beside = conditionsBesideTotals(pdf, labels.paymentConditions, terms, quote.company.colors);
+            const beside = conditionsBesideTotals(pdf, `${labels.paymentConditions}${labels.colon}`, terms, quote.company.colors);
             drawModernTotals(pdf, quote, null, beside);
             drawConclusion(pdf, quote);
             this.drawApproval(pdf, quote);
             if (!beside) {
-                drawConditionsBlock(pdf, labels.paymentConditions, terms, quote.company.colors);
+                drawConditionsBlock(pdf, `${labels.paymentConditions}${labels.colon}`, terms, quote.company.colors);
             }
             return;
         } else if (quote.company.layout === "MODERN") {
@@ -53,7 +53,7 @@ export class QuoteTemplate {
         }
         drawConclusion(pdf, quote);
         this.drawApproval(pdf, quote);
-        drawConditionsBlock(pdf, labels.paymentConditions, conditions, quote.company.colors);
+        drawConditionsBlock(pdf, `${labels.paymentConditions}${labels.colon}`, conditions, quote.company.colors);
     }
 
     // The client's own acceptance, distinct from the company's signature in

@@ -1,3 +1,4 @@
+import { PDF_LABELS, toPdfLanguage } from "../templates/pdf-labels";
 import { buffer } from "stream/consumers";
 import { PdfWriter } from "../core/pdf-writer";
 import { isFontFamily } from "../core/pdf-fonts";
@@ -61,7 +62,8 @@ export abstract class DocumentPdfGenerator<TPrepared> {
         await this.render(pdf, prepared);
 
         // Only once everything is drawn: the total isn't known before then.
-        pdf.drawPageNumbers();
+        // "Page 2/3" / "Seite 2/3", in the client's language like the rest.
+        pdf.drawPageNumbers(PDF_LABELS[toPdfLanguage(source.client.language)].page);
         return pdf.save();
     }
 

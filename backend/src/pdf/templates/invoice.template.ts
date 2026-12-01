@@ -17,7 +17,7 @@ export class InvoiceTemplate {
         const labels = PDF_LABELS[invoice.language];
 
         const kind = (invoice.invoiceKind === "DEPOSIT" ? labels.depositInvoice : invoice.deductions?.length ? labels.finalInvoice : labels.invoice).toUpperCase();
-        const title = `${kind} N° ${invoice.number}`;
+        const title = `${kind} ${labels.numberSign} ${invoice.number}`;
         // Its own details, in the modern and banner layouts' right-hand column or grid.
         const details = [
             ...(invoice.dueDate ? [{ label: labels.dueDate, value: formatShortDate(invoice.dueDate) }] : []),
@@ -26,7 +26,7 @@ export class InvoiceTemplate {
         ];
         const conditions: string[] = [];
         if (invoice.dueDate) {
-            conditions.push(`${labels.dueDate} : ${formatLongDate(invoice.dueDate, invoice.language)}`);
+            conditions.push(`${labels.dueDate}${labels.colon} ${formatLongDate(invoice.dueDate, invoice.language)}`);
         }
         if (invoice.paymentTerms) {
             conditions.push(invoice.paymentTerms);
@@ -35,16 +35,16 @@ export class InvoiceTemplate {
         if (invoice.company.layout === "BANNER") {
             // Every line here too (banner-letter.ts), a table per section - no
             // details page - and the payment conditions beside the totals.
-            await drawBannerHead(pdf, invoice, { kind, number: `N° ${invoice.number}`, logoBytes, hasHeaderImage, details });
+            await drawBannerHead(pdf, invoice, { kind, number: `${labels.numberSign} ${invoice.number}`, logoBytes, hasHeaderImage, details });
             drawBannerItems(pdf, invoice);
             // The due date is in the grid already.
             const terms = invoice.paymentTerms ? [invoice.paymentTerms] : [];
-            const beside = conditionsBesideTotals(pdf, labels.paymentConditions, terms, invoice.company.colors, invoice.paymentScale);
+            const beside = conditionsBesideTotals(pdf, `${labels.paymentConditions}${labels.colon}`, terms, invoice.company.colors, invoice.paymentScale);
             drawModernTotals(pdf, invoice, invoice.earlyPayment, beside);
             drawConclusion(pdf, invoice);
             if (!beside) {
                 // Too long to sit beside the totals (or nothing to say).
-                drawConditionsBlock(pdf, labels.paymentConditions, terms, invoice.company.colors, invoice.paymentScale);
+                drawConditionsBlock(pdf, `${labels.paymentConditions}${labels.colon}`, terms, invoice.company.colors, invoice.paymentScale);
             }
             return;
         } else if (invoice.company.layout === "MODERN") {
@@ -64,16 +64,16 @@ export class InvoiceTemplate {
                 hasHeaderImage,
                 extraReferenceLines: [
                     ...(invoice.servicePeriod
-                        ? [`${invoice.servicePeriod.single ? labels.serviceDate : labels.servicePeriod} : ${invoice.servicePeriod.value}`]
+                        ? [`${invoice.servicePeriod.single ? labels.serviceDate : labels.servicePeriod}${labels.colon} ${invoice.servicePeriod.value}`]
                         : []),
-                    ...(invoice.location ? [`${labels.location} : ${invoice.location}`] : []),
+                    ...(invoice.location ? [`${labels.location}${labels.colon} ${invoice.location}`] : []),
                 ],
             });
             drawPositions(pdf, invoice);
             drawTotalsTable(pdf, invoice, invoice.earlyPayment);
         }
         drawConclusion(pdf, invoice);
-        drawConditionsBlock(pdf, labels.paymentConditions, conditions, invoice.company.colors, invoice.paymentScale,
+        drawConditionsBlock(pdf, `${labels.paymentConditions}${labels.colon}`, conditions, invoice.company.colors, invoice.paymentScale,
             invoice.company.layout === "CLASSIC" ? CLASSIC_CONDITIONS_GAP : undefined);
     }
 

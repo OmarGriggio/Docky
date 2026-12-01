@@ -471,13 +471,13 @@ export class PdfWriter {
     }
 
     /** Draws "Page X/Y" centered in the bottom margin of every page not excluded via excludeCurrentPageFromNumbering() - X/Y only count those pages, so an excluded page (the QR-bill's own) doesn't shift or inflate the numbering of the rest. Call once, after all content is drawn: the total isn't known until then. */
-    drawPageNumbers() {
+    drawPageNumbers(labelOf: (n: number, total: number) => string = (n, total) => `Page ${n}/${total}`) {
         const numberedPages = this.allPages.filter(page => !this.excludedPages.has(page));
         const total = numberedPages.length;
         const size = 9;
 
         numberedPages.forEach((page, index) => {
-            const label = `Page ${index + 1}/${total}`;
+            const label = labelOf(index + 1, total);
             const width = this.fonts.regular.widthOfTextAtSize(label, size);
 
             page.drawText(label, {
