@@ -65,4 +65,13 @@ describe("authentication", () => {
     await api().get("/login-history").set(auth(token)).expect(403);
     await api().get("/error-log").set(auth(token)).expect(403);
   });
+
+  it("lets a user pick German as the UI language, and nothing the UI doesn't have", async () => {
+    const email = await createUser(companyId, "USER");
+    const token = await login(email);
+    const res = await api().patch("/user/language").set(auth(token)).send({ language: "DE" }).expect(200);
+    expect(res.body.language).toBe("DE");
+    await api().patch("/user/language").set(auth(token)).send({ language: "IT" }).expect(400);
+    await api().patch("/user/language").set(auth(token)).send({}).expect(400);
+  });
 });

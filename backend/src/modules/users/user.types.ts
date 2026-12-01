@@ -5,8 +5,9 @@
 export type Role = 'ADMIN' | 'USER' | 'PLATFORM_ADMIN';
 
 // The frontend's own UI language (Transloco) - a personal preference, not
-// tied to a company. Only FR/EN for now (see zz_migrations/002_add_language_columns.sql).
-export type Language = 'FR' | 'EN';
+// tied to a company (002_add_language_columns.sql, DE since 038_add_german_ui_language.sql).
+export const LANGUAGES = ['FR', 'EN', 'DE'] as const;
+export type Language = typeof LANGUAGES[number];
 
 export interface User {
   id: number;

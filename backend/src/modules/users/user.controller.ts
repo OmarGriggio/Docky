@@ -1,8 +1,8 @@
 import { Request, Response } from "express";
 import { createUserService, deleteUserService, getAllUsers, updateUserLanguageServ } from "./user.service";
-import { CreateUserData, Language } from "./user.types";
+import { CreateUserData, Language, LANGUAGES } from "./user.types";
 import { verifyToken } from "../../shared/middlewares/jwt.service";
-import { UnauthorizedError } from "../../shared/types/errors";
+import { AppError, UnauthorizedError } from "../../shared/types/errors";
 
 export const getAllUsersController = async (req: Request, res: Response) => {
     const users = await getAllUsers(req.user.company_id);
@@ -36,8 +36,12 @@ export const createUserController = async (req: Request, res: Response) => {
 };
 
 export const updateUserLanguage = async (req: Request, res: Response) => {
-    const { language }: { language: Language } = req.body;
+    const language = req.body?.language;
+    // One of the UI's languages - a 400, never the database's check failing as a 500.
+    if (!(LANGUAGES as readonly unknown[]).includes(language)) {
+        throw new AppError(`language must be one of ${LANGUAGES.join(", ")}`, 400);
+    }
 
-    const user = await updateUserLanguageServ(req.user.userId, language);
+    const user = await updateUserLanguageServ(req.user.userId, language as Language);
     res.json(user);
 };
