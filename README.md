@@ -103,7 +103,7 @@ The parts I'd point a developer to - each one has its story in [Difficulties.md]
 - A document's status changed from its own page; the invoices list filtered by deposits or final invoices
 - PDFs in the company's own colors, in a classic or modern layout and one of three fonts (two embedded) chosen on its profile or from a document: quotes, invoices and payment reminders, invoices and reminders with a Swiss QR-bill carrying a payment reference (creditor reference, or QR reference with a QR-IBAN), early payment discount; a standalone QR-bill slip to paste into Word
 - Quotes and invoices for a one-off recipient, without creating a client first
-- AI-assisted scanner: reads a scanned document (via Infomaniak's LLM) to prefill an invoice
+- AI-assisted scanner: reads a scanned document (via Infomaniak's LLM) to prefill an invoice - switched off for now (the code stays, its route and button are commented out)
 - Dashboard: unpaid invoices (overdue first), ongoing job sites, amount paid per client
 - Employee permissions per module (hidden, read only or editable), set by the company's admin - e.g. a worker who sees the job sites and the calendar but no invoices
 - Guided tours of the calendar and of the quote/invoice form, started on a first visit
@@ -217,7 +217,7 @@ All routes are prefixed by their resource name and return JSON. All are protecte
 | Project attachments     | `/project-attachment`        |
 | Calendar notes          | `/calendar-note`             |
 | Dashboard               | `/dashboard`                 |
-| Document scanner        | `/document-scanner`          |
+| Document scanner        | `/document-scanner` (switched off) |
 | Health check (public)   | `/health`                    |
 | Error log               | `/error-log` (+ `/client` for browser reports) |
 | PDFs                    | `/pdf/invoice/:id`, `/pdf/quote/:id`, `/pdf/reminder/:id`, `/pdf/qr-bill-slip` |
