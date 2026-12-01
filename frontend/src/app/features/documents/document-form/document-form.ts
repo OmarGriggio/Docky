@@ -48,6 +48,7 @@ import { httpErrorKey } from '../../../shared/utils/api-error';
 import { nextStatuses } from '../../../shared/utils/document-status';
 import { GuidedTour, TourStep } from '../../../shared/components/guided-tour/guided-tour';
 import { BreakpointService } from '../../../shared/services/breakpoint.service';
+import { settingsLink } from '../../settings/settings-link';
 
 const GUIDE_SEEN_KEY = 'docky_document_guide_seen';
 
@@ -88,6 +89,7 @@ const isOpenForEditing = (type: DocumentType, status: DocumentStatus | null): bo
   styleUrl: './document-form.css',
 })
 export class DocumentForm implements OnInit, HasUnsavedChanges {
+  readonly settingsLink = settingsLink;
 
   // "Comment remplir ?" - a guided tour of this form, top to bottom, started
   // by itself the first time a browser opens a new document (remembered in

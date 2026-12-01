@@ -1,22 +1,46 @@
 <div class="flex justify-center py-8 px-4" (input)="saveMessage.set(null)" (change)="saveMessage.set(null)">
   <p-card styleClass="ui-card--elevated w-full max-w-280">
     <div class="sticky top-0 md:top-12 z-10 -mx-5 -mt-5 mb-6 px-5 py-3 bg-white border-b border-gray-200 rounded-t-[inherit] flex flex-wrap items-center justify-between gap-3">
-      <div data-tour="actions" class="flex flex-wrap items-center gap-2">
-        <p-button
-          size="small"
-          type="button"
-          [label]="'documentTemplates.save' | transloco"
-          [loading]="submitting()"
-          [disabled]="locked()"
-          (onClick)="submit()"
-        />
-        <p-button
-          size="small"
-          type="button"
-          severity="secondary"
-          [label]="'common.cancel' | transloco"
-          (onClick)="cancel()"
-        />
+      <!-- Left: the status, then the guided tour. -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div data-tour="status" class="flex text-xs font-medium" role="list" [attr.aria-label]="'projects.columnStatus' | transloco">
+          @for (step of statusSteps(); track step; let first = $first) {
+            <!-- A step the document can move to is a button. -->
+            <button
+              type="button"
+              role="listitem"
+              [disabled]="!nextStatuses().includes(step)"
+              [attr.aria-current]="step === status() ? 'step' : null"
+              [attr.title]="nextStatuses().includes(step) ? ('documents.form.moveTo' | transloco: { status: ('documents.status.' + step | transloco) }) : null"
+              (click)="requestStatus(step)"
+              class="py-1.5 pr-4 border-0"
+              [class]="(first ? 'pl-3 [clip-path:polygon(0_0,calc(100%_-_8px)_0,100%_50%,calc(100%_-_8px)_100%,0_100%)]' : '-ml-1 pl-5 [clip-path:polygon(0_0,calc(100%_-_8px)_0,100%_50%,calc(100%_-_8px)_100%,0_100%,8px_50%)]')
+                + (step === status() ? ' bg-green-700 text-white' : nextStatuses().includes(step) ? ' bg-gray-100 text-gray-700 cursor-pointer hover:bg-green-100 hover:text-green-800' : ' bg-gray-100 text-gray-500')"
+            >{{ 'documents.status.' + step | transloco }}</button>
+          }
+        </div>
+        @if (closingStatus(); as closing) {
+          <p-button
+            size="small"
+            type="button"
+            severity="danger"
+            [text]="true"
+            [label]="(closing === 'CANCELLED' ? 'documents.form.cancelInvoice' : 'documents.form.rejectQuote') | transloco"
+            (onClick)="requestStatus(closing)"
+          />
+        }
+        <!-- "Comment remplir ?": the guided tour of this form (guideSteps). -->
+        <p-button data-tour="help" size="small" type="button" icon="pi pi-question-circle" severity="secondary" [text]="true" [rounded]="true" class="max-md:hidden"
+          [title]="'documents.guide.open' | transloco" [ariaLabel]="'documents.guide.open' | transloco" (onClick)="tour.open()" />
+      </div>
+
+      <!-- Right: the other actions, saving last. -->
+      <div data-tour="actions" class="flex flex-wrap items-center gap-2 ml-auto">
+        <!-- A sent invoice's payment reminders (InvoiceRemindersDialog). -->
+        @if (type() === 'INVOICE' && status() !== 'DRAFT' && editingDocumentId() !== null) {
+          <p-button size="small" type="button" severity="secondary" [outlined]="true" icon="pi pi-bell"
+            [label]="'reminders.dialog.menu' | transloco" (onClick)="remindersVisible.set(true)" />
+        }
         @if (editingDocumentId() !== null) {
           <p-button
             size="small"
@@ -26,6 +50,17 @@
             icon="pi pi-file-pdf"
             [label]="'documents.form.preview' | transloco"
             (onClick)="openPreview()"
+          />
+        }
+        @if (type() === 'INVOICE' && editingDocumentId() === null) {
+          <p-button
+            size="small"
+            type="button"
+            severity="secondary"
+            [outlined]="true"
+            icon="pi pi-file-import"
+            [label]="'documents.form.scanButton' | transloco"
+            (onClick)="openScanDialog()"
           />
         }
         <!-- The document's template (pickTemplate): its look, and the texts and
@@ -74,7 +109,7 @@
               </div>
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 @if (canManageTemplates()) {
-                  <a routerLink="/settings/templates" class="text-sm text-green-700 hover:underline">{{ 'documents.form.manageTemplates' | transloco }}</a>
+                  <a [routerLink]="settingsLink('templates')" class="text-sm text-green-700 hover:underline">{{ 'documents.form.manageTemplates' | transloco }}</a>
                 }
                 @if (editingDocumentId() !== null) {
                   <p-button size="small" type="button" icon="pi pi-file-pdf" [label]="'documents.form.preview' | transloco" (onClick)="openPreview()" />
@@ -83,54 +118,21 @@
             </div>
           </p-popover>
         }
-        @if (type() === 'INVOICE' && editingDocumentId() === null) {
-          <p-button
-            size="small"
-            type="button"
-            severity="secondary"
-            [outlined]="true"
-            icon="pi pi-file-import"
-            [label]="'documents.form.scanButton' | transloco"
-            (onClick)="openScanDialog()"
-          />
-        }
-      </div>
-
-      <div class="flex flex-wrap items-center gap-3">
-        <!-- "Comment remplir ?": the guided tour of this form (guideSteps). -->
-        <p-button data-tour="help" size="small" type="button" icon="pi pi-question-circle" severity="secondary" [text]="true" [rounded]="true" class="max-md:hidden"
-          [title]="'documents.guide.open' | transloco" [ariaLabel]="'documents.guide.open' | transloco" (onClick)="tour.open()" />
-        <!-- A sent invoice's payment reminders (InvoiceRemindersDialog). -->
-        @if (type() === 'INVOICE' && status() !== 'DRAFT' && editingDocumentId() !== null) {
-          <p-button size="small" type="button" severity="secondary" [outlined]="true" icon="pi pi-bell"
-            [label]="'reminders.dialog.menu' | transloco" (onClick)="remindersVisible.set(true)" />
-        }
-        @if (closingStatus(); as closing) {
-          <p-button
-            size="small"
-            type="button"
-            severity="danger"
-            [text]="true"
-            [label]="(closing === 'CANCELLED' ? 'documents.form.cancelInvoice' : 'documents.form.rejectQuote') | transloco"
-            (onClick)="requestStatus(closing)"
-          />
-        }
-        <div data-tour="status" class="flex text-xs font-medium" role="list" [attr.aria-label]="'projects.columnStatus' | transloco">
-          @for (step of statusSteps(); track step; let first = $first) {
-            <!-- A step the document can move to is a button. -->
-            <button
-              type="button"
-              role="listitem"
-              [disabled]="!nextStatuses().includes(step)"
-              [attr.aria-current]="step === status() ? 'step' : null"
-              [attr.title]="nextStatuses().includes(step) ? ('documents.form.moveTo' | transloco: { status: ('documents.status.' + step | transloco) }) : null"
-              (click)="requestStatus(step)"
-              class="py-1.5 pr-4 border-0"
-              [class]="(first ? 'pl-3 [clip-path:polygon(0_0,calc(100%_-_8px)_0,100%_50%,calc(100%_-_8px)_100%,0_100%)]' : '-ml-1 pl-5 [clip-path:polygon(0_0,calc(100%_-_8px)_0,100%_50%,calc(100%_-_8px)_100%,0_100%,8px_50%)]')
-                + (step === status() ? ' bg-green-700 text-white' : nextStatuses().includes(step) ? ' bg-gray-100 text-gray-700 cursor-pointer hover:bg-green-100 hover:text-green-800' : ' bg-gray-100 text-gray-500')"
-            >{{ 'documents.status.' + step | transloco }}</button>
-          }
-        </div>
+        <p-button
+          size="small"
+          type="button"
+          severity="secondary"
+          [label]="'common.cancel' | transloco"
+          (onClick)="cancel()"
+        />
+        <p-button
+          size="small"
+          type="button"
+          [label]="'documentTemplates.save' | transloco"
+          [loading]="submitting()"
+          [disabled]="locked()"
+          (onClick)="submit()"
+        />
       </div>
     </div>
 
