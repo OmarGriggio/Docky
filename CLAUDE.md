@@ -26,6 +26,7 @@ Read the one you're about to touch first - each holds its rules, endpoints, migr
 - [clients.md](zz_docs/features/clients.md) - client creation and import, clients list/form, NPA suggestions.
 - [infrastructure.md](zz_docs/features/infrastructure.md) - MinIO storage and quota, health check, error tracking.
 - [ui-shell.md](zz_docs/features/ui-shell.md) - nav-bar (rail and phone bar), account menu, dashboard, readiness banner, calendar on a phone, guided tours, PWA, help button.
+- [subscription.md](zz_docs/features/subscription.md) - free trial and subscription: a self-registered company's 30-day trial, read-only (402) once over, the platform admin activating or extending it.
 - [testing.md](zz_docs/features/testing.md) - what the unit and integration tests cover.
 
 ## Backend (`backend/`)
