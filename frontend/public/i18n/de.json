@@ -9,7 +9,7 @@
     "documents": "Dokumente",
     "quotes": "Offerten",
     "invoices": "Rechnungen",
-    "qrBill": "QR-Einzahlungsschein",
+    "qrBill": "QR-Rechnung",
     "resources": "Ressourcen",
     "material": "Material",
     "service": "Leistung",
@@ -220,7 +220,7 @@
         "PROBABLY_COMPANY": "Sieht nach einer Firma aus (Rechtsform): als Privatperson importiert.",
         "PHONE_ZERO_ADDED": "Die von Excel entfernte führende 0 wurde wieder hinzugefügt: {{phone}}.",
         "POSTAL_CODE_UNUSUAL": "Ungewöhnliche PLZ « {{value}} »: prüfe die Spalten PLZ und Ort.",
-        "COUNTRY_UNKNOWN": "Land « {{value}} » dem QR-Einzahlungsschein unbekannt: die Rechnungen dieses Kunden werden fehlschlagen."
+        "COUNTRY_UNKNOWN": "Land « {{value}} » der QR-Rechnung unbekannt: die Rechnungen dieses Kunden werden fehlschlagen."
       },
       "menuItem": "Kunden importieren",
       "title": "Kunden importieren",
@@ -573,7 +573,7 @@
       "recipientRequired": "Manuelle Eingabe: Name, PLZ und Ort sind Pflichtfelder.",
       "preview": "Vorschau",
       "saved": "Dokument gespeichert.",
-      "recipientTooLong": "Manuelle Eingabe: Zusatz und Strasse zusammen dürfen 68 Zeichen nicht überschreiten (Grenze des QR-Einzahlungsscheins).",
+      "recipientTooLong": "Manuelle Eingabe: Zusatz und Strasse zusammen dürfen 68 Zeichen nicht überschreiten (Grenze der QR-Rechnung).",
       "depositInvoice": "Akontorechnung",
       "finalInvoice": "Schlussrechnung",
       "lessDeposit": "./. Akonto {{number}}",
@@ -779,7 +779,7 @@
     "templatesLink": "Einstellungen › Vorlagen"
   },
   "qrBill": {
-    "title": "QR-Einzahlungsschein",
+    "title": "QR-Rechnung",
     "pickClient": "Kunde auswählen",
     "searchClient": "Kunde suchen...",
     "name": "Name",
@@ -789,18 +789,18 @@
     "amount": "Betrag CHF",
     "generate": "Bestätigen",
     "saveAsClient": "Als Kunde speichern",
-    "clickToCopy": "Klicke auf den Einzahlungsschein, um ihn zu kopieren, und füge ihn dann in Word oder Excel ein.",
-    "copied": "Einzahlungsschein in die Zwischenablage kopiert.",
-    "copyError": "Der Einzahlungsschein konnte nicht in die Zwischenablage kopiert werden.",
-    "invalid": "Ungültige Daten: es braucht mindestens einen Namen und PLZ/Ort, jede Zeile muss auf den Einzahlungsschein passen, der Betrag muss zwischen 0.01 und 999 999 999.99 liegen, und IBAN und Adresse der Firma müssen erfasst sein (Profil).",
-    "generateError": "Der Einzahlungsschein konnte nicht erstellt werden."
+    "clickToCopy": "Klicke auf die QR-Rechnung, um sie zu kopieren, und füge sie dann in Word oder Excel ein.",
+    "copied": "QR-Rechnung in die Zwischenablage kopiert.",
+    "copyError": "Die QR-Rechnung konnte nicht in die Zwischenablage kopiert werden.",
+    "invalid": "Ungültige Daten: es braucht mindestens einen Namen und PLZ/Ort, jede Zeile muss auf die QR-Rechnung passen, der Betrag muss zwischen 0.01 und 999 999 999.99 liegen, und IBAN und Adresse der Firma müssen erfasst sein (Profil).",
+    "generateError": "Die QR-Rechnung konnte nicht erstellt werden."
   },
   "qrBillErrors": {
-    "COMPANY_IBAN_MISSING": "Die IBAN deiner Firma ist nicht erfasst: ergänze sie im Profil, um den QR-Einzahlungsschein zu erstellen.",
+    "COMPANY_IBAN_MISSING": "Die IBAN deiner Firma ist nicht erfasst: ergänze sie im Profil, um die QR-Rechnung zu erstellen.",
     "COMPANY_IBAN_INVALID": "Die IBAN deiner Firma ist ungültig (21 Zeichen, beginnend mit CH oder LI): korrigiere sie im Profil.",
     "COMPANY_ADDRESS_INCOMPLETE": "Die Adresse deiner Firma ist unvollständig (Name, Strasse, PLZ, Ort, Land): ergänze sie im Profil.",
-    "QR_BILL_INVALID": "Mit der Adresse des Kunden kann der QR-Einzahlungsschein nicht erstellt werden (unbekanntes Land oder zu lange Zeile).",
-    "QR_BILL_AMOUNT_INVALID": "Mit diesem Betrag kann der QR-Einzahlungsschein nicht erstellt werden: er muss zwischen 0.01 und 999 999 999.99 CHF liegen (eine leere Rechnung oder eine zu 0 hat nichts zu bezahlen)."
+    "QR_BILL_INVALID": "Mit der Adresse des Kunden kann die QR-Rechnung nicht erstellt werden (unbekanntes Land oder zu lange Zeile).",
+    "QR_BILL_AMOUNT_INVALID": "Mit diesem Betrag kann die QR-Rechnung nicht erstellt werden: er muss zwischen 0.01 und 999 999 999.99 CHF liegen (eine leere Rechnung oder eine zu 0 hat nichts zu bezahlen)."
   },
   "notifications": {
     "errorTitle": "Fehler",
@@ -887,7 +887,7 @@
     "elementColorsHint": "Die Hinterlegungen (Total, Skonto, Staffel) werden in einer aufgehellten Version der Farbe gedruckt, damit der Text lesbar bleibt.",
     "black": "Schwarz",
     "noColor": "Keine",
-    "qrBillNote": "Der QR-Einzahlungsschein ist nie farbig: die Schweizer Norm schreibt Schwarz auf Weiss vor.",
+    "qrBillNote": "Die QR-Rechnung ist nie farbig: die Schweizer Norm schreibt Schwarz auf Weiss vor.",
     "elements": {
       "text": "Fliesstext",
       "title": "Titel des Dokuments",
@@ -955,7 +955,7 @@
     "settings": {
       "menu": "Mahnungen",
       "title": "Mahnstufen",
-      "description": "Die Zahlungserinnerungen einer unbezahlten Rechnung, der Reihe nach: jede Stufe kann versendet werden, sobald ihre Frist seit der vorherigen abgelaufen ist (die 1. seit der Fälligkeit der Rechnung). Ihre Gebühren kommen auf den QR-Einzahlungsschein der Mahnung, nie auf die Rechnung.",
+      "description": "Die Zahlungserinnerungen einer unbezahlten Rechnung, der Reihe nach: jede Stufe kann versendet werden, sobald ihre Frist seit der vorherigen abgelaufen ist (die 1. seit der Fälligkeit der Rechnung). Ihre Gebühren kommen auf die QR-Rechnung der Mahnung, nie auf die Rechnung.",
       "delayAfterDue": "Frist nach der Fälligkeit der Rechnung",
       "delayAfterPrevious": "Frist nach der vorherigen Mahnung",
       "days": "Tage",

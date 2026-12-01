@@ -120,7 +120,7 @@ export const routes: Routes = [
   {
     // The company's own data form ("Mon entreprise") - opened from the
     // account popup's "Profil" (see nav-bar.html). Everything else that used
-    // to live under /profile is under /settings now.
+    // to live under /profile is in Paramètres now.
     path: 'profile',
     loadComponent: () => import('./features/profile/company-profile/company-profile').then(m => m.CompanyProfile),
     canActivate: [authGuard],
@@ -133,12 +133,6 @@ export const routes: Routes = [
   //   loadComponent: () => import('./features/document-scanner/document-scanner').then(m => m.DocumentScanner),
   //   canActivate: [authGuard]
   // },
-  {
-    // An old "/settings/..." address (a bookmark, the error notifications'
-    // link): the same page of Paramètres, opened over the dashboard.
-    matcher: segments => segments[0]?.path === 'settings' ? { consumed: segments } : null,
-    redirectTo: ({ url }) => `/dashboard(modal:${url.map(segment => segment.path).join('/')})`,
-  },
   {
     // Paramètres: a large modal over the current page (settings.ts), in the
     // `modal` outlet - its own side menu, every child below rendering in
