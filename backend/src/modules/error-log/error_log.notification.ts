@@ -19,8 +19,10 @@ const inlineCode = (value: string): string =>
 
 // Deliberately minimal: the error's type and where, never its message - a
 // message can carry data (a database error quoting the email it choked on)
-// and Discord is a third party. The details stay on /settings/errors, on our
-// own server; the link leads there. null: nothing worth notifying.
+// and Discord is a third party. The details stay on Paramètres > Erreurs, on
+// our own server; the link leads there - Paramètres is a modal over the
+// dashboard (the frontend's `modal` outlet), and the <> keep Discord from
+// cutting the link at its parenthesis. null: nothing worth notifying.
 export const buildErrorNotification = (input: ErrorNotificationInput, appUrl: string | undefined): string | null => {
   if (input.kind === "repeat") {
     return null;
@@ -30,7 +32,7 @@ export const buildErrorNotification = (input: ErrorNotificationInput, appUrl: st
     : `🟠 **Erreur revenue** (elle était marquée résolue)`;
   const lines = [title, `${inlineCode(input.name)} sur ${inlineCode(input.location ?? "?")}`];
   if (appUrl) {
-    lines.push(`Détails : ${appUrl.replace(/\/$/, "")}/settings/errors`);
+    lines.push(`Détails : <${appUrl.replace(/\/$/, "")}/dashboard(modal:settings/errors)>`);
   }
   return lines.join("\n");
 };

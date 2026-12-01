@@ -6,7 +6,7 @@ const base = { source: "BACKEND" as const, name: "TypeError", location: "GET /do
 describe("buildErrorNotification", () => {
   it("announces a new error with its type, where, and a link to the details", () => {
     expect(buildErrorNotification({ ...base, kind: "new" }, "https://docky.example/")).toBe(
-      "🔴 **Nouvelle erreur serveur**\n`TypeError` sur `GET /document/:id`\nDétails : https://docky.example/settings/errors"
+      "🔴 **Nouvelle erreur serveur**\n`TypeError` sur `GET /document/:id`\nDétails : <https://docky.example/dashboard(modal:settings/errors)>"
     );
   });
 
