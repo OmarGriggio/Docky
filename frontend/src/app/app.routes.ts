@@ -161,6 +161,8 @@ export const routes: Routes = [
       {
         path: 'templates/:id',
         loadComponent: () => import('./features/settings/templates/template-editor').then(m => m.TemplateEditor),
+        // Closing Paramètres (×, Escape) or leaving the template asks first if it's unsaved.
+        canDeactivate: [unsavedChangesGuard],
         // wide: the whole width (settings.ts) - its live preview sits beside the form.
         data: { breadcrumb: 'templates.edit', wide: true }
       },

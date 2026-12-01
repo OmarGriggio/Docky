@@ -1,5 +1,5 @@
 import { ReminderLevel } from '../../../shared/models/reminder';
-import { Component, computed, DestroyRef, effect, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, HostListener, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { catchError, debounceTime, filter, map, merge, of, switchMap, tap } from 'rxjs';
@@ -28,6 +28,7 @@ import { TabIndentDirective } from '../../../shared/directives/tab-indent.direct
 import { TextStyleToolbar } from '../../../shared/components/text-style-toolbar/text-style-toolbar';
 import { DocumentStylePicker } from '../../../shared/components/document-style-picker/document-style-picker';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog';
+import { HasUnsavedChanges, LeaveConfirmation } from '../../../shared/guards/unsaved-changes.guard';
 import { DOCUMENT_PLACEHOLDERS, placeholderToken, REMINDER_PLACEHOLDERS } from '../../../shared/utils/display';
 import { BreakpointService } from '../../../shared/services/breakpoint.service';
 import { settingsLink } from '../settings-link';
@@ -56,7 +57,7 @@ const earlyPaymentDaysRequired: ValidatorFn = (group: AbstractControl): Validati
   ],
   templateUrl: './template-editor.html',
 })
-export class TemplateEditor implements OnInit {
+export class TemplateEditor implements OnInit, HasUnsavedChanges {
   readonly settingsLink = settingsLink;
 
   private fb = inject(FormBuilder);
@@ -71,6 +72,27 @@ export class TemplateEditor implements OnInit {
   isMobile = inject(BreakpointService).isMobile;
 
   canManage = computed(() => this.authService.isAdmin() || this.authService.isPlatformAdmin());
+
+  // Leaving with unsaved changes - closing Paramètres included - asks first
+  // (unsavedChangesGuard). The form is dirty from any edit (the palette and
+  // the element colors mark it too) until fill() resets it, loaded or saved.
+  readonly leave = new LeaveConfirmation();
+
+  hasUnsavedChanges(): boolean {
+    return this.canManage() && this.form.dirty;
+  }
+
+  confirmLeave(): Promise<boolean> {
+    return this.leave.ask('templates.unsavedChanges');
+  }
+
+  // A reload or a closed tab - the browser shows its own message.
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges()) {
+      event.preventDefault();
+    }
+  }
 
   template = signal<Template | null>(null);
   loading = signal(true);

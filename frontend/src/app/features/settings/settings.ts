@@ -1,9 +1,14 @@
-import { Component, computed, DestroyRef, HostListener, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoPipe, translateSignal } from '@jsverse/transloco';
 import { CLOSE_SETTINGS, settingsLink } from './settings-link';
 import { AuthService } from '../auth/auth.service';
 import { PermissionService } from '../../shared/services/permission.service';
+
+// Something open inside the modal that Escape should close instead: a
+// dialog, a popover, or a field whose list is unfolded (a p-select, a
+// datepicker, an autocomplete - PrimeNG sets aria-expanded on them).
+const OPEN_OVERLAY = '.p-dialog-mask, .p-popover, [aria-expanded="true"]';
 
 // One entry of its menu - a page of Paramètres (settings-link.ts).
 interface SettingsItem {
@@ -16,7 +21,8 @@ interface SettingsItem {
 // outlet - see settings-link.ts): its pages' menu on the left, the page on
 // the right, both scrolling on their own; the page under it stays as it was
 // and doesn't scroll meanwhile. Closed by its × or Escape (not a click
-// outside: a form half filled in would be lost). This component wraps every
+// outside: a form half filled in would be lost) - a page with unsaved work
+// (the template editor, unsavedChangesGuard) asks first either way. This component wraps every
 // sub-page (templates, users, uitest...) via the child routes in
 // app.routes.ts, so the menu stays visible across all of them. The
 // company's own data form ("Profil") is a separate page, /profile - see
@@ -38,19 +44,24 @@ export class Settings {
     // The page under the modal doesn't scroll while it's open.
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    inject(DestroyRef).onDestroy(() => document.body.style.overflow = previous);
+    // Escape closes it - listened to before anything else sees the key (the
+    // capture phase), so a dropdown, popover or dialog still open can be
+    // told apart: Escape is theirs then, they close and the modal stays.
+    const onKeydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !document.querySelector(OPEN_OVERLAY)) {
+        this.close();
+      }
+    };
+    document.addEventListener('keydown', onKeydown, true);
+
+    inject(DestroyRef).onDestroy(() => {
+      document.body.style.overflow = previous;
+      document.removeEventListener('keydown', onKeydown, true);
+    });
   }
 
   close(): void {
     void this.router.navigate(CLOSE_SETTINGS);
-  }
-
-  // Escape closes it - unless a dialog of its own is open (Escape is that dialog's).
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    if (!document.querySelector('.p-dialog-mask')) {
-      this.close();
-    }
   }
 
   // A page whose route data says `wide` (the template editor and its
