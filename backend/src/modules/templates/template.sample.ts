@@ -21,7 +21,7 @@ type SampleLine = [label: string, quantity: number, unit: string, unitPrice: num
 
 const SAMPLE = {
   FR: {
-    client: { title: "Madame", first_name: "Marie", last_name: "Dupont", street: "Rue du Marché 12", city: "Sion", country: "Suisse" },
+    client: { title: "Madame", first_name: "Marie", last_name: "Dupont", street: "Rue du Marché 12", postal_code: "1950", city: "Sion", country: "Suisse" },
     reference: "Appartement 3e étage",
     sections: [
       ["Préparation du chantier", [
@@ -35,7 +35,7 @@ const SAMPLE = {
     ] as [string, SampleLine[]][],
   },
   EN: {
-    client: { title: "Ms", first_name: "Jane", last_name: "Smith", street: "Market Street 12", city: "Sion", country: "Switzerland" },
+    client: { title: "Ms", first_name: "Jane", last_name: "Smith", street: "Market Street 12", postal_code: "1950", city: "Sion", country: "Switzerland" },
     reference: "Third-floor flat",
     sections: [
       ["Site preparation", [
@@ -45,6 +45,20 @@ const SAMPLE = {
       ["Painting", [
         ["Wall painting, 2 coats", 42, "m²", 18.5, 0, "SERVICE"],
         ["Paint supply", 3, "Tin", 64.9, 10, "MATERIAL"],
+      ]],
+    ] as [string, SampleLine[]][],
+  },
+  DE: {
+    client: { title: "Frau", first_name: "Anna", last_name: "Meier", street: "Marktgasse 12", postal_code: "3011", city: "Bern", country: "Schweiz" },
+    reference: "Wohnung 3. Stock",
+    sections: [
+      ["Baustellenvorbereitung", [
+        ["Abdecken von Böden und Möbeln", 1, "Pauschal", 180, 0, "SERVICE"],
+        ["Arbeitsstunden", 6, "Stunde", 85, 0, "SERVICE"],
+      ]],
+      ["Malerarbeiten", [
+        ["Wandanstrich, 2 Schichten", 42, "m²", 18.5, 0, "SERVICE"],
+        ["Farbe", 3, "Kessel", 64.9, 10, "MATERIAL"],
       ]],
     ] as [string, SampleLine[]][],
   },
@@ -59,7 +73,7 @@ const addDays = (date: Date, days: number) => new Date(date.getTime() + days * 2
  * start. A reminder's invoice was sent 45 days ago, due 15 days ago.
  */
 export const sampleSourceOf = (company: Company, template: Template, kind: PreviewKind, language: Language, today = new Date()): PdfSource => {
-  const sample = language === "EN" ? SAMPLE.EN : SAMPLE.FR;
+  const sample = SAMPLE[language === "EN" || language === "DE" ? language : "FR"];
   const type = kind === "QUOTE" ? "QUOTE" : "INVOICE";
   const year = today.getFullYear();
 
@@ -131,12 +145,12 @@ export const sampleSourceOf = (company: Company, template: Template, kind: Previ
     email: null,
     phone: null,
     note: null,
-    language: language === "EN" ? "EN" : "FR",
+    language: language === "EN" || language === "DE" ? language : "FR",
     is_active: true,
     is_placeholder: false,
     addresses: [{
       id: 0, company_id: company.id, client_id: 0, is_primary: true, attention: null,
-      street: sample.client.street, postal_code: "1950", city: sample.client.city, country: sample.client.country,
+      street: sample.client.street, postal_code: sample.client.postal_code, city: sample.client.city, country: sample.client.country,
     }],
   };
 

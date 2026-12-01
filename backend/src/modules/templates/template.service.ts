@@ -2,6 +2,7 @@ import { ConflictError, NotFoundError } from "../../shared/types/errors";
 import { withTransaction } from "../../shared/config/database";
 import { deleteFileServ } from "../../shared/storage/storage.service";
 import { Language } from "../users/user.types";
+import { toPdfLanguage } from "../../pdf/templates/pdf-labels";
 import {
   createTemplateInDB, getDefaultTemplateFromDB, getTemplateByIdFromDB, getTemplatesFromDB, isHeaderImageInUseInDB,
   setDefaultTemplateInDB, setTemplateActiveInDB, updateTemplateHeaderImageInDB, updateTemplateInDB,
@@ -11,6 +12,7 @@ import { Template, TemplateData } from "./template.types";
 import {
   DEFAULT_DOCUMENT_CONCLUSION, DEFAULT_DOCUMENT_INTRODUCTION, DEFAULT_FORMAL_NOTICE_TEXT, DEFAULT_FORMAL_NOTICE_TEXT_EN,
   DEFAULT_REMINDER_TEXT, DEFAULT_REMINDER_TEXT_EN, DEFAULT_SECOND_REMINDER_TEXT, DEFAULT_SECOND_REMINDER_TEXT_EN,
+  DEFAULT_REMINDER_TEXT_DE, DEFAULT_SECOND_REMINDER_TEXT_DE, DEFAULT_FORMAL_NOTICE_TEXT_DE,
 } from "./template.defaults";
 
 /** The company's templates - its Standard one created first if it has none at all (see getDefaultTemplateServ). */
@@ -143,9 +145,9 @@ export const setTemplateHeaderImageServ = async (id: number, company_id: number,
 };
 
 const DEFAULT_REMINDER_TEXTS = {
-  1: { FR: DEFAULT_REMINDER_TEXT, EN: DEFAULT_REMINDER_TEXT_EN },
-  2: { FR: DEFAULT_SECOND_REMINDER_TEXT, EN: DEFAULT_SECOND_REMINDER_TEXT_EN },
-  3: { FR: DEFAULT_FORMAL_NOTICE_TEXT, EN: DEFAULT_FORMAL_NOTICE_TEXT_EN },
+  1: { FR: DEFAULT_REMINDER_TEXT, EN: DEFAULT_REMINDER_TEXT_EN, DE: DEFAULT_REMINDER_TEXT_DE },
+  2: { FR: DEFAULT_SECOND_REMINDER_TEXT, EN: DEFAULT_SECOND_REMINDER_TEXT_EN, DE: DEFAULT_SECOND_REMINDER_TEXT_DE },
+  3: { FR: DEFAULT_FORMAL_NOTICE_TEXT, EN: DEFAULT_FORMAL_NOTICE_TEXT_EN, DE: DEFAULT_FORMAL_NOTICE_TEXT_DE },
 } as const;
 
 const REMINDER_TEXT_FIELDS = { 1: "reminder_text", 2: "reminder_text_2", 3: "reminder_text_3" } as const;
@@ -157,5 +159,5 @@ export const reminderTextOf = (
   level: 1 | 2 | 3 = 1
 ): string => {
   const own = template[REMINDER_TEXT_FIELDS[level]];
-  return own?.trim() ? own : DEFAULT_REMINDER_TEXTS[level][language === "EN" ? "EN" : "FR"];
+  return own?.trim() ? own : DEFAULT_REMINDER_TEXTS[level][toPdfLanguage(language)];
 };
