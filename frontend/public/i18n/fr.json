@@ -88,7 +88,7 @@
         "clients": "La liste des clients, leurs adresses, l'import",
         "catalog": "Le matériel et les services",
         "quotes": "Les offres et leurs PDF ; accepter une offre demande aussi les chantiers",
-        "invoices": "Les factures, acomptes, rappels, QR-bill et scanner",
+        "invoices": "Les factures, acomptes, rappels et QR-bill",
         "projects": "Les chantiers, leurs ressources et fichiers",
         "calendar": "Le planning des sections et les notes",
         "dashboard": "Les chiffres de l'entreprise (avec les factures et chantiers permis)"
@@ -630,7 +630,7 @@
       "actionsQuoteTitle": "Enregistrer et voir le PDF",
       "actionsQuote": "« Enregistrer » crée l'offre et lui donne son numéro (OFF-…). Une fois enregistrée, « Aperçu » montre le PDF tel que ton client le recevra.",
       "actionsInvoiceTitle": "Enregistrer et voir le PDF",
-      "actionsInvoice": "« Enregistrer » crée la facture et lui donne son numéro (FAC-…). Une fois enregistrée, « Aperçu » montre le PDF avec son QR-bill. « Scanner un document » remplit une facture depuis un PDF existant.",
+      "actionsInvoice": "« Enregistrer » crée la facture et lui donne son numéro (FAC-…). Une fois enregistrée, « Aperçu » montre le PDF avec son QR-bill.",
       "statusQuoteTitle": "Le statut",
       "statusQuote": "Clique sur l'étape suivante pour la franchir : « Envoyée » une fois l'offre partie, puis « Acceptée » quand le client dit oui. L'offre devient alors un chantier, qui s'ouvre tout seul.",
       "statusInvoiceTitle": "Le statut",
@@ -943,7 +943,8 @@
     "spot": "Repérer dans l'aperçu",
     "spotOff": "Ne plus repérer",
     "spotted": "« {{element}} » est en rose vif dans l'aperçu. Rien n'est enregistré.",
-    "spottedNeedsDiscount": "Visible seulement avec un escompte : règle-le dans les conditions plus bas."
+    "spottedNeedsDiscount": "Visible seulement avec un escompte : règle-le dans les conditions plus bas.",
+    "unsavedChanges": "Tu as des modifications non enregistrées sur ce modèle. Si tu le quittes, elles seront perdues."
   },
   "reminders": {
     "levels": {

@@ -88,7 +88,7 @@
         "clients": "Die Kundenliste, ihre Adressen, der Import",
         "catalog": "Material und Leistungen",
         "quotes": "Die Offerten und ihre PDFs; eine Offerte annehmen erfordert auch die Baustellen",
-        "invoices": "Die Rechnungen, Akontos, Mahnungen, QR-Rechnung und Scanner",
+        "invoices": "Die Rechnungen, Akontos, Mahnungen und QR-Rechnung",
         "projects": "Die Baustellen, ihre Ressourcen und Dateien",
         "calendar": "Die Planung der Abschnitte und die Notizen",
         "dashboard": "Die Zahlen der Firma (mit den erlaubten Rechnungen und Baustellen)"
@@ -630,7 +630,7 @@
       "actionsQuoteTitle": "Speichern und das PDF ansehen",
       "actionsQuote": "« Speichern » erstellt die Offerte und gibt ihr ihre Nummer (OFF-…). Einmal gespeichert, zeigt « Vorschau » das PDF so, wie dein Kunde es erhält.",
       "actionsInvoiceTitle": "Speichern und das PDF ansehen",
-      "actionsInvoice": "« Speichern » erstellt die Rechnung und gibt ihr ihre Nummer (FAC-…). Einmal gespeichert, zeigt « Vorschau » das PDF mit seiner QR-Rechnung. « Dokument scannen » füllt eine Rechnung aus einem bestehenden PDF aus.",
+      "actionsInvoice": "« Speichern » erstellt die Rechnung und gibt ihr ihre Nummer (FAC-…). Einmal gespeichert, zeigt « Vorschau » das PDF mit seiner QR-Rechnung.",
       "statusQuoteTitle": "Der Status",
       "statusQuote": "Klicke auf den nächsten Schritt, um ihn zu erreichen: « Versendet », sobald die Offerte weg ist, dann « Angenommen », wenn der Kunde zusagt. Die Offerte wird dann zu einer Baustelle, die sich von selbst öffnet.",
       "statusInvoiceTitle": "Der Status",
@@ -921,8 +921,8 @@
     },
     "elementHints": {
       "text": "Aller Text ohne eigene Farbe: Adressen, Raster, Zeilen, Beträge, Einleitung, Schluss.",
-      "title_CLASSIC": "« FACTURE N° … » und seine Unterstreichung, über den Positionen.",
-      "title_MODERN": "« FACTURE N° … » gross, unter der Adresse.",
+      "title_CLASSIC": "« RECHNUNG Nr. … » und seine Unterstreichung, über den Positionen.",
+      "title_MODERN": "« RECHNUNG Nr. … » gross, unter der Adresse.",
       "title_BANNER": "Das Band oben auf Seite 1 - sein Text wird je nach Farbe weiss oder schwarz.",
       "companyName": "Der Name der Firma oben rechts - nur ohne Kopfbild.",
       "tableHeader_MODERN": "Die Titelzeile der Tabelle (Typ, Beschreibung, Menge…), ihr Text weiss oder schwarz.",
@@ -943,7 +943,8 @@
     "spot": "In der Vorschau zeigen",
     "spotOff": "Nicht mehr zeigen",
     "spotted": "« {{element}} » ist in der Vorschau knallrosa. Nichts wird gespeichert.",
-    "spottedNeedsDiscount": "Nur mit Skonto sichtbar: stelle ihn weiter unten bei den Bedingungen ein."
+    "spottedNeedsDiscount": "Nur mit Skonto sichtbar: stelle ihn weiter unten bei den Bedingungen ein.",
+    "unsavedChanges": "Du hast ungespeicherte Änderungen an dieser Vorlage. Wenn du sie verlässt, gehen sie verloren."
   },
   "reminders": {
     "levels": {

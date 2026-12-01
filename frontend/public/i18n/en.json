@@ -88,7 +88,7 @@
         "clients": "The clients list, their addresses, the import",
         "catalog": "Materials and services",
         "quotes": "Quotes and their PDFs; accepting a quote also needs job sites",
-        "invoices": "Invoices, deposits, reminders, QR-bill and scanner",
+        "invoices": "Invoices, deposits, reminders and QR-bill",
         "projects": "Job sites, their resources and files",
         "calendar": "Planning sections and notes",
         "dashboard": "The company's figures (with the invoices and job sites allowed)"
@@ -630,7 +630,7 @@
       "actionsQuoteTitle": "Save and see the PDF",
       "actionsQuote": "\"Save\" creates the quote and gives it its number (OFF-…). Once saved, \"Preview\" shows the PDF exactly as your client will receive it.",
       "actionsInvoiceTitle": "Save and see the PDF",
-      "actionsInvoice": "\"Save\" creates the invoice and gives it its number (FAC-…). Once saved, \"Preview\" shows the PDF with its QR-bill. \"Scan a document\" fills in an invoice from an existing PDF.",
+      "actionsInvoice": "\"Save\" creates the invoice and gives it its number (FAC-…). Once saved, \"Preview\" shows the PDF with its QR-bill.",
       "statusQuoteTitle": "The status",
       "statusQuote": "Click the next step to move to it: \"Sent\" once the quote has gone out, then \"Accepted\" when the client says yes. The quote then becomes a project, which opens right away.",
       "statusInvoiceTitle": "The status",
@@ -943,7 +943,8 @@
     "spot": "Spot in the preview",
     "spotOff": "Stop spotting",
     "spotted": "\"{{element}}\" is in bright pink in the preview. Nothing is saved.",
-    "spottedNeedsDiscount": "Only visible with an early payment discount: set it in the conditions below."
+    "spottedNeedsDiscount": "Only visible with an early payment discount: set it in the conditions below.",
+    "unsavedChanges": "You have unsaved changes to this template. If you leave it, they will be lost."
   },
   "reminders": {
     "levels": {
