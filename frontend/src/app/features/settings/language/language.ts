@@ -1,8 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SelectButton } from 'primeng/selectbutton';
 import { Card } from 'primeng/card';
-import { TranslocoPipe, TranslocoService, translateSignal } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AuthService, Language as LanguageCode } from '../../auth/auth.service';
 
 @Component({
@@ -16,15 +16,13 @@ export class Language {
   private authService = inject(AuthService);
   private transloco = inject(TranslocoService);
 
-  // SelectButton renders option labels as plain text too - translateSignal(),
-  // not a one-off translate() call, see settings.ts's own comment for why.
-  private frenchLabel = translateSignal('settings.french');
-  private englishLabel = translateSignal('settings.english');
-
-  options = computed(() => [
-    { label: this.frenchLabel(), value: 'FR' as LanguageCode },
-    { label: this.englishLabel(), value: 'EN' as LanguageCode },
-  ]);
+  // Each language in its own name, whatever the UI's current one - someone
+  // who switched by mistake still finds theirs.
+  readonly options: { label: string; value: LanguageCode }[] = [
+    { label: 'Français', value: 'FR' },
+    { label: 'English', value: 'EN' },
+    { label: 'Deutsch', value: 'DE' },
+  ];
 
   language = signal<LanguageCode>(this.authService.currentUser()?.language ?? 'FR');
 

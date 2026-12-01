@@ -16,15 +16,15 @@ export const TOKEN_KEY = 'docky_token';
 // and zz_docs/Decisions.md's "Cross-company access" entry.
 const PLATFORM_TOKEN_KEY = 'docky_platform_token';
 
-// Only FR/EN for now (see backend/src/modules/users/user.types.ts's Language).
-export type Language = 'FR' | 'EN';
+// The UI's languages (backend/src/modules/users/user.types.ts's Language).
+export type Language = 'FR' | 'EN' | 'DE';
 
 // The first of the browser's preferred languages the UI has, French when it
 // has none of them - a visitor reading English shouldn't land on a French
 // login page, but French stays the app's own default.
 function browserLanguage(): Language {
-  const preferred = navigator.languages.find(lang => /^(fr|en)\b/i.test(lang));
-  return preferred?.toLowerCase().startsWith('en') ? 'EN' : 'FR';
+  const preferred = navigator.languages.find(lang => /^(fr|en|de)\b/i.test(lang))?.slice(0, 2).toUpperCase();
+  return preferred === 'EN' || preferred === 'DE' ? preferred : 'FR';
 }
 
 interface TokenPayload {

@@ -34,7 +34,7 @@ export const appConfig: ApplicationConfig = {
     // user's own `language` (see auth.service.ts) once they're authenticated.
     provideTransloco({
       config: {
-        availableLangs: ['fr', 'en'],
+        availableLangs: ['fr', 'en', 'de'],
         defaultLang: 'fr',
         fallbackLang: 'fr',
         reRenderOnLangChange: true,

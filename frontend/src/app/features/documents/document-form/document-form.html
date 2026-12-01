@@ -38,7 +38,7 @@
             severity="secondary"
             [outlined]="true"
             icon="pi pi-palette"
-            [label]="('documents.form.style' | transloco) + ' : ' + current.name"
+            [label]="'documents.form.styleButton' | transloco: { name: current.name }"
             (onClick)="stylePanel.toggle($event)"
           />
           <p-popover #stylePanel>
