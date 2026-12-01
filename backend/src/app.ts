@@ -23,7 +23,10 @@ import projectAttachmentRoutes from "./modules/projects/project_attachment.route
 import dashboardRoutes from "./modules/dashboard/dashboard.routes";
 import calendarNoteRoutes from "./modules/calendar/calendar_note.routes";
 import pdfRoutes from "./pdf/pdf.routes";
-import documentScannerRoutes from "./modules/document-scanner/document-scanner.routes";
+// The document scanner is switched off for now (the Infomaniak AI trial has
+// ended): its module stays as is, only its route is unmounted - uncomment both
+// lines to bring it back (and the frontend's button, document-form.html).
+// import documentScannerRoutes from "./modules/document-scanner/document-scanner.routes";
 import healthRoutes from "./modules/health/health.routes";
 import errorLogRoutes from "./modules/error-log/error_log.routes";
 import { recordServerErrorServ } from "./modules/error-log/error_log.service";
@@ -125,7 +128,8 @@ app.use("/calendar-note", calendarNoteRoutes);
 
 app.use("/pdf", pdfRoutes);
 
-app.use("/document-scanner", documentScannerRoutes);
+// Switched off for now - see the import above.
+// app.use("/document-scanner", documentScannerRoutes);
 
 app.use("/health", healthRoutes);
 
