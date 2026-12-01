@@ -622,3 +622,12 @@ UPDATE documents d SET template_style = jsonb_build_object(
     'payment_terms', t.payment_terms)
 FROM templates t
 WHERE t.id = d.template_id AND d.company_id = 2 AND d.status IS NOT NULL AND d.status <> 'DRAFT';
+
+-- ==========================================
+-- PAYMENT DATES
+-- ==========================================
+
+-- Every paid invoice paid on some day (039_add_invoice_paid_date.sql): ten
+-- days after it was issued, or today when that's still to come.
+UPDATE documents SET paid_date = LEAST(CURRENT_DATE, date + 10)
+WHERE company_id = 2 AND type = 'INVOICE' AND status = 'PAID';
