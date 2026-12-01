@@ -1,5 +1,6 @@
 import { db } from "../../shared/config/database";
 import { Company } from "./company.types";
+import { Subscription, SubscriptionStatus } from "../../shared/subscription/subscription";
 
 export const getCompaniesFromDB = async () => {
   const result = await db().query("SELECT * FROM companies");
@@ -8,6 +9,21 @@ export const getCompaniesFromDB = async () => {
 
 export const getCompanyByIdFromDB = async (id: number) => {
   const result = await db().query("SELECT * FROM companies where id = $1", [id]);
+  return result.rows[0] ?? null;
+};
+
+// Only its subscription - read on every write request (auth.middleware.ts).
+export const getCompanySubscriptionFromDB = async (id: number): Promise<Subscription | null> => {
+  const result = await db().query("SELECT subscription_status, trial_ends_at FROM companies WHERE id = $1", [id]);
+  return result.rows[0] ?? null;
+};
+
+// A trial (until `trial_ends_at`) or a paying company (no end).
+export const setCompanySubscriptionInDB = async (id: number, status: SubscriptionStatus, trial_ends_at: Date | null): Promise<Company | null> => {
+  const result = await db().query(
+    "UPDATE companies SET subscription_status = $1, trial_ends_at = $2 WHERE id = $3 RETURNING *",
+    [status, status === "TRIAL" ? trial_ends_at : null, id]
+  );
   return result.rows[0] ?? null;
 };
 

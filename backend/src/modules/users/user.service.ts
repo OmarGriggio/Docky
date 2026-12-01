@@ -1,6 +1,8 @@
 import { createUserDB, getUserByEmail, getUserByIdForCompany, getUsersFromDB, deleteUserDB, updateUserLanguageDB } from "./user.repository";
 import { CreateUserData, Language, Role } from "./user.types";
 import { addCompanyServ } from "../companies/company.service";
+import { setCompanySubscriptionInDB } from "../companies/company.repository";
+import { trialEndFrom } from "../../shared/subscription/subscription";
 import { revokeAllRefreshTokensOfUserInDB } from "../auth/refresh_token.repository";
 import { AppError, NotFoundError, ConflictError, ForbiddenError } from "../../shared/types/errors";
 import { TokenPayload } from "../../shared/middlewares/jwt.service";
@@ -90,6 +92,8 @@ export const createUserService = async (userData: CreateUserData, actor: TokenPa
       qr_iban: null,
       payment_reference_type: "SCOR",
     });
+    // A company signing up on its own starts a free trial (shared/subscription).
+    await setCompanySubscriptionInDB(company.id, "TRIAL", trialEndFrom(new Date()));
     return await createUserDB({ ...userData, role: "ADMIN", company_id: company.id, passwordHash });
   });
 };

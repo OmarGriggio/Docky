@@ -1,13 +1,43 @@
 import { Company } from "./company.types";
 import { isQrIban, isValidIban } from "../../pdf/swiss-qr-bill/payment-reference";
-import { createCompanyInDB, getCompanyByIdFromDB, getCompaniesFromDB, updateCompanyInDB, updateCompanyLogoInDB } from "./company.repository";
+import { createCompanyInDB, getCompanyByIdFromDB, getCompaniesFromDB, setCompanySubscriptionInDB, updateCompanyInDB, updateCompanyLogoInDB } from "./company.repository";
+import { Subscription, withSubscriptionState } from "../../shared/subscription/subscription";
 import { AppError, NotFoundError } from "../../shared/types/errors";
 import { createPlaceholderClientInDB } from "../clients/client.repository";
 import { withTransaction } from "../../shared/config/database";
 import { createStarterTemplateServ } from "../templates/template.service";
 
 export const getAllCompaniesServ = async () => {
-  return await getCompaniesFromDB();
+  const now = new Date();
+  return (await getCompaniesFromDB()).map((company: Company & Subscription) => withSubscriptionState(company, now));
+};
+
+/**
+ * A company switched to paying (ACTIVE) or given a trial until a day - the
+ * platform admin's, by hand until payments are online. Anything else is a
+ * 400.
+ */
+export const setCompanySubscriptionServ = async (id: number, body: { status?: unknown; trial_ends_at?: unknown }) => {
+  const invalid = () => new AppError("A subscription is ACTIVE, or TRIAL with a trial_ends_at date", 400, "SUBSCRIPTION_INVALID");
+  let trialEnd: Date | null = null;
+  if (body.status === "TRIAL") {
+    trialEnd = typeof body.trial_ends_at === "string" ? new Date(body.trial_ends_at) : new Date(NaN);
+    if (isNaN(trialEnd.getTime())) {
+      throw invalid();
+    }
+  } else if (body.status !== "ACTIVE") {
+    throw invalid();
+  }
+  const company = await setCompanySubscriptionInDB(id, body.status, trialEnd);
+  if (!company) {
+    throw new NotFoundError("Company not found");
+  }
+  return withSubscriptionState(company as Company & Subscription, new Date());
+};
+
+/** A company as its own page shows it - with where its trial stands. */
+export const getCompanyWithSubscriptionServ = async (id: number) => {
+  return withSubscriptionState((await getCompanyByIdServ(id)) as Company & Subscription, new Date());
 };
 
 export const getCompanyByIdServ = async (id: number): Promise<Company> => {

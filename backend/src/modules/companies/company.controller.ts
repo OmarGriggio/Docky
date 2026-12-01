@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import path from "path";
-import { addCompanyServ, getAllCompaniesServ, getCompanyByIdServ, updateCompanyServ, updateCompanyLogoServ } from "./company.service";
+import { addCompanyServ, getAllCompaniesServ, getCompanyWithSubscriptionServ, setCompanySubscriptionServ, updateCompanyServ, updateCompanyLogoServ } from "./company.service";
 import { Company } from "./company.types";
 import { EXTENSION_BY_MIME } from "./company.upload";
 import { uploadFileServ, deleteFileServ } from "../../shared/storage/storage.service";
@@ -11,8 +11,13 @@ export const getCompanies = async (req: Request, res: Response) => {
 };
 
 export const getCompany = async (req: Request, res: Response) => {
-  const company = await getCompanyByIdServ(Number(req.params.id));
+  const company = await getCompanyWithSubscriptionServ(Number(req.params.id));
   res.json(company);
+};
+
+// The platform admin: a company switched to paying, or its trial extended.
+export const setCompanySubscription = async (req: Request, res: Response) => {
+  res.json(await setCompanySubscriptionServ(Number(req.params.id), req.body ?? {}));
 };
 
 export const createCompany = async (req: Request, res: Response) => {

@@ -1,7 +1,14 @@
 // A company's identity - how its documents look and their default texts and
 // conditions are its templates' (modules/templates, 025_add_templates.sql).
+import { SubscriptionStatus } from "../../shared/subscription/subscription";
+
 export interface Company {
   id: number;
+  // Its subscription (shared/subscription) - never written by a request to
+  // /company: a trial starts at registration, the platform admin activates
+  // or extends it (PATCH /company/:id/subscription).
+  subscription_status?: SubscriptionStatus;
+  trial_ends_at?: Date | string | null;
 
   name: string | null;
   email: string | null;
