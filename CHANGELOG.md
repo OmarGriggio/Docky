@@ -2,6 +2,23 @@
 
 Every release of Docky, newest first. One version for the whole app (backend and frontend ship together from `main`), numbered `MAJOR.MINOR.PATCH` - see CLAUDE.md's Workflow for when each part goes up and how a release is made. Each release is tagged `vX.Y.Z` on `main`.
 
+## [1.9.0] - 2026-12-01
+
+### Added
+- German: the whole app can be used in German (Paramètres > Langue, Swiss German), and a client whose language is German gets their quotes, invoices, reminders and QR-bill printed in German - labels, greeting ("Sehr geehrter Herr ..."), dates and default reminder texts. Herr/Frau are read as titles in the client import.
+- Page tabs instead of the breadcrumb: one tab per page opened, named after what it shows (a document's number, a client's or a chantier's name), closed with its × or a middle click - a page with unsaved work still asks first.
+- Paramètres opens as a large window over the current page, its pages listed on the left, closed with × or Escape; its save buttons stay at the bottom right however far the page scrolls.
+- Leaving a template with unsaved changes - or closing Paramètres over it - asks first.
+
+### Changed
+- Smaller text on a computer (14px base), the whole interface in proportion; phones unchanged.
+- The quote and invoice form's top bar: the status on the left with the help button, then the template, cancel and save buttons on the right.
+- English PDFs: "INVOICE No." and "Ref.:" (no French spacing), and a client's title printed in the client's own language.
+- The document scanner is switched off for now.
+
+### Fixed
+- The "Voir les prix" switch in employee permissions was squeezed out of sight by its description.
+
 ## [1.8.0] - 2026-11-26
 
 ### Added
