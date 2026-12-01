@@ -17,7 +17,9 @@
     "profile": "Profil",
     "settings": "Paramètres",
     "logout": "Déconnexion",
-    "returnToPlatformView": "Retour vue plateforme"
+    "returnToPlatformView": "Retour vue plateforme",
+    "tabs": "Pages ouvertes",
+    "closeTab": "Fermer « {{page}} »"
   },
   "settings": {
     "documentTemplates": "Modèles",
@@ -583,6 +585,7 @@
       "rejectQuote": "Refuser l'offre",
       "moveTo": "Passer à « {{status}} »",
       "style": "Modèle",
+      "styleButton": "Modèle : {{name}}",
       "styleHint": "La présentation, les textes et les conditions de ce document. Les textes encore tels que le modèle les avait écrits suivent le nouveau modèle.",
       "manageTemplates": "Gérer les modèles",
       "discountLine": "Rabais ({{rate}} %)",

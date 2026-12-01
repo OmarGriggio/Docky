@@ -17,7 +17,9 @@
     "profile": "Profile",
     "settings": "Settings",
     "logout": "Log out",
-    "returnToPlatformView": "Back to platform view"
+    "returnToPlatformView": "Back to platform view",
+    "tabs": "Open pages",
+    "closeTab": "Close \"{{page}}\""
   },
   "settings": {
     "documentTemplates": "Templates",
@@ -583,6 +585,7 @@
       "rejectQuote": "Reject quote",
       "moveTo": "Move to “{{status}}”",
       "style": "Template",
+      "styleButton": "Template: {{name}}",
       "styleHint": "This document's look, texts and conditions. Texts still as the template wrote them follow the new template.",
       "manageTemplates": "Manage templates",
       "discountLine": "Discount ({{rate}} %)",
