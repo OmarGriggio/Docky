@@ -114,7 +114,7 @@ export interface ClientImportRequest {
   rows: ClientImportRow[];
   // An address's country when the file has none, in the user's language.
   defaultCountry?: string;
-  language?: "FR" | "EN";
+  language?: "FR" | "EN" | "DE";
 }
 
 export interface ClientImportReport {
@@ -140,7 +140,7 @@ const importContext = async (company_id: number, request: ClientImportRequest): 
         .map(client => nameKey(client.company_name || `${client.first_name ?? ""} ${client.last_name ?? ""}`, client.address_postal_code))
     ),
     defaultCountry: country,
-    language: request.language === "EN" ? "EN" : "FR",
+    language: request.language === "EN" || request.language === "DE" ? request.language : "FR",
     numberFormat: numbering.number_format,
     year: new Date().getFullYear(),
   };

@@ -90,7 +90,7 @@ export interface ImportContext {
   defaultCountry: string;
   // The user's language: a client's when the file doesn't say, the title
   // written in it, and the "former number" line added to a note.
-  language: "FR" | "EN";
+  language: "FR" | "EN" | "DE";
   // The company's client number format (Paramètres > Numérotation) and the
   // year it's read in - a number from the file is put in that format.
   numberFormat: string;
@@ -113,7 +113,7 @@ const MAX_LENGTHS: Partial<Record<ImportField, number>> = {
   country: 100,
 };
 
-const FORMER_NUMBER_LABEL = { FR: "Ancien n° :", EN: "Former no.:" };
+const FORMER_NUMBER_LABEL = { FR: "Ancien n° :", EN: "Former no.:", DE: "Frühere Nr.:" };
 
 // A cell's value as text, trimmed - a number cell included ("1950" from
 // 1950). Anything else (an object, a list) isn't a cell: `valid` false. A
@@ -188,10 +188,10 @@ const resolveTitle = (raw: string, language: ClientLanguage): { title: string | 
   }
   const folded = fold(raw);
   if (MALE_TITLES.has(folded)) {
-    return { title: language === "EN" ? "Mr" : "Monsieur", recognized: true };
+    return { title: language === "EN" ? "Mr" : language === "DE" ? "Herr" : "Monsieur", recognized: true };
   }
   if (FEMALE_TITLES.has(folded)) {
-    return { title: language === "EN" ? "Ms" : "Madame", recognized: true };
+    return { title: language === "EN" ? "Ms" : language === "DE" ? "Frau" : "Madame", recognized: true };
   }
   return { title: raw, recognized: false };
 };
