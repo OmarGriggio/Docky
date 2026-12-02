@@ -74,6 +74,9 @@
 
       @if (pdfError()) {
         <p class="m-0 text-sm text-red-600">{{ pdfError() }}</p>
+        @if (pdfErrorNeedsProfile()) {
+          <app-company-profile-link />
+        }
       }
     </div>
   }

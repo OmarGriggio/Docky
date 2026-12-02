@@ -42,7 +42,8 @@ import { DocumentTextBlock } from './document-text-block/document-text-block';
 import { DocumentSections } from './document-sections/document-sections';
 import { DraftSection, blankSection, isBlankSection, nextDraftId, round2, sectionTotal } from './document-draft';
 import { matchClientByName } from './document-scan-match';
-import { qrBillErrorKey } from '../../../shared/utils/api-error';
+import { needsCompanyProfile, qrBillErrorKey } from '../../../shared/utils/api-error';
+import { CompanyProfileLink } from '../../../shared/components/company-profile-link/company-profile-link';
 import { POSTAL_CODE_CITY_PATTERN, splitPostalCodeCity } from '../../../shared/utils/postal-code-search';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { DepositDeduction } from '../../../shared/models/billing';
@@ -86,7 +87,7 @@ const isOpenForEditing = (type: DocumentType, status: DocumentStatus | null): bo
 @Component({
   selector: 'app-document-form',
   standalone: true,
-  imports: [FormsModule, RouterLink, PricePipe, InputNumber, FloatLabel, Button, Card, Dialog, DocumentHeader, DocumentTextBlock, DocumentSections, ConfirmDialogComponent, GuidedTour, Popover, InvoiceRemindersDialog, PaidDateDialog, AppDatePipe, TranslocoPipe],
+  imports: [FormsModule, RouterLink, PricePipe, InputNumber, FloatLabel, Button, Card, Dialog, DocumentHeader, DocumentTextBlock, DocumentSections, ConfirmDialogComponent, GuidedTour, Popover, InvoiceRemindersDialog, PaidDateDialog, AppDatePipe, TranslocoPipe, CompanyProfileLink],
   templateUrl: './document-form.html',
   styleUrl: './document-form.css',
 })
@@ -499,6 +500,9 @@ export class DocumentForm implements OnInit, HasUnsavedChanges {
   sections = signal<DraftSection[]>([]);
 
   errorMessage = signal<string | null>(null);
+  // The error message above, when it's the company's own data (IBAN,
+  // address) - a link to "Mon entreprise" shows under it then.
+  profileErrorMessage = signal<string | null>(null);
   // Set by a save refused for a missing required field: from then on, every
   // empty required field of the header and the sections is outlined in red.
   showRequired = signal(false);
@@ -1222,7 +1226,10 @@ export class DocumentForm implements OnInit, HasUnsavedChanges {
       error: async err => {
         console.error('document-form : ' + err);
         tab?.close();
-        this.errorMessage.set(this.transloco.translate(await qrBillErrorKey(err, 'documents.pdfError')));
+        const key = await qrBillErrorKey(err, 'documents.pdfError');
+        const message = this.transloco.translate(key);
+        this.profileErrorMessage.set(needsCompanyProfile(key) ? message : null);
+        this.errorMessage.set(message);
       }
     });
   }

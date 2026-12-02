@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { HttpErrorResponse } from '@angular/common/http';
-import { apiErrorCode, httpErrorKey, isSessionExpired, qrBillErrorKey } from './api-error';
+import { apiErrorCode, httpErrorKey, isSessionExpired, qrBillErrorKey, needsCompanyProfile } from './api-error';
 
 const blobError = (body: unknown) =>
   new HttpErrorResponse({ status: 422, error: new Blob([JSON.stringify(body)], { type: 'application/json' }) });
@@ -28,6 +28,19 @@ describe('qrBillErrorKey', () => {
   it('maps a known QR-bill code to its own message, anything else to the fallback', async () => {
     expect(await qrBillErrorKey(blobError({ code: 'COMPANY_IBAN_MISSING' }), 'fallback')).toBe('qrBillErrors.COMPANY_IBAN_MISSING');
     expect(await qrBillErrorKey(blobError({ code: 'SOMETHING_ELSE' }), 'fallback')).toBe('fallback');
+  });
+
+});
+
+describe('needsCompanyProfile', () => {
+
+  it('is the company IBAN or address, nothing else', () => {
+    expect(needsCompanyProfile('qrBillErrors.COMPANY_IBAN_MISSING')).toBe(true);
+    expect(needsCompanyProfile('qrBillErrors.COMPANY_IBAN_INVALID')).toBe(true);
+    expect(needsCompanyProfile('qrBillErrors.COMPANY_ADDRESS_INCOMPLETE')).toBe(true);
+    expect(needsCompanyProfile('qrBillErrors.QR_BILL_INVALID')).toBe(false);
+    expect(needsCompanyProfile('documents.pdfError')).toBe(false);
+    expect(needsCompanyProfile(null)).toBe(false);
   });
 
 });

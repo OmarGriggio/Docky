@@ -20,6 +20,9 @@
 
 @if (pdfErrorMessage()) {
   <p class="text-sm text-red-600 mt-0 mb-3">{{ pdfErrorMessage() }}</p>
+  @if (pdfErrorNeedsProfile()) {
+    <div class="-mt-2 mb-3"><app-company-profile-link /></div>
+  }
 }
 
 <!-- On a phone, one card per document instead of the table (same pattern as

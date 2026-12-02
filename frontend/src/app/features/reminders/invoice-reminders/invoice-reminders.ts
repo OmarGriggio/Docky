@@ -10,7 +10,8 @@ import { PermissionService } from '../../../shared/services/permission.service';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog';
 import { AppDatePipe } from '../../../shared/pipes/app-date.pipe';
 import { PricePipe } from '../../../shared/pipes/price.pipe';
-import { qrBillErrorKey } from '../../../shared/utils/api-error';
+import { needsCompanyProfile, qrBillErrorKey } from '../../../shared/utils/api-error';
+import { CompanyProfileLink } from '../../../shared/components/company-profile-link/company-profile-link';
 
 // Today as YYYY-MM-DD, in local time - what a reminder's due date compares to.
 const today = (): string => {
@@ -28,7 +29,7 @@ const today = (): string => {
 @Component({
   selector: 'app-invoice-reminders',
   standalone: true,
-  imports: [Dialog, Button, TranslocoPipe, ConfirmDialogComponent, AppDatePipe, PricePipe],
+  imports: [Dialog, Button, TranslocoPipe, ConfirmDialogComponent, AppDatePipe, PricePipe, CompanyProfileLink],
   templateUrl: './invoice-reminders.html',
 })
 export class InvoiceRemindersDialog {
@@ -49,6 +50,9 @@ export class InvoiceRemindersDialog {
   loading = signal(false);
   sending = signal(false);
   pdfError = signal<string | null>(null);
+  // That error is the company's own data (IBAN, address): a link to "Mon
+  // entreprise" under it.
+  pdfErrorNeedsProfile = signal(false);
 
   readonly levelKey = reminderLevelKey;
   isDue = computed(() => {
@@ -163,7 +167,11 @@ export class InvoiceRemindersDialog {
     this.pdfError.set(null);
     pdf$.subscribe({
       next: blob => window.open(window.URL.createObjectURL(blob), '_blank'),
-      error: async err => this.pdfError.set(this.transloco.translate(await qrBillErrorKey(err, 'documents.pdfError'))),
+      error: async err => {
+        const key = await qrBillErrorKey(err, 'documents.pdfError');
+        this.pdfErrorNeedsProfile.set(needsCompanyProfile(key));
+        this.pdfError.set(this.transloco.translate(key));
+      },
     });
   }
 }

@@ -37,6 +37,12 @@ export const qrBillErrorKey = async (err: unknown, fallbackKey: string): Promise
   return code && QR_BILL_ERROR_CODES.includes(code) ? `qrBillErrors.${code}` : fallbackKey;
 };
 
+// Whether a QR-bill error comes from the company's own data (its IBAN or
+// address) - fixed in "Mon entreprise", which the message then links to
+// (shared/components/company-profile-link).
+export const needsCompanyProfile = (key: string | null | undefined): boolean =>
+  typeof key === 'string' && key.startsWith('qrBillErrors.COMPANY_');
+
 // Codes the backend sends with an error the user can act on precisely - each
 // has its own message under notifications.codes.*.
 const ERROR_CODES = [

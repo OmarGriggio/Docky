@@ -17,7 +17,8 @@ import { Client } from '../../shared/models/client';
 import { Address } from '../../shared/models/address';
 import { clientDisplayName } from '../../shared/utils/display';
 import { POSTAL_CODE_CITY_PATTERN } from '../../shared/utils/postal-code-search';
-import { qrBillErrorKey } from '../../shared/utils/api-error';
+import { needsCompanyProfile, qrBillErrorKey } from '../../shared/utils/api-error';
+import { CompanyProfileLink } from '../../shared/components/company-profile-link/company-profile-link';
 import { ClientForm, ClientPrefill } from '../clients/client-form/client-form';
 import { PostalCodeCity } from '../../shared/components/postal-code-city/postal-code-city';
 import { NotificationService } from '../../shared/services/notification.service';
@@ -39,7 +40,7 @@ const CSS_PX_PER_MM = 96 / MM_PER_INCH;
 @Component({
   selector: 'app-qr-bill-slip',
   standalone: true,
-  imports: [FormsModule, Card, Select, InputText, InputNumber, FloatLabel, Button, Dialog, ClientForm, PostalCodeCity, TranslocoPipe],
+  imports: [FormsModule, Card, Select, InputText, InputNumber, FloatLabel, Button, Dialog, ClientForm, PostalCodeCity, TranslocoPipe, CompanyProfileLink],
   templateUrl: './qr-bill-slip.html',
 })
 export class QrBillSlip implements OnInit {
@@ -81,6 +82,9 @@ export class QrBillSlip implements OnInit {
 
   generating = signal(false);
   errorMessage = signal<string | null>(null);
+  // The error message above, when it's the company's own data (IBAN,
+  // address) - a link to "Mon entreprise" shows under it then.
+  profileErrorMessage = signal<string | null>(null);
   copyMessage = signal<string | null>(null);
 
   private svg = signal<string | null>(null);
@@ -201,7 +205,10 @@ export class QrBillSlip implements OnInit {
         this.svg.set(null);
         this.generating.set(false);
         const fallback = err.status === 400 || err.status === 422 ? 'qrBill.invalid' : 'qrBill.generateError';
-        this.errorMessage.set(this.transloco.translate(await qrBillErrorKey(err, fallback)));
+        const key = await qrBillErrorKey(err, fallback);
+        const message = this.transloco.translate(key);
+        this.profileErrorMessage.set(needsCompanyProfile(key) ? message : null);
+        this.errorMessage.set(message);
       }
     });
   }

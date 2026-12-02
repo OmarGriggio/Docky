@@ -25,7 +25,8 @@ import { ListToolbarComponent } from '../../../shared/components/list-toolbar/li
 import { DocumentLedger } from '../../../shared/components/document-ledger/document-ledger';
 import { AppDatePipe } from '../../../shared/pipes/app-date.pipe';
 import { PricePipe } from '../../../shared/pipes/price.pipe';
-import { qrBillErrorKey } from '../../../shared/utils/api-error';
+import { needsCompanyProfile, qrBillErrorKey } from '../../../shared/utils/api-error';
+import { CompanyProfileLink } from '../../../shared/components/company-profile-link/company-profile-link';
 import { BreakpointService } from '../../../shared/services/breakpoint.service';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { PaidDateDialog } from '../paid-date-dialog/paid-date-dialog';
@@ -33,7 +34,7 @@ import { PaidDateDialog } from '../paid-date-dialog/paid-date-dialog';
 @Component({
   selector: 'app-document-list',
   standalone: true,
-  imports: [RouterLink, ListToolbarComponent, Tabs, TabList, Tab, TableModule, TagModule, Button, Menu, Select, FormsModule, AppDatePipe, PricePipe, ConfirmDialogComponent, DocumentLedger, InvoiceRemindersDialog, PaidDateDialog, TranslocoPipe],
+  imports: [RouterLink, ListToolbarComponent, Tabs, TabList, Tab, TableModule, TagModule, Button, Menu, Select, FormsModule, AppDatePipe, PricePipe, ConfirmDialogComponent, DocumentLedger, InvoiceRemindersDialog, PaidDateDialog, TranslocoPipe, CompanyProfileLink],
   templateUrl: './document-list.html'
 })
 export class DocumentListComponent implements OnInit {
@@ -524,6 +525,9 @@ export class DocumentListComponent implements OnInit {
   // company's own IBAN or address missing from Profil (invoice/reminder
   // QR-bill), which the user can fix once there.
   pdfErrorMessage = signal<string | null>(null);
+  // That error is the company's own data (IBAN, address): a link to "Mon
+  // entreprise" under it.
+  pdfErrorNeedsProfile = signal(false);
 
   private openBlob(pdf$: Observable<Blob>): void {
     this.pdfErrorMessage.set(null);
@@ -534,7 +538,9 @@ export class DocumentListComponent implements OnInit {
       },
       error: async err => {
         console.error('document-list : ' + err);
-        this.pdfErrorMessage.set(this.transloco.translate(await qrBillErrorKey(err, 'documents.pdfError')));
+        const key = await qrBillErrorKey(err, 'documents.pdfError');
+        this.pdfErrorNeedsProfile.set(needsCompanyProfile(key));
+        this.pdfErrorMessage.set(this.transloco.translate(key));
       }
     });
   }

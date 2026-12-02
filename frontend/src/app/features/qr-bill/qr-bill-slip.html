@@ -43,6 +43,9 @@
 
       @if (errorMessage()) {
         <p class="text-sm text-red-600 m-0">{{ errorMessage() }}</p>
+        @if (errorMessage() === profileErrorMessage()) {
+          <app-company-profile-link />
+        }
       }
 
       <div class="flex items-center justify-between gap-2 flex-wrap">

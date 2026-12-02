@@ -157,6 +157,9 @@
 
     @if (errorMessage()) {
       <p class="text-[#d32f2f] m-0 mb-4">{{ errorMessage() }}</p>
+      @if (errorMessage() === profileErrorMessage()) {
+        <div class="-mt-2 mb-4"><app-company-profile-link /></div>
+      }
     }
 
     @if (saveMessage()) {
