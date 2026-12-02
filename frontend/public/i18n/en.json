@@ -743,6 +743,12 @@
   },
   "profile": {
     "title": "My company",
+    "ibanInvalid": {
+      "length": "A Swiss IBAN has 21 characters, 26 with its spaces: CH (or LI) and 19 digits, in groups of 4 (CH93 0076 2011 6238 5295 7).",
+      "country": "For the QR-bill, the IBAN must be Swiss or Liechtenstein: it starts with CH or LI.",
+      "checksum": "This IBAN isn't valid: check its digits, there's probably a typo.",
+      "toast": "The IBAN isn't valid: correct it to be able to save."
+    },
     "subtitle": "What every quote, invoice and QR-bill prints in your name.",
     "noLogo": "No logo yet",
     "changeLogo": "Change the logo",

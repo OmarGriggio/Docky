@@ -743,6 +743,12 @@
   },
   "profile": {
     "title": "Meine Firma",
+    "ibanInvalid": {
+      "length": "Eine Schweizer IBAN hat 21 Zeichen, 26 mit den Leerzeichen: CH (oder LI) und 19 Ziffern, in Vierergruppen (CH93 0076 2011 6238 5295 7).",
+      "country": "Für die QR-Rechnung muss die IBAN schweizerisch oder liechtensteinisch sein: sie beginnt mit CH oder LI.",
+      "checksum": "Diese IBAN ist ungültig: prüfe die Ziffern, wahrscheinlich ein Tippfehler.",
+      "toast": "Die IBAN ist ungültig: korrigiere sie, um speichern zu können."
+    },
     "subtitle": "Was jede Offerte, Rechnung und QR-Rechnung in deinem Namen druckt.",
     "noLogo": "Noch kein Logo",
     "changeLogo": "Logo ändern",
