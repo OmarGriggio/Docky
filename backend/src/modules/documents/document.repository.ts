@@ -225,11 +225,11 @@ export const updateDocumentStatusInDB = async (
 };
 
 // A paid invoice's payment date, changed afterwards - only while it's PAID
-// (null otherwise: nothing matched).
+// and not archived, like every other change (null otherwise: nothing matched).
 export const updatePaidDateInDB = async (id: number, company_id: number, paid_date: string): Promise<Document | null> => {
   const result = await db().query(
     `UPDATE documents SET paid_date = $1::date
-      WHERE id = $2 AND company_id = $3 AND type = 'INVOICE' AND status = 'PAID'
+      WHERE id = $2 AND company_id = $3 AND type = 'INVOICE' AND status = 'PAID' AND is_active = true
     RETURNING *;`,
     [paid_date, id, company_id]
   );

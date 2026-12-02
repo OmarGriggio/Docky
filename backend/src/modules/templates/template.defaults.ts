@@ -73,14 +73,14 @@ export const DEFAULT_FORMAL_NOTICE_TEXT_EN =
 export const DEFAULT_REMINDER_TEXT_DE =
     "Gemäss unserer Buchhaltung ist die Rechnung Nr. {{invoice_number}} vom {{invoice_date}} " +
     "über {{amount}}, fällig am {{due_date}}, bis heute nicht beglichen.\n\n" +
-    "Wir bitten Sie, den Betrag mit dem Einzahlungsschein auf Seite 2 baldmöglichst zu überweisen.\n\n" +
+    "Wir bitten Sie, den Betrag mit der QR-Rechnung auf Seite 2 baldmöglichst zu überweisen.\n\n" +
     "Sollte sich Ihre Zahlung mit diesem Schreiben gekreuzt haben, betrachten Sie diese Mahnung bitte als gegenstandslos.\n\n" +
     "Besten Dank für Ihr Verständnis. Freundliche Grüsse";
 
 export const DEFAULT_SECOND_REMINDER_TEXT_DE =
     "Trotz unserer letzten Mahnung ist die Rechnung Nr. {{invoice_number}} vom {{invoice_date}} " +
     "über {{amount}}, fällig am {{due_date}}, noch immer offen.\n\n" +
-    "Wir bitten Sie, den Betrag innert 10 Tagen mit dem Einzahlungsschein auf Seite 2 zu überweisen.\n\n" +
+    "Wir bitten Sie, den Betrag innert 10 Tagen mit der QR-Rechnung auf Seite 2 zu überweisen.\n\n" +
     "Sollte sich Ihre Zahlung mit diesem Schreiben gekreuzt haben, betrachten Sie diese Mahnung bitte als gegenstandslos.\n\n" +
     "Freundliche Grüsse";
 
@@ -88,7 +88,7 @@ export const DEFAULT_FORMAL_NOTICE_TEXT_DE =
     "Trotz unserer Mahnungen ist die Rechnung Nr. {{invoice_number}} vom {{invoice_date}} " +
     "über {{amount}}, fällig am {{due_date}}, {{days_overdue}} Tage nach Fälligkeit noch immer nicht bezahlt.\n\n" +
     "Wir fordern Sie hiermit letztmals auf, den geschuldeten Betrag innert 10 Tagen " +
-    "mit dem Einzahlungsschein auf Seite 2 zu überweisen.\n\n" +
+    "mit der QR-Rechnung auf Seite 2 zu überweisen.\n\n" +
     "Nach Ablauf dieser Frist sehen wir uns gezwungen, ohne weitere Mitteilung die Betreibung einzuleiten, " +
     "auf Ihre Kosten.\n\n" +
     "Freundliche Grüsse";

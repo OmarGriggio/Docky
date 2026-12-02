@@ -68,6 +68,14 @@ describe("an invoice's payment date", () => {
     expect(await paidDateOf(invoice.id)).toBe("2026-11-18");
   });
 
+  it("can't be corrected once the invoice is archived", async () => {
+    const invoice = await createDocument(token, "INVOICE", clientId);
+    await setStatus(invoice.id, { status: "PAID", paid_date: "2026-11-20" }).expect(200);
+    await api().patch(`/document/${invoice.id}/archive`).set(auth(token)).expect(200);
+    await api().patch(`/document/${invoice.id}/paid-date`).set(auth(token)).send({ paid_date: "2026-11-18" }).expect(409);
+    expect(await paidDateOf(invoice.id)).toBe("2026-11-20");
+  });
+
   it("is another company's invoice: not found", async () => {
     const invoice = await createDocument(token, "INVOICE", clientId);
     await setStatus(invoice.id, { status: "PAID", paid_date: "2026-11-20" }).expect(200);

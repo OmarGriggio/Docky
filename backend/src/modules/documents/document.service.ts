@@ -511,7 +511,7 @@ export const updatePaidDateServ = async (id: number, company_id: number, paidDat
   const paid_date = paidDateOf(paidDate, swissToday());
   const updated = await updatePaidDateInDB(id, company_id, paid_date);
   if (!updated) {
-    throw new ConflictError("Only a paid invoice has a payment date");
+    throw new ConflictError("Only a paid invoice, not archived, has a payment date to correct");
   }
   return updated;
 };
