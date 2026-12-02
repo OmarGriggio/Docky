@@ -744,7 +744,7 @@
   "profile": {
     "title": "Meine Firma",
     "ibanInvalid": {
-      "length": "Eine Schweizer IBAN hat 21 Zeichen, 26 mit den Leerzeichen: CH (oder LI) und 19 Ziffern, in Vierergruppen (CH93 0076 2011 6238 5295 7).",
+      "length": "Eine Schweizer IBAN hat 21 Zeichen, 26 mit den Leerzeichen: CH (oder LI) und 19 Zeichen, in Vierergruppen (CH93 0076 2011 6238 5295 7).",
       "country": "Für die QR-Rechnung muss die IBAN schweizerisch oder liechtensteinisch sein: sie beginnt mit CH oder LI.",
       "checksum": "Diese IBAN ist ungültig: prüfe die Ziffern, wahrscheinlich ein Tippfehler.",
       "toast": "Die IBAN ist ungültig: korrigiere sie, um speichern zu können."
@@ -899,7 +899,9 @@
       "SUBSCRIPTION_INVALID": "Ungültiges Abo: aktiv, oder eine Testphase mit Enddatum.",
       "REMINDER_INVOICE_CLOSED": "Eine bezahlte oder stornierte Rechnung behält ihre Mahnungen: sie können nicht mehr zurückgenommen werden.",
       "TRIAL_EXPIRED": "Deine Gratis-Testphase ist abgelaufen: Docky ist schreibgeschützt, bis du ein Abo abschliesst.",
-      "COMPANY_HAS_PLATFORM_ADMIN": "Diese Firma enthält ein Platform-Admin-Konto: sie kann nicht gelöscht werden."
+      "COMPANY_HAS_PLATFORM_ADMIN": "Diese Firma enthält ein Platform-Admin-Konto: sie kann nicht gelöscht werden.",
+      "COMPANY_IS_DEMO": "Die Demo-Firma kann nicht gelöscht werden.",
+      "EMAIL_INVALID": "Diese E-Mail-Adresse ist ungültig: eine einzige Adresse, ohne Leerzeichen."
     }
   },
   "invoicingReadiness": {
@@ -1068,6 +1070,13 @@
       "dueSince": "Fällig am",
       "remind": "Mahnen"
     }
+  },
+  "sampleData": {
+    "banner": "Diese Kunden, Offerten, Baustelle und Rechnungen sind Beispiele, um Docky kennenzulernen. Wenn du richtig loslegst, lösche sie: deine Nummern beginnen dann wieder bei 001.",
+    "delete": "Beispiele löschen",
+    "confirm": "Die 2 Beispielkunden und alles, was zu ihnen gehört (Offerten, Baustelle, Rechnungen), werden endgültig gelöscht. Dein Ressourcenkatalog bleibt.",
+    "confirmAction": "Löschen",
+    "deleted": "Die Beispiele wurden gelöscht."
   },
   "subscription": {
     "expiredTitle": "Deine Gratis-Testphase ist abgelaufen.",

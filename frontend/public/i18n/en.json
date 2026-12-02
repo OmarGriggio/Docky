@@ -744,7 +744,7 @@
   "profile": {
     "title": "My company",
     "ibanInvalid": {
-      "length": "A Swiss IBAN has 21 characters, 26 with its spaces: CH (or LI) and 19 digits, in groups of 4 (CH93 0076 2011 6238 5295 7).",
+      "length": "A Swiss IBAN has 21 characters, 26 with its spaces: CH (or LI) and 19 characters, in groups of 4 (CH93 0076 2011 6238 5295 7).",
       "country": "For the QR-bill, the IBAN must be Swiss or Liechtenstein: it starts with CH or LI.",
       "checksum": "This IBAN isn't valid: check its digits, there's probably a typo.",
       "toast": "The IBAN isn't valid: correct it to be able to save."
@@ -899,7 +899,9 @@
       "SUBSCRIPTION_INVALID": "Invalid subscription: active, or a trial with an end date.",
       "REMINDER_INVOICE_CLOSED": "A paid or cancelled invoice keeps its reminders: they can no longer be taken back.",
       "TRIAL_EXPIRED": "Your free trial is over: Docky is read-only until you subscribe.",
-      "COMPANY_HAS_PLATFORM_ADMIN": "This company holds a platform admin account: it can't be deleted."
+      "COMPANY_HAS_PLATFORM_ADMIN": "This company holds a platform admin account: it can't be deleted.",
+      "COMPANY_IS_DEMO": "The demo company can't be deleted.",
+      "EMAIL_INVALID": "This e-mail address isn't valid: one address, without spaces."
     }
   },
   "invoicingReadiness": {
@@ -1068,6 +1070,13 @@
       "dueSince": "Due on",
       "remind": "Remind"
     }
+  },
+  "sampleData": {
+    "banner": "These clients, quotes, chantier and invoices are examples to discover Docky. When you start for real, delete them: your numbers will start again from 001.",
+    "delete": "Delete the examples",
+    "confirm": "The 2 sample clients and everything about them (quotes, chantier, invoices) will be deleted for good. Your resource catalog is kept.",
+    "confirmAction": "Delete",
+    "deleted": "The examples have been deleted."
   },
   "subscription": {
     "expiredTitle": "Your free trial is over.",

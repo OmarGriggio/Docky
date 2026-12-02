@@ -744,7 +744,7 @@
   "profile": {
     "title": "Mon entreprise",
     "ibanInvalid": {
-      "length": "Un IBAN suisse fait 21 caractères, 26 avec ses espaces : CH (ou LI) et 19 chiffres, par groupes de 4 (CH93 0076 2011 6238 5295 7).",
+      "length": "Un IBAN suisse fait 21 caractères, 26 avec ses espaces : CH (ou LI) et 19 caractères, par groupes de 4 (CH93 0076 2011 6238 5295 7).",
       "country": "Pour le bulletin QR, l'IBAN doit être suisse ou liechtensteinois : il commence par CH ou LI.",
       "checksum": "Cet IBAN n'est pas valide : vérifie les chiffres, il y a sûrement une faute de frappe.",
       "toast": "L'IBAN n'est pas valide : corrige-le pour pouvoir enregistrer."
@@ -899,7 +899,9 @@
       "SUBSCRIPTION_INVALID": "Abonnement invalide : actif, ou essai avec une date de fin.",
       "REMINDER_INVOICE_CLOSED": "Une facture payée ou annulée garde ses rappels : ils ne peuvent plus être annulés.",
       "TRIAL_EXPIRED": "Ton essai gratuit est terminé : Docky est en lecture seule jusqu'à ton abonnement.",
-      "COMPANY_HAS_PLATFORM_ADMIN": "Cette entreprise contient un compte platform admin : elle ne peut pas être supprimée."
+      "COMPANY_HAS_PLATFORM_ADMIN": "Cette entreprise contient un compte platform admin : elle ne peut pas être supprimée.",
+      "COMPANY_IS_DEMO": "L'entreprise de démo ne peut pas être supprimée.",
+      "EMAIL_INVALID": "Cette adresse e-mail n'est pas valide : une seule adresse, sans espace."
     }
   },
   "invoicingReadiness": {
@@ -1068,6 +1070,13 @@
       "dueSince": "Échue le",
       "remind": "Relancer"
     }
+  },
+  "sampleData": {
+    "banner": "Ces clients, offres, chantier et factures sont des exemples pour découvrir Docky. Quand tu commences pour de vrai, supprime-les : tes numéros repartiront à 001.",
+    "delete": "Supprimer les exemples",
+    "confirm": "Les 2 clients d'exemple et tout ce qui les concerne (offres, chantier, factures) seront supprimés définitivement. Ton catalogue de ressources est conservé.",
+    "confirmAction": "Supprimer",
+    "deleted": "Les exemples ont été supprimés."
   },
   "subscription": {
     "expiredTitle": "Ton essai gratuit est terminé.",
