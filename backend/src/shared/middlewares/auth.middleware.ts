@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { verifyToken } from "./jwt.service";
 import { getCompanySubscriptionFromDB } from "../../modules/companies/company.repository";
 import { isTrialExpired, isWriteRequest } from "../subscription/subscription";
-import { AppError } from "../types/errors";
+import { AppError, UnauthorizedError } from "../types/errors";
 
 export const authenticate = async (
   req: Request,
@@ -33,7 +33,14 @@ export const authenticate = async (
   // can forget it. Not the platform admin (impersonating keeps its role).
   if (req.user.role !== "PLATFORM_ADMIN" && isWriteRequest(req.method, req.baseUrl + req.path)) {
     const subscription = await getCompanySubscriptionFromDB(req.user.company_id);
-    if (subscription && isTrialExpired(subscription, new Date())) {
+    // The company was deleted (company.service.ts's deleteCompanyServ) while
+    // this access token still verifies: nothing more is written for it - the
+    // frontend's refresh fails too (the account is gone) and logs it out. A
+    // read only ever finds its own company's rows, none left.
+    if (!subscription) {
+      throw new UnauthorizedError("This account's company no longer exists");
+    }
+    if (isTrialExpired(subscription, new Date())) {
       throw new AppError("The free trial is over: the company is read-only until it subscribes", 402, "TRIAL_EXPIRED");
     }
   }

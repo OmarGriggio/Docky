@@ -1,11 +1,12 @@
 import { Company } from "./company.types";
 import { isQrIban, isValidIban } from "../../pdf/swiss-qr-bill/payment-reference";
-import { createCompanyInDB, getCompanyByIdFromDB, getCompaniesFromDB, setCompanySubscriptionInDB, updateCompanyInDB, updateCompanyLogoInDB } from "./company.repository";
+import { companyHasPlatformAdminInDB, createCompanyInDB, deleteCompanyAndDataInDB, getCompanyByIdFromDB, getCompaniesFromDB, setCompanySubscriptionInDB, updateCompanyInDB, updateCompanyLogoInDB } from "./company.repository";
 import { Subscription, withSubscriptionState } from "../../shared/subscription/subscription";
-import { AppError, NotFoundError } from "../../shared/types/errors";
+import { AppError, ConflictError, NotFoundError } from "../../shared/types/errors";
 import { createPlaceholderClientInDB } from "../clients/client.repository";
 import { withTransaction } from "../../shared/config/database";
 import { createStarterTemplateServ } from "../templates/template.service";
+import { deleteFilesWithPrefixServ } from "../../shared/storage/storage.service";
 
 export const getAllCompaniesServ = async () => {
   const now = new Date();
@@ -139,4 +140,24 @@ export const updateCompanyLogoServ = async (id: number, logo: string | null): Pr
     throw new NotFoundError("Company not found");
   }
   return company;
+};
+
+// Deletes a company for good - every client, document, chantier, resource,
+// template, setting and account of it, then its stored files (logo, header
+// image, attachments). The platform admin only (company.routes.ts), and
+// never a company holding a platform admin's account. Not "archive instead
+// of delete": this is for a trial nobody kept, a test, or a company asking
+// for its data to be erased.
+export const deleteCompanyServ = async (id: number) => {
+  if (!(await getCompanyByIdFromDB(id))) {
+    throw new NotFoundError("Company not found");
+  }
+  if (await companyHasPlatformAdminInDB(id)) {
+    throw new ConflictError("A company holding a platform admin's account can't be deleted", "COMPANY_HAS_PLATFORM_ADMIN");
+  }
+  await withTransaction(() => deleteCompanyAndDataInDB(id));
+  // Once the rows are gone - a failure here leaves orphan files, never a
+  // half-deleted company. Logged, not thrown: the deletion itself is done.
+  deleteFilesWithPrefixServ(`companies/${id}/`)
+    .catch(err => console.error(`company ${id} deleted, its files not - ` + err));
 };

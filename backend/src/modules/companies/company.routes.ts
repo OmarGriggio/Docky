@@ -1,5 +1,5 @@
 import { Router, Request, Response, NextFunction } from "express";
-import { createCompany, getCompany, getCompanies, updateCompany, uploadCompanyLogo, removeCompanyLogo, setCompanySubscription } from "./company.controller";
+import { createCompany, getCompany, getCompanies, updateCompany, uploadCompanyLogo, removeCompanyLogo, setCompanySubscription, deleteCompany } from "./company.controller";
 import { uploadLogo } from "./company.upload";
 import { authenticate } from "../../shared/middlewares/auth.middleware";
 import { requireRole } from "../../shared/middlewares/role.middleware";
@@ -34,6 +34,8 @@ router.post("/", authenticate, requireRole("PLATFORM_ADMIN"), createCompany);
 router.put("/:id", authenticate, requireCompanyAdminOrPlatformAdmin, updateCompany);
 // Its subscription (a trial, or paying) - the platform admin only.
 router.patch("/:id/subscription", authenticate, requireRole("PLATFORM_ADMIN"), setCompanySubscription);
+// Deleting a company and all its data, for good - the platform admin only.
+router.delete("/:id", authenticate, requireRole("PLATFORM_ADMIN"), deleteCompany);
 router.post("/:id/logo", authenticate, requireCompanyAdminOrPlatformAdmin, uploadLogo, uploadCompanyLogo);
 router.delete("/:id/logo", authenticate, requireCompanyAdminOrPlatformAdmin, removeCompanyLogo);
 

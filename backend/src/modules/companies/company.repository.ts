@@ -66,3 +66,45 @@ export const updateCompanyLogoInDB = async (id: number, logo: string | null) => 
     );
     return result.rows[0] ?? null;
 };
+
+// True when one of the company's accounts is a platform admin's - such a
+// company is never deleted (deleteCompanyServ): it would take the platform
+// admin's own login with it.
+export const companyHasPlatformAdminInDB = async (company_id: number): Promise<boolean> => {
+  const result = await db().query(
+    `SELECT EXISTS (SELECT 1 FROM users WHERE company_id = $1 AND role = 'PLATFORM_ADMIN') AS found`,
+    [company_id]
+  );
+  return result.rows[0].found;
+};
+
+// Everything one company owns, the company itself last - in the order the
+// foreign keys need (a chantier before its quote, documents before the
+// clients, addresses, resources and templates they point at). A document's
+// sections, lines and reminders go with it (ON DELETE CASCADE), and so do a
+// user's sessions and e-mailed links. Its users' login history goes too:
+// it holds their e-mail addresses. Run inside a transaction
+// (deleteCompanyServ). Its stored files are deleted apart (MinIO).
+export const deleteCompanyAndDataInDB = async (company_id: number): Promise<boolean> => {
+  const statements = [
+    "DELETE FROM project_attachments WHERE company_id = $1",
+    "DELETE FROM projects WHERE company_id = $1",
+    "DELETE FROM documents WHERE company_id = $1",
+    "DELETE FROM addresses WHERE company_id = $1",
+    "DELETE FROM clients WHERE company_id = $1",
+    "DELETE FROM resources WHERE company_id = $1",
+    "DELETE FROM resource_units WHERE company_id = $1",
+    "DELETE FROM templates WHERE company_id = $1",
+    "DELETE FROM calendar_notes WHERE company_id = $1",
+    "DELETE FROM numbering WHERE company_id = $1",
+    "DELETE FROM employee_permissions WHERE company_id = $1",
+    "DELETE FROM reminder_settings WHERE company_id = $1",
+    "DELETE FROM login_history WHERE user_id IN (SELECT id FROM users WHERE company_id = $1)",
+    "DELETE FROM users WHERE company_id = $1",
+  ];
+  for (const statement of statements) {
+    await db().query(statement, [company_id]);
+  }
+  const result = await db().query("DELETE FROM companies WHERE id = $1", [company_id]);
+  return (result.rowCount ?? 0) > 0;
+};
