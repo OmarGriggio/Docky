@@ -693,7 +693,9 @@
       "tagline": "Devis, chantiers et factures pour les entreprises de construction.",
       "or": "ou",
       "demo": "Essayer la démo",
-      "demoHint": "Une entreprise fictive avec des données d'exemple (en anglais), remise à zéro chaque dimanche."
+      "demoHint": "Une entreprise fictive avec des données d'exemple (en anglais), remise à zéro chaque dimanche.",
+      "noAccount": "Pas encore de compte ?",
+      "startTrial": "Essai gratuit de 30 jours"
     },
     "register": {
       "title": "Créer un compte",
@@ -702,7 +704,8 @@
       "lastName": "Nom",
       "hasAccount": "J'ai déjà un compte",
       "submit": "Créer le compte",
-      "error": "Impossible de créer le compte. Cet email est peut-être déjà utilisé."
+      "passwordHint": "8 caractères au moins.",
+      "error": "Cet e-mail a déjà un compte Docky. Connecte-toi, ou utilise « Mot de passe oublié ? »."
     },
     "forgot": {
       "link": "Mot de passe oublié ?",
@@ -724,6 +727,18 @@
       "done": "Ton mot de passe est changé. Connecte-toi avec le nouveau.",
       "invalidLink": "Ce lien n'est plus valable : il a déjà servi, ou il a plus d'une heure.",
       "askNewLink": "Demander un nouveau lien"
+    },
+    "verify": {
+      "title": "Confirmation de l'e-mail",
+      "checking": "Confirmation en cours…",
+      "done": "Ton adresse e-mail est confirmée. Tu peux maintenant te connecter.",
+      "invalidLink": "Ce lien n'est plus valable : il a déjà servi, ou il a plus de 24 heures. Entre ton e-mail pour en recevoir un nouveau.",
+      "checkInboxTitle": "Encore une étape : confirme ton e-mail",
+      "checkInbox": "Ton entreprise est créée. Nous avons envoyé un lien à {{email}} : clique dessus pour activer ton compte, puis connecte-toi.",
+      "checkInboxHint": "Le lien est valable 24 heures. Rien reçu ? Regarde dans les spams.",
+      "notVerified": "Confirme d'abord ton adresse e-mail avec le lien que nous t'avons envoyé.",
+      "resend": "Renvoyer l'e-mail de confirmation",
+      "resent": "C'est envoyé : regarde ta boîte mail (et les spams)."
     }
   },
   "profile": {
@@ -1033,8 +1048,8 @@
   },
   "subscription": {
     "expiredTitle": "Ton essai gratuit est terminé.",
-    "expired": "Tout ce que tu as créé est conservé : tu peux le consulter et l'imprimer. Pour créer ou modifier à nouveau, abonne-toi.",
-    "daysLeft": "Essai gratuit : encore {{days}} jours.",
-    "lastDay": "Essai gratuit : dernier jour."
+    "expired": "Tout ce que tu as créé est conservé : tu peux le consulter et l'imprimer. Pour créer ou modifier à nouveau, abonne-toi.",
+    "navDaysLeft": "Essai gratuit · {{days}} j",
+    "navLastDay": "Essai gratuit · dernier jour"
   }
 }

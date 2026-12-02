@@ -693,7 +693,9 @@
       "tagline": "Quotes, job sites and invoices for construction companies.",
       "or": "or",
       "demo": "Try the demo",
-      "demoHint": "A sample company with example data, reset every Sunday."
+      "demoHint": "A sample company with example data, reset every Sunday.",
+      "noAccount": "No account yet?",
+      "startTrial": "30-day free trial"
     },
     "register": {
       "title": "Create an account",
@@ -702,7 +704,8 @@
       "lastName": "Last name",
       "hasAccount": "I already have an account",
       "submit": "Create account",
-      "error": "Couldn't create the account. This email may already be in use."
+      "passwordHint": "At least 8 characters.",
+      "error": "This e-mail already has a Docky account. Log in, or use \"Forgot your password?\"."
     },
     "forgot": {
       "link": "Forgot your password?",
@@ -724,6 +727,18 @@
       "done": "Your password has been changed. Log in with the new one.",
       "invalidLink": "This link no longer works: it was already used, or it's more than an hour old.",
       "askNewLink": "Ask for a new link"
+    },
+    "verify": {
+      "title": "E-mail confirmation",
+      "checking": "Confirming…",
+      "done": "Your e-mail address is confirmed. You can now log in.",
+      "invalidLink": "This link no longer works: it was already used, or it's more than 24 hours old. Enter your e-mail to get a new one.",
+      "checkInboxTitle": "One more step: confirm your e-mail",
+      "checkInbox": "Your company has been created. We sent a link to {{email}}: follow it to activate your account, then log in.",
+      "checkInboxHint": "The link is valid for 24 hours. Nothing received? Check your spam.",
+      "notVerified": "Confirm your e-mail address first, with the link we sent you.",
+      "resend": "Send the confirmation e-mail again",
+      "resent": "Sent: check your inbox (and your spam)."
     }
   },
   "profile": {
@@ -1033,8 +1048,8 @@
   },
   "subscription": {
     "expiredTitle": "Your free trial is over.",
-    "expired": "Everything you created is kept: you can view and print it. To create or change anything again, subscribe.",
-    "daysLeft": "Free trial: {{days}} days left.",
-    "lastDay": "Free trial: last day."
+    "expired": "Everything you created is kept: you can view and print it. To create or change anything again, subscribe.",
+    "navDaysLeft": "Free trial · {{days}} d",
+    "navLastDay": "Free trial · last day"
   }
 }

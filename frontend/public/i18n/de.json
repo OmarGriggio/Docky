@@ -693,7 +693,9 @@
       "tagline": "Offerten, Baustellen und Rechnungen für Baufirmen.",
       "or": "oder",
       "demo": "Demo ausprobieren",
-      "demoHint": "Eine fiktive Firma mit Beispieldaten (auf Englisch), jeden Sonntag zurückgesetzt."
+      "demoHint": "Eine fiktive Firma mit Beispieldaten (auf Englisch), jeden Sonntag zurückgesetzt.",
+      "noAccount": "Noch kein Konto?",
+      "startTrial": "30 Tage gratis testen"
     },
     "register": {
       "title": "Konto erstellen",
@@ -702,7 +704,8 @@
       "lastName": "Name",
       "hasAccount": "Ich habe bereits ein Konto",
       "submit": "Konto erstellen",
-      "error": "Das Konto konnte nicht erstellt werden. Diese E-Mail wird vielleicht bereits verwendet."
+      "passwordHint": "Mindestens 8 Zeichen.",
+      "error": "Diese E-Mail hat schon ein Docky-Konto. Melde dich an oder nutze «Passwort vergessen?»."
     },
     "forgot": {
       "link": "Passwort vergessen?",
@@ -724,6 +727,18 @@
       "done": "Dein Passwort wurde geändert. Melde dich mit dem neuen an.",
       "invalidLink": "Dieser Link gilt nicht mehr: er wurde schon benutzt oder ist älter als eine Stunde.",
       "askNewLink": "Neuen Link anfordern"
+    },
+    "verify": {
+      "title": "E-Mail-Bestätigung",
+      "checking": "Wird bestätigt…",
+      "done": "Deine E-Mail-Adresse ist bestätigt. Du kannst dich jetzt anmelden.",
+      "invalidLink": "Dieser Link gilt nicht mehr: er wurde schon benutzt oder ist älter als 24 Stunden. Gib deine E-Mail ein, um einen neuen zu erhalten.",
+      "checkInboxTitle": "Noch ein Schritt: bestätige deine E-Mail",
+      "checkInbox": "Deine Firma ist erstellt. Wir haben einen Link an {{email}} gesendet: klicke darauf, um dein Konto zu aktivieren, und melde dich dann an.",
+      "checkInboxHint": "Der Link ist 24 Stunden gültig. Nichts erhalten? Schau im Spam nach.",
+      "notVerified": "Bestätige zuerst deine E-Mail-Adresse mit dem Link, den wir dir gesendet haben.",
+      "resend": "Bestätigungs-E-Mail erneut senden",
+      "resent": "Gesendet: schau in dein Postfach (und in den Spam)."
     }
   },
   "profile": {
@@ -1033,8 +1048,8 @@
   },
   "subscription": {
     "expiredTitle": "Deine Gratis-Testphase ist abgelaufen.",
-    "expired": "Alles, was du erstellt hast, bleibt erhalten: du kannst es ansehen und drucken. Um wieder etwas zu erstellen oder zu ändern, schliesse ein Abo ab.",
-    "daysLeft": "Gratis-Testphase: noch {{days}} Tage.",
-    "lastDay": "Gratis-Testphase: letzter Tag."
+    "expired": "Alles, was du erstellt hast, bleibt erhalten: du kannst es ansehen und drucken. Um wieder etwas zu erstellen oder zu ändern, schliesse ein Abo ab.",
+    "navDaysLeft": "Testphase · noch {{days}} T.",
+    "navLastDay": "Testphase · letzter Tag"
   }
 }
