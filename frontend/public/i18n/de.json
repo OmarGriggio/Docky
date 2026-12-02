@@ -837,6 +837,8 @@
       "REMINDER_NOT_LATEST": "Nur die letzte Mahnung einer Rechnung kann zurückgenommen werden.",
       "SERVICE_DATE_INVALID": "Das Leistungsdatum ist ungültig.",
       "SERVICE_PERIOD_INVALID": "Der Leistungszeitraum kann nicht enden, bevor er beginnt.",
+      "PAID_DATE_INVALID": "Das Zahlungsdatum muss ein gültiges Datum sein, spätestens heute.",
+      "SUBSCRIPTION_INVALID": "Ungültiges Abo: aktiv, oder eine Testphase mit Enddatum.",
       "REMINDER_INVOICE_CLOSED": "Eine bezahlte oder stornierte Rechnung behält ihre Mahnungen: sie können nicht mehr zurückgenommen werden.",
       "TRIAL_EXPIRED": "Deine Gratis-Testphase ist abgelaufen: Docky ist schreibgeschützt, bis du ein Abo abschliesst."
     }
