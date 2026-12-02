@@ -17,6 +17,7 @@ import { CompanyService } from '../profile/company.service';
 import { AuthService } from '../auth/auth.service';
 import { Company } from '../../shared/models/company';
 import { InvoicingReadinessBanner } from '../../shared/components/invoicing-readiness-banner/invoicing-readiness-banner';
+import { SampleDataBanner } from '../../shared/components/sample-data-banner/sample-data-banner';
 
 // How an open invoice's due date reads in the "to be paid" table: a
 // translation key, its {{days}}, and the tag's color.
@@ -37,7 +38,7 @@ interface BarChartData {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [UIChart, Tag, RouterLink, PricePipe, InvoicingReadinessBanner, InvoiceRemindersDialog, TranslocoPipe],
+  imports: [UIChart, Tag, RouterLink, PricePipe, InvoicingReadinessBanner, SampleDataBanner, InvoiceRemindersDialog, TranslocoPipe],
   templateUrl: './dashboard.html',
 })
 export class Dashboard implements OnInit {

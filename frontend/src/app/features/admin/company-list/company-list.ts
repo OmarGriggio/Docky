@@ -33,6 +33,9 @@ export class CompanyListComponent implements OnInit {
 
   companies = signal<Company[]>([]);
 
+  // The public demo company - never deleted (refused server-side too).
+  readonly DEMO_COMPANY_ID = 2;
+
   // "Supprimer": the company being deleted, and its name typed back to
   // confirm - the deletion can't be undone.
   deleting = signal<Company | null>(null);

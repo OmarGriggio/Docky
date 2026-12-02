@@ -9,6 +9,9 @@ export interface Company {
   trial_ends_at?: string | null;
   trial_expired?: boolean;
   trial_days_left?: number | null;
+  // GET /company/:id: it still has its sample data (a self-registered
+  // company's - see shared/components/sample-data-banner).
+  has_sample_data?: boolean;
   name: string | null;
   email: string | null;
   phone: string | null;

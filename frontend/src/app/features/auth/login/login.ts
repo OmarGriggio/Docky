@@ -5,7 +5,6 @@ import { Router, RouterLink } from '@angular/router';
 import { InputText } from 'primeng/inputtext';
 import { FloatLabel } from 'primeng/floatlabel';
 import { Button } from 'primeng/button';
-import { Card } from 'primeng/card';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../auth.service';
 import { AuthPage } from '../auth-page/auth-page';

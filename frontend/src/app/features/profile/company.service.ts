@@ -44,6 +44,11 @@ export class CompanyService {
     return this.http.post<Company>(`${API_BASE}/company/${id}/logo`, formData);
   }
 
+  // A self-registered company's sample clients, documents and chantier, for good.
+  deleteSampleData(id: number) {
+    return this.http.delete<void>(`${API_BASE}/company/${id}/samples`);
+  }
+
   removeLogo(id: number) {
     return this.http.delete<Company>(`${API_BASE}/company/${id}/logo`);
   }
