@@ -743,6 +743,19 @@
   },
   "profile": {
     "title": "Meine Firma",
+    "subtitle": "Was jede Offerte, Rechnung und QR-Rechnung in deinem Namen druckt.",
+    "noLogo": "Noch kein Logo",
+    "changeLogo": "Logo ändern",
+    "logoHint": "Oben auf jedem Dokument. JPG oder PNG, max. 5 MB.",
+    "sections": {
+      "identity": "Kontaktdaten",
+      "address": "Adresse",
+      "addressHint": "Auf jedem Dokument und auf der QR-Rechnung: PLZ, Ort und Land braucht es zum Fakturieren.",
+      "vat": "MWST",
+      "vatHint": "Der Startsatz jedes neuen Dokuments und die Nummer in der Fusszeile.",
+      "bank": "Bank und QR-Rechnung",
+      "bankHint": "Wo deine Kunden dich bezahlen: die IBAN braucht es für die QR-Rechnung deiner Rechnungen."
+    },
     "name": "Name der Firma",
     "email": "E-Mail",
     "phone": "Telefon",

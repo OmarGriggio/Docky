@@ -743,6 +743,19 @@
   },
   "profile": {
     "title": "My company",
+    "subtitle": "What every quote, invoice and QR-bill prints in your name.",
+    "noLogo": "No logo yet",
+    "changeLogo": "Change the logo",
+    "logoHint": "At the top of every document. JPG or PNG, 5 MB max.",
+    "sections": {
+      "identity": "Contact details",
+      "address": "Address",
+      "addressHint": "Printed on every document and on the QR-bill: the postcode, town and country are needed to invoice.",
+      "vat": "VAT",
+      "vatHint": "The rate every new document starts with, and the number printed in the footer.",
+      "bank": "Bank and QR-bill",
+      "bankHint": "Where your clients pay you: the IBAN is required for your invoices' QR-bill."
+    },
     "name": "Company name",
     "email": "Email",
     "phone": "Phone",

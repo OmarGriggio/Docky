@@ -743,6 +743,19 @@
   },
   "profile": {
     "title": "Mon entreprise",
+    "subtitle": "Ce que chaque offre, facture et bulletin QR imprime à ton nom.",
+    "noLogo": "Pas encore de logo",
+    "changeLogo": "Changer le logo",
+    "logoHint": "En haut de chaque document. JPG ou PNG, 5 Mo max.",
+    "sections": {
+      "identity": "Coordonnées",
+      "address": "Adresse",
+      "addressHint": "Imprimée sur chaque document et sur le bulletin QR : NPA, ville et pays sont nécessaires pour facturer.",
+      "vat": "TVA",
+      "vatHint": "Le taux de départ de chaque nouveau document, et le numéro imprimé en pied de page.",
+      "bank": "Banque et bulletin QR",
+      "bankHint": "Où tes clients te paient : l'IBAN est indispensable au bulletin QR de tes factures."
+    },
     "name": "Nom de l'entreprise",
     "email": "Email",
     "phone": "Téléphone",
