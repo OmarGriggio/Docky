@@ -90,6 +90,12 @@ describe("deleting a company", () => {
     expect(await rowsLeftOf(other.companyId)).toEqual(before);
   });
 
+  it("never deletes the public demo company", async () => {
+    const refused = await deleteCompany(2).expect(409);
+    expect(refused.body.code).toBe("COMPANY_IS_DEMO");
+    await api().get("/company/2").set(auth(platformToken)).expect(200);
+  });
+
   it("never deletes a company holding a platform admin's account", async () => {
     const companyId = await createCompany();
     await createUser(companyId, "PLATFORM_ADMIN");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, starterSamples, workingDayAfter } from "./starter-samples";
+import { addDays, starterSamples, workingDayAfter, zurichTimeAsUtc } from "./starter-samples";
 import { starterCatalog } from "../catalog/starter-catalog";
 
 describe("addDays", () => {
@@ -7,6 +7,14 @@ describe("addDays", () => {
     expect(addDays("2026-12-02", 30)).toBe("2027-01-01");
     expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
     expect(addDays("2026-03-29", 1)).toBe("2026-03-30");
+  });
+});
+
+describe("zurichTimeAsUtc", () => {
+  it("is Swiss time written in UTC, as the calendar stores it", () => {
+    expect(zurichTimeAsUtc("2026-12-07", "08:00")).toBe("2026-12-07T07:00:00");
+    expect(zurichTimeAsUtc("2026-07-06", "08:00")).toBe("2026-07-06T06:00:00");
+    expect(zurichTimeAsUtc("2026-03-30", "17:00")).toBe("2026-03-30T15:00:00");
   });
 });
 
@@ -26,8 +34,9 @@ describe("starterSamples", () => {
     expect(samples.sentInvoice).toMatchObject({ date: today, due_date: "2027-01-01" });
     expect(samples.paidInvoice).toMatchObject({ date: "2026-11-02", due_date: today, paid_date: "2026-11-27" });
     expect(samples.openQuote).toMatchObject({ date: "2026-11-30", due_date: "2026-12-30" });
-    expect(samples.chantierDays[0].start).toBe("2026-12-07T08:00:00");
-    expect(samples.chantierDays[1].start).toBe("2026-12-08T08:00:00");
+    // 08:00 in Zurich - 07:00 UTC in winter.
+    expect(samples.chantierDays[0].start).toBe("2026-12-07T07:00:00");
+    expect(samples.chantierDays[1].start).toBe("2026-12-08T07:00:00");
     expect(samples.chantierQuote.sections).toHaveLength(samples.chantierDays.length);
   });
 

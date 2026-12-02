@@ -59,6 +59,22 @@ export const addDays = (day: string, days: number): string => {
   return date.toISOString().slice(0, 10);
 };
 
+// A time of day in Switzerland, as the calendar stores it: UTC, without a
+// zone (it saves a section's hours with toISOString). 08:00 in Zurich is
+// 07:00 UTC in winter, 06:00 in summer - written as Zurich's own 08:00, the
+// planning would show an hour or two late.
+export const zurichTimeAsUtc = (day: string, time: string): string => {
+  const guess = new Date(`${day}T${time}:00Z`);
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Zurich", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).formatToParts(guess);
+  const part = (type: string) => parts.find(p => p.type === type)!.value;
+  const zurichWall = Date.UTC(Number(part("year")), Number(part("month")) - 1, Number(part("day")), Number(part("hour")), Number(part("minute")));
+  const utc = new Date(guess.getTime() - (zurichWall - guess.getTime()));
+  return utc.toISOString().slice(0, 19);
+};
+
 // The first Monday-to-Friday day at least `days` after `day`.
 export const workingDayAfter = (day: string, days: number): string => {
   let result = addDays(day, days);
@@ -125,8 +141,8 @@ export const starterSamples = (language: Language, today: string): StarterSample
       ],
     },
     chantierDays: [
-      { start: `${firstDay}T08:00:00`, end: `${firstDay}T12:00:00` },
-      { start: `${secondDay}T08:00:00`, end: `${secondDay}T17:00:00` },
+      { start: zurichTimeAsUtc(firstDay, "08:00"), end: zurichTimeAsUtc(firstDay, "12:00") },
+      { start: zurichTimeAsUtc(secondDay, "08:00"), end: zurichTimeAsUtc(secondDay, "17:00") },
     ],
     openQuote: {
       client: 1, reference_client: t.openQuoteReference, date: addDays(today, -2), due_date: addDays(today, 28),

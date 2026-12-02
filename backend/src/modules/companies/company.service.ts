@@ -7,6 +7,8 @@ import { createPlaceholderClientInDB } from "../clients/client.repository";
 import { withTransaction } from "../../shared/config/database";
 import { createStarterTemplateServ } from "../templates/template.service";
 import { deleteFilesWithPrefixServ } from "../../shared/storage/storage.service";
+import { recordServerErrorServ } from "../error-log/error_log.service";
+import { hasSampleDataInDB } from "../onboarding/onboarding.repository";
 
 export const getAllCompaniesServ = async () => {
   const now = new Date();
@@ -37,8 +39,12 @@ export const setCompanySubscriptionServ = async (id: number, body: { status?: un
 };
 
 /** A company as its own page shows it - with where its trial stands. */
+// GET /company/:id: the company, its subscription's state, and whether it
+// still has its sample data (modules/onboarding - the dashboard offers to
+// delete it).
 export const getCompanyWithSubscriptionServ = async (id: number) => {
-  return withSubscriptionState((await getCompanyByIdServ(id)) as Company & Subscription, new Date());
+  const company = withSubscriptionState((await getCompanyByIdServ(id)) as Company & Subscription, new Date());
+  return { ...company, has_sample_data: await hasSampleDataInDB(id) };
 };
 
 export const getCompanyByIdServ = async (id: number): Promise<Company> => {
@@ -164,16 +170,25 @@ export const updateCompanyLogoServ = async (id: number, logo: string | null): Pr
 // never a company holding a platform admin's account. Not "archive instead
 // of delete": this is for a trial nobody kept, a test, or a company asking
 // for its data to be erased.
+// The public demo company (zz_migrations/001_data.sql's company 2): the
+// login page's "Essayer la démo" logs into it, and the weekly reset
+// (scripts/reset-demo-company.sql) re-fills it under that id - never deleted.
+const DEMO_COMPANY_ID = 2;
+
 export const deleteCompanyServ = async (id: number) => {
   if (!(await getCompanyByIdFromDB(id))) {
     throw new NotFoundError("Company not found");
+  }
+  if (id === DEMO_COMPANY_ID) {
+    throw new ConflictError("The demo company can't be deleted", "COMPANY_IS_DEMO");
   }
   if (await companyHasPlatformAdminInDB(id)) {
     throw new ConflictError("A company holding a platform admin's account can't be deleted", "COMPANY_HAS_PLATFORM_ADMIN");
   }
   await withTransaction(() => deleteCompanyAndDataInDB(id));
   // Once the rows are gone - a failure here leaves orphan files, never a
-  // half-deleted company. Logged, not thrown: the deletion itself is done.
+  // half-deleted company. Recorded (Paramètres > Erreurs, Discord), not
+  // thrown: the deletion itself is done.
   deleteFilesWithPrefixServ(`companies/${id}/`)
-    .catch(err => console.error(`company ${id} deleted, its files not - ` + err));
+    .catch(err => void recordServerErrorServ(err, { location: `company ${id} deletion: its files`, company_id: null, user_id: null }));
 };

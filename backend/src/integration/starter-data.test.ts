@@ -3,18 +3,19 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { outbox } from "../shared/email/email";
 import { swissToday } from "../modules/documents/paid-date";
 import { addDays } from "../modules/onboarding/starter-samples";
-import { api, auth, login } from "./helpers";
+import { api, auth, createClient, createCompany, createDocument, createUser, login } from "./helpers";
 
 // A company signing up on its own starts with a few sample clients and
 // documents (modules/onboarding), dated from the signup day, made through
 // the app's own flows - numbered, totalled, statuses and planning included.
 describe("a new company's starter data", () => {
   let token: string;
+  let companyId: number;
   const today = swissToday();
 
   beforeAll(async () => {
     const email = `starter-${randomUUID()}@test.docky.ch`;
-    await api().post("/user").send({ email, passwordHash: "starter-password-123", companyName: "Starter Sàrl", language: "EN" }).expect(200);
+    companyId = (await api().post("/user").send({ email, passwordHash: "starter-password-123", companyName: "Starter Sàrl", language: "EN" }).expect(200)).body.company_id;
     const link = outbox.filter(sent => sent.to === email).at(-1)!.text;
     await api().post("/auth/verify-email").send({ token: decodeURIComponent(/verify-email\?token=([^\s"&]+)/.exec(link)![1]) }).expect(204);
     token = await login(email, "starter-password-123");
@@ -67,5 +68,33 @@ describe("a new company's starter data", () => {
     expect(dayOf(paid.paid_date)).toBe(addDays(today, -5));
     expect(dayOf(paid.due_date)).toBe(today);
     expect(Number(paid.amount_incl_vat)).toBeGreaterThan(0);
+  });
+
+  // Last: it empties the company of its samples.
+  it("deletes the samples for good, the numbering starting again from the first", async () => {
+    expect((await api().get(`/company/${companyId}`).set(auth(token)).expect(200)).body.has_sample_data).toBe(true);
+    const invoices = (await api().get("/document?type=INVOICE").set(auth(token)).expect(200)).body;
+    const firstNumber = invoices.map((invoice: { number: string }) => invoice.number).sort()[0];
+
+    // Not another company's admin, nor an employee.
+    const other = await login(await createUser(await createCompany(), "ADMIN"));
+    await api().delete(`/company/${companyId}/samples`).set(auth(other)).expect(403);
+    const employee = await login(await createUser(companyId, "USER"));
+    await api().delete(`/company/${companyId}/samples`).set(auth(employee)).expect(403);
+
+    // A client of the company's own, made meanwhile, stays.
+    const own = await createClient(token);
+    await api().delete(`/company/${companyId}/samples`).set(auth(token)).expect(204);
+
+    const clients = (await api().get("/client").set(auth(token)).expect(200)).body
+      .filter((client: { is_placeholder: boolean }) => !client.is_placeholder);
+    expect(clients.map((client: { id: number }) => client.id)).toEqual([own.id]);
+    expect((await api().get("/document").set(auth(token)).expect(200)).body).toHaveLength(0);
+    expect((await api().get("/project").set(auth(token)).expect(200)).body).toHaveLength(0);
+    expect((await api().get("/resource").set(auth(token)).expect(200)).body).toHaveLength(5);
+    expect((await api().get(`/company/${companyId}`).set(auth(token)).expect(200)).body.has_sample_data).toBe(false);
+
+    const invoice = await createDocument(token, "INVOICE", own.id);
+    expect(invoice.number).toBe(firstNumber);
   });
 });
