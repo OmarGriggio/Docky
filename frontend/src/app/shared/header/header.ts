@@ -66,9 +66,12 @@ export class Header {
   activeKey = signal<string>(pageKeyOf(this.router, this.router.url));
 
   // Each tab with the text it shows.
+  // Not before the language's file has loaded: the tabs restored at startup
+  // would each log a "Missing translation" (and show their raw key) for a
+  // moment - an empty label until then, filled in as soon as it's there.
   shownTabs = computed(() => {
-    this.translation();
-    return this.tabs().map(tab => ({ ...tab, text: tab.title ?? this.transloco.translate(tab.label) }));
+    const loaded = this.translation() !== undefined;
+    return this.tabs().map(tab => ({ ...tab, text: tab.title ?? (loaded ? this.transloco.translate(tab.label) : '') }));
   });
 
   constructor() {
