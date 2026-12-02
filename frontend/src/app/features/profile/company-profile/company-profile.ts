@@ -20,6 +20,7 @@ import { Company } from '../../../shared/models/company';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog';
 import { settingsLink } from '../../settings/settings-link';
 import { NotificationService } from '../../../shared/services/notification.service';
+import { formatIban, swissIbanValidator } from '../../../shared/utils/iban';
 
 // "Mon entreprise": the company's own details - what every document and
 // QR-bill prints (name, contact, logo, address, VAT, bank and payment
@@ -44,7 +45,9 @@ export class CompanyProfile implements OnInit {
     name: ['', Validators.required],
     email: [''],
     phone: [''],
-    iban: [''],
+    // Checked as it's typed (shared/utils/iban.ts) - the same rule the
+    // backend applies on save and the QR-bill needs.
+    iban: ['', swissIbanValidator],
     street: [''],
     // "1950 Sion" - one field, stored as the company's NPA and town (joined
     // on load, split on save). Optional, like the rest of the address.
@@ -59,7 +62,7 @@ export class CompanyProfile implements OnInit {
     bank_account: ['', Validators.maxLength(50)],
     // The QR-bill's reference (see the backend's payment-reference.ts): a
     // QR reference with a QR-IBAN, otherwise a creditor reference or none.
-    qr_iban: [''],
+    qr_iban: ['', swissIbanValidator],
     payment_reference_type: ['SCOR' as 'SCOR' | 'NONE'],
   });
 
@@ -77,7 +80,6 @@ export class CompanyProfile implements OnInit {
 
   loading = signal(true);
   saving = signal(false);
-  errorMessage = signal<string | null>(null);
 
   logoPath = signal<string | null>(null);
   logoUrl = computed(() => this.companyService.getFileUrl(this.logoPath()));
@@ -108,7 +110,7 @@ export class CompanyProfile implements OnInit {
     this.companyId = this.authService.currentUser()?.company_id ?? null;
 
     if (this.companyId === null) {
-      this.errorMessage.set(this.transloco.translate('profile.companyNotFound'));
+      this.notifications.warn('profile.companyNotFound');
       this.loading.set(false);
       return;
     }
@@ -120,7 +122,7 @@ export class CompanyProfile implements OnInit {
           name: company.name ?? '',
           email: company.email ?? '',
           phone: company.phone ?? '',
-          iban: company.iban ?? '',
+          iban: formatIban(company.iban),
           street: company.street ?? '',
           postalCodeCity: `${company.postal_code ?? ''} ${company.city ?? ''}`.trim(),
           country: company.country ?? '',
@@ -129,7 +131,7 @@ export class CompanyProfile implements OnInit {
           website: company.website ?? '',
           bank_name: company.bank_name ?? '',
           bank_account: company.bank_account ?? '',
-          qr_iban: company.qr_iban ?? '',
+          qr_iban: formatIban(company.qr_iban),
           payment_reference_type: company.payment_reference_type ?? 'SCOR',
         });
         this.logoPath.set(company.logo);
@@ -141,7 +143,7 @@ export class CompanyProfile implements OnInit {
       },
       error: err => {
         console.error('profile : ' + err);
-        this.errorMessage.set(this.transloco.translate('profile.loadError'));
+        this.notifications.warn('profile.loadError');
         this.loading.set(false);
       }
     });
@@ -149,13 +151,15 @@ export class CompanyProfile implements OnInit {
 
   submit(): void {
     if (this.form.invalid || this.companyId === null) {
-      // PrimeNG outlines an invalid field in red once it's dirty.
+      // PrimeNG outlines an invalid field in red once it's dirty; an IBAN's
+      // own message shows under it once touched.
       this.form.markAllAsDirty();
-      this.errorMessage.set(this.transloco.translate('common.requiredFields'));
+      this.form.markAllAsTouched();
+      const ibanWrong = this.form.controls.iban.invalid || this.form.controls.qr_iban.invalid;
+      this.notifications.warn(ibanWrong ? 'profile.ibanInvalid.toast' : 'common.requiredFields');
       return;
     }
 
-    this.errorMessage.set(null);
     this.saving.set(true);
 
     const { postalCodeCity, ...value } = this.form.getRawValue();
@@ -175,13 +179,33 @@ export class CompanyProfile implements OnInit {
       error: (err: HttpErrorResponse) => {
         console.error('profile : ' + err);
         this.saving.set(false);
-        // A QR-IBAN that isn't one says so - the generic message wouldn't.
+        // An IBAN the backend refuses says why - the generic message wouldn't.
         const key = err.error?.code === 'QR_IBAN_INVALID' ? 'profile.paymentReference.qrIbanInvalid'
           : err.error?.code === 'IBAN_IS_QR_IBAN' ? 'profile.paymentReference.ibanIsQrIban'
+          : err.error?.code === 'IBAN_INVALID' ? 'profile.ibanInvalid.toast'
           : 'profile.updateError';
-        this.errorMessage.set(this.transloco.translate(key));
+        this.notifications.warn(key);
       }
     });
+  }
+
+  // An IBAN field left: put back in groups of four ("CH93 0076 2011 ..."),
+  // whatever spacing it was typed with.
+  formatIbanField(field: 'iban' | 'qr_iban'): void {
+    const control = this.form.controls[field];
+    const formatted = formatIban(control.value);
+    if (formatted !== control.value) {
+      control.setValue(formatted);
+    }
+  }
+
+  // The message under an IBAN field, once there's something wrong to say:
+  // when it's been left, or typed to its full length (21 characters).
+  ibanError(field: 'iban' | 'qr_iban'): string | null {
+    const control = this.form.controls[field];
+    const typedInFull = (control.value ?? '').replace(/ /g, '').length >= 21;
+    const problem = control.errors?.['iban'] as string | undefined;
+    return problem && (control.touched || typedInFull) ? `profile.ibanInvalid.${problem}` : null;
   }
 
   // p-fileupload (customUpload + auto): fires as soon as a file is picked or

@@ -14,10 +14,6 @@
       <p class="m-0 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">{{ 'profile.adminOnly' | transloco }}</p>
     }
 
-    @if (errorMessage()) {
-      <p class="m-0 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ errorMessage() }}</p>
-    }
-
     <form id="company-profile-form" [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
       <!-- The company: its logo beside its name and contact details. -->
       <p-card styleClass="ui-card--elevated">
@@ -137,10 +133,15 @@
             <p class="m-0 text-sm text-gray-500">{{ 'profile.sections.bankHint' | transloco }}</p>
           </div>
           <div class="grid gap-4 md:grid-cols-3">
-            <p-floatlabel variant="on">
-              <input pInputText id="iban" formControlName="iban" class="w-full" />
-              <label for="iban">{{ 'profile.iban' | transloco }}</label>
-            </p-floatlabel>
+            <div class="flex flex-col gap-1">
+              <p-floatlabel variant="on">
+                <input pInputText id="iban" formControlName="iban" placeholder="CH93 0076 2011 6238 5295 7" maxlength="34" class="w-full" [invalid]="!!ibanError('iban')" (blur)="formatIbanField('iban')" />
+                <label for="iban">{{ 'profile.iban' | transloco }}</label>
+              </p-floatlabel>
+              @if (ibanError('iban'); as error) {
+                <small class="text-red-600">{{ error | transloco }}</small>
+              }
+            </div>
             <p-floatlabel variant="on">
               <input pInputText id="bank_name" formControlName="bank_name" placeholder="BCBE" class="w-full" />
               <label for="bank_name">{{ 'profile.bankName' | transloco }}</label>
@@ -157,10 +158,15 @@
               <p class="m-0 text-sm text-gray-500">{{ 'profile.paymentReference.hint' | transloco }}</p>
             </div>
             <div class="grid gap-4 md:grid-cols-2 md:items-center">
-              <p-floatlabel variant="on">
-                <input pInputText id="qr_iban" formControlName="qr_iban" placeholder="CH44 3199 9123 0008 8901 2" class="w-full" />
-                <label for="qr_iban">{{ 'profile.paymentReference.qrIban' | transloco }}</label>
-              </p-floatlabel>
+              <div class="flex flex-col gap-1">
+                <p-floatlabel variant="on">
+                  <input pInputText id="qr_iban" formControlName="qr_iban" placeholder="CH44 3199 9123 0008 8901 2" maxlength="34" class="w-full" [invalid]="!!ibanError('qr_iban')" (blur)="formatIbanField('qr_iban')" />
+                  <label for="qr_iban">{{ 'profile.paymentReference.qrIban' | transloco }}</label>
+                </p-floatlabel>
+                @if (ibanError('qr_iban'); as error) {
+                  <small class="text-red-600">{{ error | transloco }}</small>
+                }
+              </div>
               @if (hasQrIban()) {
                 <p class="m-0 text-sm text-gray-500">{{ 'profile.paymentReference.qrReference' | transloco }}</p>
               } @else {
@@ -187,7 +193,9 @@
          above the bottom bar. -->
     @if (canManageCompany()) {
       <div class="fixed z-20 right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:right-6 md:bottom-6 [&_.p-button]:shadow-lg">
-        <p-button type="submit" form="company-profile-form" icon="pi pi-check" [label]="'common.save' | transloco" [loading]="saving()" />
+        <!-- Outside the <form>: p-button doesn't pass a form="..." attribute on
+             to its own <button>, so it submits through its click. -->
+        <p-button type="button" icon="pi pi-check" [label]="'common.save' | transloco" [loading]="saving()" (onClick)="submit()" />
       </div>
     }
   }

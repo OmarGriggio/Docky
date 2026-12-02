@@ -98,7 +98,9 @@
   </form>
   <ng-template #footer>
     <p-button label="Annuler" severity="secondary" [text]="true" (onClick)="formVisible.set(false)" />
-    <p-button type="submit" form="new-user-form" label="Créer" [loading]="saving()" />
+    <!-- In the dialog's footer, outside the <form>: p-button doesn't pass a
+         form="..." attribute on to its own <button> - submitted by its click. -->
+    <p-button type="button" label="Créer" [loading]="saving()" (onClick)="submit()" />
   </ng-template>
 </p-dialog>
 
