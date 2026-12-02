@@ -136,7 +136,22 @@ export class AuthService {
       lastname: payload.lastname,
       email: payload.email,
       passwordHash: payload.password,
+      // The account's language, and its confirmation e-mail's - the one the
+      // form was filled in.
+      language: this.transloco.getActiveLang().toUpperCase(),
     });
+  }
+
+  // The link from the e-mail confirming a self-registered account's address
+  // - it can't log in before.
+  verifyEmail(token: string) {
+    return this.http.post<void>(`${API_BASE}/auth/verify-email`, { token });
+  }
+
+  // That e-mail again - 204 whatever the address (nothing told about who has
+  // an account).
+  resendVerification(email: string) {
+    return this.http.post<void>(`${API_BASE}/auth/resend-verification`, { email });
   }
 
   // "Mot de passe oublié" - the backend answers 204 whether the e-mail has an

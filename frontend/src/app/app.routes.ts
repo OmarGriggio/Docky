@@ -43,6 +43,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/reset-password/reset-password').then(m => m.ResetPassword)
   },
   {
+    // Where the e-mail confirming a new account leads - public: it can't log in before.
+    path: 'verify-email',
+    loadComponent: () => import('./features/auth/verify-email/verify-email').then(m => m.VerifyEmail)
+  },
+  {
     // Every business page is gated by the employee permissions
     // (permissionGuard, Paramètres > Droits des employés) - an admin always
     // passes. The dashboard and the calendar aren't an employee's by

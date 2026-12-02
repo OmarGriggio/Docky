@@ -1,39 +1,55 @@
-<div class="auth-page">
-  <p-card [header]="'auth.register.title' | transloco" styleClass="ui-card--elevated auth-card">
-    <form [formGroup]="form" (ngSubmit)="submit()" class="ui-form">
-      <p-floatlabel variant="on" class="ui-form__full">
-        <input pInputText id="companyName" formControlName="companyName" />
+<app-auth-page [header]="'auth.register.title' | transloco" [tagline]="!sentTo()">
+  @if (sentTo(); as email) {
+    <div class="flex flex-col gap-4">
+      <p class="m-0 font-semibold">{{ 'auth.verify.checkInboxTitle' | transloco }}</p>
+      <p class="m-0">{{ 'auth.verify.checkInbox' | transloco: { email } }}</p>
+      <p class="m-0 text-sm text-gray-500">{{ 'auth.verify.checkInboxHint' | transloco }}</p>
+      @if (resent()) {
+        <p class="m-0 text-sm text-green-700">{{ 'auth.verify.resent' | transloco }}</p>
+      } @else {
+        <p-button [label]="'auth.verify.resend' | transloco" [outlined]="true" (onClick)="resend()" styleClass="w-full" />
+      }
+      @if (errorMessage()) {
+        <p class="m-0 text-red-600">{{ errorMessage() }}</p>
+      }
+      <a routerLink="/login" class="text-sm text-center">{{ 'auth.forgot.backToLogin' | transloco }}</a>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()" class="ui-form ui-form--1col">
+      <p-floatlabel variant="on">
+        <input pInputText id="companyName" formControlName="companyName" autocomplete="organization" class="w-full" />
         <label for="companyName">{{ 'auth.register.companyName' | transloco }} *</label>
       </p-floatlabel>
 
-      <p-floatlabel variant="on">
-        <input pInputText id="firstname" formControlName="firstname" />
-        <label for="firstname">{{ 'auth.register.firstName' | transloco }} *</label>
-      </p-floatlabel>
+      <div class="grid grid-cols-2 gap-3 max-md:grid-cols-1">
+        <p-floatlabel variant="on">
+          <input pInputText id="firstname" formControlName="firstname" autocomplete="given-name" class="w-full" />
+          <label for="firstname">{{ 'auth.register.firstName' | transloco }} *</label>
+        </p-floatlabel>
+
+        <p-floatlabel variant="on">
+          <input pInputText id="lastname" formControlName="lastname" autocomplete="family-name" class="w-full" />
+          <label for="lastname">{{ 'auth.register.lastName' | transloco }} *</label>
+        </p-floatlabel>
+      </div>
 
       <p-floatlabel variant="on">
-        <input pInputText id="lastname" formControlName="lastname" />
-        <label for="lastname">{{ 'auth.register.lastName' | transloco }} *</label>
-      </p-floatlabel>
-
-      <p-floatlabel variant="on">
-        <input pInputText id="email" type="email" formControlName="email" />
+        <input pInputText id="email" type="email" formControlName="email" autocomplete="email" class="w-full" />
         <label for="email">{{ 'auth.email' | transloco }} *</label>
       </p-floatlabel>
 
       <p-floatlabel variant="on">
-        <input pInputText id="password" type="password" formControlName="password" />
+        <input pInputText id="password" type="password" formControlName="password" autocomplete="new-password" class="w-full" />
         <label for="password">{{ 'auth.password' | transloco }} *</label>
       </p-floatlabel>
+      <span class="-mt-2 text-sm text-gray-500">{{ 'auth.register.passwordHint' | transloco }}</span>
 
       @if (errorMessage()) {
-        <p class="ui-form__full auth-error">{{ errorMessage() }}</p>
+        <p class="text-red-600 m-0">{{ errorMessage() }}</p>
       }
 
-      <div class="ui-form__actions auth-form-actions">
-        <a routerLink="/login">{{ 'auth.register.hasAccount' | transloco }}</a>
-        <p-button type="submit" [label]="'auth.register.submit' | transloco" />
-      </div>
+      <p-button type="submit" [label]="'auth.register.submit' | transloco" [loading]="loading()" styleClass="w-full" />
+      <a routerLink="/login" class="text-sm text-center">{{ 'auth.register.hasAccount' | transloco }}</a>
     </form>
-  </p-card>
-</div>
+  }
+</app-auth-page>

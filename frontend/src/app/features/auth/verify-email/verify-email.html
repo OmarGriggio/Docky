@@ -1,0 +1,37 @@
+<app-auth-page [header]="'auth.verify.title' | transloco">
+  @switch (state()) {
+    @case ('checking') {
+      <p class="m-0 text-gray-600">{{ 'auth.verify.checking' | transloco }}</p>
+    }
+    @case ('done') {
+      <div class="flex flex-col gap-4">
+        <p class="m-0">{{ 'auth.verify.done' | transloco }}</p>
+        <p-button [label]="'auth.login.submit' | transloco" routerLink="/login" styleClass="w-full" />
+      </div>
+    }
+    @case ('invalid') {
+      @if (resent()) {
+        <div class="flex flex-col gap-4">
+          <p class="m-0">{{ 'auth.verify.resent' | transloco }}</p>
+          <a routerLink="/login">{{ 'auth.forgot.backToLogin' | transloco }}</a>
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="resend()" class="ui-form ui-form--1col">
+          <p class="m-0">{{ 'auth.verify.invalidLink' | transloco }}</p>
+
+          <p-floatlabel variant="on">
+            <input pInputText id="email" type="email" formControlName="email" autocomplete="email" class="w-full" />
+            <label for="email">{{ 'auth.email' | transloco }} *</label>
+          </p-floatlabel>
+
+          @if (errorMessage()) {
+            <p class="text-red-600 m-0">{{ errorMessage() }}</p>
+          }
+
+          <p-button type="submit" [label]="'auth.verify.resend' | transloco" styleClass="w-full" />
+          <a routerLink="/login" class="text-sm text-center">{{ 'auth.forgot.backToLogin' | transloco }}</a>
+        </form>
+      }
+    }
+  }
+</app-auth-page>

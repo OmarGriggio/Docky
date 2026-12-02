@@ -5,9 +5,9 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { InputText } from 'primeng/inputtext';
 import { FloatLabel } from 'primeng/floatlabel';
 import { Button } from 'primeng/button';
-import { Card } from 'primeng/card';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../auth.service';
+import { AuthPage } from '../auth-page/auth-page';
 import { httpErrorKey } from '../../../shared/utils/api-error';
 
 // Where the "Mot de passe oublié" e-mail's link leads (/reset-password?token=...):
@@ -16,7 +16,7 @@ import { httpErrorKey } from '../../../shared/utils/api-error';
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, InputText, FloatLabel, Button, Card, TranslocoPipe],
+  imports: [ReactiveFormsModule, RouterLink, InputText, FloatLabel, Button, TranslocoPipe, AuthPage],
   templateUrl: './reset-password.html',
 })
 export class ResetPassword {
