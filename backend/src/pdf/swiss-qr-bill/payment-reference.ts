@@ -40,6 +40,15 @@ export const isValidIban = (iban: string | null | undefined): boolean => {
     return mod97(lettersToDigits(value.slice(4) + value.slice(0, 4))) === 1;
 };
 
+// An IBAN a QR-bill accepts as its creditor's: Swiss or Liechtenstein,
+// 21 characters (2 letters, 19 digits/letters), its modulo 97 check right -
+// what the company's profile checks on save (company.service.ts), so a typo
+// shows there and not only once an invoice's PDF fails.
+export const isValidSwissIban = (iban: string | null | undefined): boolean => {
+    const value = compact(iban ?? "");
+    return /^(CH|LI)\d{2}[0-9A-Z]{17}$/.test(value) && isValidIban(value);
+};
+
 const RECURSIVE_MOD10 = [0, 9, 4, 6, 8, 2, 7, 1, 3, 5];
 
 // The QR reference's check digit for its first 26 digits.

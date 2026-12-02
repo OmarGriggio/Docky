@@ -92,4 +92,15 @@ describe("payment references", () => {
     expect(res.body.code).toBe("IBAN_IS_QR_IBAN");
     await settings({ iban: "CH9300762011623852957" }).expect(200);
   });
+
+  it("only takes an IBAN a QR-bill accepts, stored without its spaces", async () => {
+    for (const iban of ["CH12 1234 1234 1234 1", "CH9300762011623852958", "FR7630006000011234567890189", 5]) {
+      const refused = await settings({ iban }).expect(400);
+      expect(refused.body.code).toBe("IBAN_INVALID");
+    }
+    // 26 characters with its spaces - more than the column's 22 if kept.
+    const saved = (await settings({ iban: "ch93 0076 2011 6238 5295 7" }).expect(200)).body;
+    expect(saved.iban).toBe("CH9300762011623852957");
+    expect((await settings({ iban: "" }).expect(200)).body.iban).toBeNull();
+  });
 });

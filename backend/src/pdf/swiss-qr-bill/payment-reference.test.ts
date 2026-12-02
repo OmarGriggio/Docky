@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildCreditorReference, buildQrReference, formatReference, isQrIban, isValidCreditorReference, isValidIban,
+  buildCreditorReference, buildQrReference, formatReference, isQrIban, isValidCreditorReference, isValidIban, isValidSwissIban,
   isValidQrReference, qrReferenceCheckDigit, referenceForDocumentNumber, referenceOf,
 } from "./payment-reference";
 
@@ -20,6 +20,18 @@ describe("isValidIban", () => {
     expect(isValidIban("CH44 3199 9123 0008 8901 2")).toBe(true);
     expect(isValidIban("CH9300762011623852958")).toBe(false);
     expect(isValidIban("nonsense")).toBe(false);
+  });
+});
+
+describe("isValidSwissIban", () => {
+  it("is a QR-bill's: Swiss or Liechtenstein, 21 characters, its check digits right", () => {
+    expect(isValidSwissIban("CH93 0076 2011 6238 5295 7")).toBe(true);
+    expect(isValidSwissIban("ch9300762011623852957")).toBe(true);
+    expect(isValidSwissIban("CH44 3199 9123 0008 8901 2")).toBe(true);
+    expect(isValidSwissIban("CH12 1234 1234 1234 1")).toBe(false);
+    expect(isValidSwissIban("CH9300762011623852958")).toBe(false);
+    expect(isValidSwissIban("FR7630006000011234567890189")).toBe(false);
+    expect(isValidSwissIban("")).toBe(false);
   });
 });
 

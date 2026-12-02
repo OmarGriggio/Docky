@@ -1,4 +1,5 @@
 import { formatLongDate, PDF_LABELS, PdfLanguage } from "./pdf-labels";
+import { formatIban } from "./format";
 
 // What a client with no title (clients.title NULL/blank) is greeted with -
 // the same fallback the document form's own preview uses. In the client's
@@ -61,7 +62,8 @@ export const buildDocumentValues = ({ document, amountDue, client, company, lang
         telephone_entreprise: text(company.phone),
         email_entreprise: text(company.email),
         site_web: text(company.website),
-        iban: text(company.iban),
+        // Stored without spaces - printed in groups of four, like the footer.
+        iban: company.iban ? formatIban(company.iban) : "",
         banque: text(company.bank_name),
         compte_bancaire: text(company.bank_account),
         numero_tva: text(company.vat_number),

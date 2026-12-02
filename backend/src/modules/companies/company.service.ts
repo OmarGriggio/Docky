@@ -1,5 +1,5 @@
 import { Company } from "./company.types";
-import { isQrIban, isValidIban } from "../../pdf/swiss-qr-bill/payment-reference";
+import { isQrIban, isValidIban, isValidSwissIban } from "../../pdf/swiss-qr-bill/payment-reference";
 import { companyHasPlatformAdminInDB, createCompanyInDB, deleteCompanyAndDataInDB, getCompanyByIdFromDB, getCompaniesFromDB, setCompanySubscriptionInDB, updateCompanyInDB, updateCompanyLogoInDB } from "./company.repository";
 import { Subscription, withSubscriptionState } from "../../shared/subscription/subscription";
 import { AppError, ConflictError, NotFoundError } from "../../shared/types/errors";
@@ -94,6 +94,21 @@ const normalizeQrIban = (value: unknown): string | null => {
   return iban;
 };
 
+// The company's IBAN - the one its QR-bills are paid to: a Swiss or
+// Liechtenstein one whose check digits are right, or nothing. Stored without
+// spaces, uppercase - typed with its spaces ("CH93 0076 2011 ...", 26
+// characters) it would otherwise overflow the column's 22.
+const normalizeIban = (value: unknown): string | null => {
+  if (value !== null && value !== undefined && typeof value !== "string") {
+    throw new AppError("iban must be an IBAN", 400, "IBAN_INVALID");
+  }
+  const iban = value?.replace(/\s+/g, "").toUpperCase() || null;
+  if (iban !== null && !isValidSwissIban(iban)) {
+    throw new AppError("iban must be a valid Swiss or Liechtenstein IBAN (21 characters)", 400, "IBAN_INVALID");
+  }
+  return iban;
+};
+
 const normalizeCompanyData = (companyData: Omit<Company, "id">): Omit<Company, "id"> => {
   // A QR-IBAN goes in its own field. In the ordinary one, every invoice sent
   // with a creditor reference or none (paid to that IBAN) would stop being
@@ -101,6 +116,7 @@ const normalizeCompanyData = (companyData: Omit<Company, "id">): Omit<Company, "
   if (typeof companyData.iban === "string" && isQrIban(companyData.iban.replace(/\s+/g, "").toUpperCase())) {
     throw new AppError("iban is a QR-IBAN - it goes in qr_iban", 400, "IBAN_IS_QR_IBAN");
   }
+  companyData = { ...companyData, iban: normalizeIban(companyData.iban) };
 
   for (const [field, max] of Object.entries(MAX_LENGTHS)) {
     const value = companyData[field as keyof Omit<Company, "id">];

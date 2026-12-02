@@ -51,7 +51,7 @@ const sourceOf = (overrides: { title?: string | null; companyName?: string | nul
     client: { title: overrides.title === undefined ? "Monsieur" : overrides.title, name: "Jean Dupont", number: "C0012", location: null },
     company: {
         name: overrides.companyName === undefined ? "DE DONNO STYLE Sàrl" : overrides.companyName, street: "Rue de Boujean 37", postal_code: "2502", city: "Biel/Bienne",
-        phone: "+41 79 000 00 00", email: "info@dedonno.ch", website: null, iban: "CH93 0076 2011 6238 5295 7", bank_name: "BCBE", bank_account: null, vat_number: "CHE-123.456.789 TVA",
+        phone: "+41 79 000 00 00", email: "info@dedonno.ch", website: null, iban: "CH9300762011623852957", bank_name: "BCBE", bank_account: null, vat_number: "CHE-123.456.789 TVA",
     },
     language: overrides.language ?? "FR",
 });
