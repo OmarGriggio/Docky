@@ -32,7 +32,7 @@ Written 2026-11-13 (version 1.2.3), from an honest review of what Docky lacks to
   - [ ] Export / deletion of a company's data on request.
   - [ ] Ten-year retention of invoices (art. 958f CO) - largely in place (archive instead of delete, sent invoices frozen), to be guaranteed and documented.
 - [ ] **Infrastructure**:
-  - [ ] A real domain name and a professional email address (instead of `sslip.io`).
+  - [ ] A real domain name and a professional email address (instead of `sslip.io`) - the domain done (`docky-app.ch`, the app on `app.docky-app.ch` since 2026-12-02), the email address still to set up.
   - [ ] An off-server backup copy - losing the VPS loses the database and its backups together today.
   - [ ] Close the known security gaps: Content-Security-Policy, CORS restricted to the app's origin, refresh token rotation (see CLAUDE.md's Known gaps).
   - [ ] Two-factor authentication, at least for admins.

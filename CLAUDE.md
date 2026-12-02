@@ -89,7 +89,7 @@ Read the one you're about to touch first - each holds its rules, endpoints, migr
 
 ## Deployment
 
-Full details moved to [zz_docs/Deployment.md](zz_docs/Deployment.md) (rarely needed outside actual deploy/infra work) — VPS/SSH setup, HTTPS via sslip.io + Let's Encrypt, CI/CD (`.github/workflows/deploy.yml` - tests, then the images built and pushed to GHCR, then the server pulls them), the redeploy and rollback commands, and the weekly demo-company reset cron.
+Full details moved to [zz_docs/Deployment.md](zz_docs/Deployment.md) (rarely needed outside actual deploy/infra work) — VPS/SSH setup, the domain (`app.docky-app.ch`) and HTTPS via Let's Encrypt, CI/CD (`.github/workflows/deploy.yml` - tests, then the images built and pushed to GHCR, then the server pulls them), the redeploy and rollback commands, and the weekly demo-company reset cron.
 
 ## Docs
 
