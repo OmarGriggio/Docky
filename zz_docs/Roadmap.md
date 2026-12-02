@@ -29,7 +29,7 @@ Written 2026-11-13 (version 1.2.3), from an honest review of what Docky lacks to
   - [ ] Terms of service and a privacy policy (nLPD), linked from the app.
   - [ ] A data processing agreement with each customer (Docky holds their own clients' data).
   - [ ] Disclose that the AI document scanner sends documents to Infomaniak.
-  - [ ] Export / deletion of a company's data on request.
+  - [ ] Export / deletion of a company's data on request. Deletion done (2026-12-02, by the platform admin - Paramètres > Entreprises); export still to do.
   - [ ] Ten-year retention of invoices (art. 958f CO) - largely in place (archive instead of delete, sent invoices frozen), to be guaranteed and documented.
 - [ ] **Infrastructure**:
   - [ ] A real domain name and a professional email address (instead of `sslip.io`) - the domain done (`docky-app.ch`, the app on `app.docky-app.ch` since 2026-12-02), the email address still to set up.
