@@ -11,11 +11,12 @@ import bcrypt from "bcrypt";
 
 // bcrypt only ever looks at the first 72 bytes - anything past that would be
 // silently ignored, so it's refused instead. The frontend asks for 8+ too,
-// but that was the only place the rule existed.
+// but that was the only place the rule existed. Also a new password set
+// through "Mot de passe oublié" (password_reset.service.ts).
 const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_BYTES = 72;
 
-const assertValidPassword = (password: unknown) => {
+export const assertValidPassword = (password: unknown) => {
   if (typeof password !== "string" || password.length < PASSWORD_MIN_LENGTH) {
     throw new AppError(`The password needs at least ${PASSWORD_MIN_LENGTH} characters`, 400);
   }

@@ -25,6 +25,15 @@ export const getActiveUserByIdFromDB = async (id: number) => {
     return result.rows[0] ?? null;
 };
 
+// "Mot de passe oublié" (password_reset.service.ts) - any company: the link
+// itself, from the account's own mailbox, is what proves who asks.
+export const updateUserPasswordInDB = async (id: number, password_hash: string) => {
+    await db().query(
+        `UPDATE users SET password_hash = $1, updated_at = NOW() WHERE id = $2`,
+        [password_hash, id]
+    );
+};
+
 export const getUserByIdForCompany = async (id: number, company_id: number) => {
     const result = await db().query(
         `SELECT ${PUBLIC_COLUMNS} FROM users WHERE id = $1 AND company_id = $2`,

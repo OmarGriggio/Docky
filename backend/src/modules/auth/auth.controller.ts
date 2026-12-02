@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { authUserService, refreshAccessTokenServ, logoutServ, impersonateCompanyServ } from "./auth.service";
 import { LoginUserData } from "../users/user.types";
 import { REFRESH_TOKEN_TTL_MS } from "../../shared/middlewares/jwt.service";
+import { requestPasswordResetServ, resetPasswordServ } from "./password_reset.service";
 
 const REFRESH_TOKEN_COOKIE = "docky_refresh_token";
 
@@ -46,4 +47,15 @@ export const logoutController = async (req: Request, res: Response) => {
 export const impersonateCompanyController = async (req: Request, res: Response) => {
     const resp = await impersonateCompanyServ(req.user, Number(req.params.companyId));
     res.json(resp);
+};
+
+// 204 whether the e-mail has an account or not - see requestPasswordResetServ.
+export const forgotPasswordController = async (req: Request, res: Response) => {
+    await requestPasswordResetServ(req.body?.email);
+    res.status(204).send();
+};
+
+export const resetPasswordController = async (req: Request, res: Response) => {
+    await resetPasswordServ(req.body?.token, req.body?.password);
+    res.status(204).send();
 };

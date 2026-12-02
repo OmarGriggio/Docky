@@ -8,6 +8,17 @@ export const loginRateLimiter = rateLimit({
   message: { message: "Too many login attempts, please try again later" },
 });
 
+// "Mot de passe oublié" - asking for a link (each sends an e-mail) and
+// setting the new password (a token guessed by brute force) - per IP. The
+// links one account gets are capped too (password_reset.service.ts).
+export const passwordResetRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  limit: 10, // 10 requests per IP per window
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many attempts, please try again later" },
+});
+
 // Each scan is a billed Infomaniak AI call, unlike a login attempt - keyed
 // by the authenticated user's company (not IP, see auth.middleware.ts - this
 // runs after it), so neither one person spamming it throttles everyone else
