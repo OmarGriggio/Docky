@@ -8,10 +8,12 @@ export const loginRateLimiter = rateLimit({
   message: { message: "Too many login attempts, please try again later" },
 });
 
-// "Mot de passe oublié" - asking for a link (each sends an e-mail) and
-// setting the new password (a token guessed by brute force) - per IP. The
-// links one account gets are capped too (password_reset.service.ts).
-export const passwordResetRateLimiter = rateLimit({
+// The links sent by e-mail - "Mot de passe oublié" and confirming a new
+// account's address: asking for one (each sends an e-mail) and using one (a
+// token guessed by brute force), the four routes counted together, per IP.
+// The links one account gets are capped too (password_reset.service.ts,
+// email_verification.service.ts).
+export const emailLinkRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   limit: 10, // 10 requests per IP per window
   standardHeaders: true,

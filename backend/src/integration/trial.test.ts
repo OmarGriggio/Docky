@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { db } from "../shared/config/database";
+import { outbox } from "../shared/email/email";
 import { api, auth, createClient, createCompany, createCompanyWithAdmin, createUser, login } from "./helpers";
 
 // A company that signs up on its own gets a free trial; once it's over the
@@ -13,9 +14,14 @@ describe("a company's free trial", () => {
   it("starts when a company signs up on its own, 30 days long", async () => {
     const email = `trial-${randomUUID()}@test.docky.ch`;
     const created = await api().post("/user").send({ email, passwordHash: "trial-password-123", companyName: "Trial Sàrl" }).expect(200);
+    // Its e-mail confirmed first (email-verification.test.ts).
+    const link = outbox.filter(sent => sent.to === email).at(-1)!.text;
+    const verifyToken = decodeURIComponent(/verify-email\?token=([^\s"&]+)/.exec(link)![1]);
+    await api().post("/auth/verify-email").send({ token: verifyToken }).expect(204);
     const token = await login(email, "trial-password-123");
     const company = (await api().get(`/company/${created.body.company_id}`).set(auth(token)).expect(200)).body;
     expect(company).toMatchObject({ subscription_status: "TRIAL", trial_expired: false, trial_days_left: 30 });
+
   });
 
   it("leaves every existing or admin-made company paying", async () => {

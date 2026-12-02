@@ -2,7 +2,7 @@ import bcrypt from "bcrypt";
 import { getUserByEmail, getActiveUserByIdFromDB } from "../users/user.repository";
 import { LoginUserData, User } from "../users/user.types";
 import { getCompanyByIdFromDB } from "../companies/company.repository";
-import { NotFoundError, UnauthorizedError } from "../../shared/types/errors";
+import { AppError, NotFoundError, UnauthorizedError } from "../../shared/types/errors";
 import {
   generateAccessToken,
   generateRefreshToken,
@@ -43,6 +43,14 @@ export const authUserService = async (loginData: LoginUserData, ip: string | nul
   if (!isPasswordValid || user.is_active === false) {
     await recordLoginAttemptServ({ user_id: user.id, email: loginData.email, success: false, ip_address: ip, user_agent: userAgent });
     throw new UnauthorizedError();
+  }
+
+  // A self-registered account whose e-mail isn't confirmed yet - said as
+  // such (the right password was given, nothing leaks), so the login page
+  // can offer to send the e-mail again.
+  if (!user.email_verified_at) {
+    await recordLoginAttemptServ({ user_id: user.id, email: loginData.email, success: false, ip_address: ip, user_agent: userAgent });
+    throw new AppError("Confirm your e-mail address first", 403, "EMAIL_NOT_VERIFIED");
   }
 
   const payload: TokenPayload = {

@@ -1,9 +1,10 @@
 import { createUserDB, getUserByEmail, getUserByIdForCompany, getUsersFromDB, deleteUserDB, updateUserLanguageDB } from "./user.repository";
-import { CreateUserData, Language, Role } from "./user.types";
+import { CreateUserData, Language, LANGUAGES, Role } from "./user.types";
 import { addCompanyServ } from "../companies/company.service";
 import { setCompanySubscriptionInDB } from "../companies/company.repository";
 import { trialEndFrom } from "../../shared/subscription/subscription";
 import { revokeAllRefreshTokensOfUserInDB } from "../auth/refresh_token.repository";
+import { createVerificationLinkServ, sendVerificationEmail } from "../auth/email_verification.service";
 import { AppError, NotFoundError, ConflictError, ForbiddenError } from "../../shared/types/errors";
 import { TokenPayload } from "../../shared/middlewares/jwt.service";
 import { withTransaction } from "../../shared/config/database";
@@ -74,7 +75,11 @@ export const createUserService = async (userData: CreateUserData, actor: TokenPa
     throw new AppError("A company name is required to register", 400);
   }
 
-  return await withTransaction(async () => {
+  const language: Language = LANGUAGES.includes(userData.language as Language) ? userData.language as Language : "FR";
+
+  // The company, its admin (unconfirmed - can't log in yet) and the link
+  // confirming its e-mail together; the e-mail itself once committed.
+  const { user, token } = await withTransaction(async () => {
     const company = await addCompanyServ({
       name: companyName,
       email: null,
@@ -95,8 +100,11 @@ export const createUserService = async (userData: CreateUserData, actor: TokenPa
     });
     // A company signing up on its own starts a free trial (shared/subscription).
     await setCompanySubscriptionInDB(company.id, "TRIAL", trialEndFrom(new Date()));
-    return await createUserDB({ ...userData, role: "ADMIN", company_id: company.id, passwordHash });
+    const user = await createUserDB({ ...userData, role: "ADMIN", company_id: company.id, passwordHash }, { language, unverified: true });
+    return { user, token: await createVerificationLinkServ(user.id) };
   });
+  sendVerificationEmail(user.email, language, token);
+  return user;
 };
 
 // Self-only (see user.routes.ts) - the acting user's own id, never a body/param id.

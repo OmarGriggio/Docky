@@ -22,6 +22,9 @@ export interface User {
   last_login_at: Date | null;
   is_active: boolean;
   language: Language;
+  // Null until a self-registered account confirms its e-mail - it can't log
+  // in before (042_add_user_email_verified.sql).
+  email_verified_at: Date | null;
 }
 
 export type PublicUser = Omit<User, 'password_hash'>;
@@ -36,6 +39,9 @@ export interface CreateUserData {
   lastname: string;
   email: string;
   passwordHash: string;
+  // Public self-registration only: the UI language the form was filled in
+  // (the account's own, and its confirmation e-mail's) - FR if not one of LANGUAGES.
+  language?: unknown;
 }
 
 export interface LoginUserData {

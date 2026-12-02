@@ -3,7 +3,7 @@ import { CreateUserData, Language, PublicUser } from "./user.types";
 
 // Every column except password_hash - what any response sent back to a client
 // selects/returns. Only getUserByEmail (login's own password check) needs the hash.
-const PUBLIC_COLUMNS = "id, company_id, role, last_name, first_name, email, created_at, updated_at, last_login_at, is_active, language";
+const PUBLIC_COLUMNS = "id, company_id, role, last_name, first_name, email, created_at, updated_at, last_login_at, is_active, language, email_verified_at";
 
 export const getUsersFromDB = async (company_id: number) => {
     const result = await db().query(`SELECT ${PUBLIC_COLUMNS} FROM users WHERE company_id = $1`, [company_id]);
@@ -26,11 +26,20 @@ export const getActiveUserByIdFromDB = async (id: number) => {
 };
 
 // "Mot de passe oublié" (password_reset.service.ts) - any company: the link
-// itself, from the account's own mailbox, is what proves who asks.
+// itself, from the account's own mailbox, is what proves who asks - which
+// confirms that mailbox too, if it wasn't yet.
 export const updateUserPasswordInDB = async (id: number, password_hash: string) => {
     await db().query(
-        `UPDATE users SET password_hash = $1, updated_at = NOW() WHERE id = $2`,
+        `UPDATE users SET password_hash = $1, updated_at = NOW(), email_verified_at = COALESCE(email_verified_at, NOW()) WHERE id = $2`,
         [password_hash, id]
+    );
+};
+
+// The link from the confirmation e-mail (email_verification.service.ts).
+export const markUserEmailVerifiedInDB = async (id: number) => {
+    await db().query(
+        `UPDATE users SET email_verified_at = COALESCE(email_verified_at, NOW()) WHERE id = $1`,
+        [id]
     );
 };
 
@@ -50,8 +59,12 @@ export const deleteUserDB = async (id: number, company_id: number) => {
     return result.rows[0];
 };
 
+// `options` - public self-registration only: the account starts unconfirmed
+// (it confirms its e-mail before it can log in), in the form's language.
+// Anyone else is confirmed from the start, in French.
 export const createUserDB = async (
-    userData: CreateUserData
+    userData: CreateUserData,
+    options: { language?: Language; unverified?: boolean } = {}
 ): Promise<PublicUser> => {
     const query = `
     INSERT INTO users (
@@ -60,9 +73,11 @@ export const createUserDB = async (
       last_name,
       first_name,
       email,
-      password_hash
+      password_hash,
+      language,
+      email_verified_at
     )
-    VALUES ($1, $2, $3, $4, $5, $6)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, CASE WHEN $8 THEN NULL ELSE NOW() END)
     RETURNING ${PUBLIC_COLUMNS};
   `;
 
@@ -72,7 +87,9 @@ export const createUserDB = async (
       userData.lastname,
       userData.firstname,
       userData.email,
-      userData.passwordHash
+      userData.passwordHash,
+      options.language ?? "FR",
+      options.unverified === true
     ];
 
     const result = await db().query(query, values);

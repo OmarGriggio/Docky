@@ -3,6 +3,7 @@ import { authUserService, refreshAccessTokenServ, logoutServ, impersonateCompany
 import { LoginUserData } from "../users/user.types";
 import { REFRESH_TOKEN_TTL_MS } from "../../shared/middlewares/jwt.service";
 import { requestPasswordResetServ, resetPasswordServ } from "./password_reset.service";
+import { resendVerificationServ, verifyEmailServ } from "./email_verification.service";
 
 const REFRESH_TOKEN_COOKIE = "docky_refresh_token";
 
@@ -57,5 +58,16 @@ export const forgotPasswordController = async (req: Request, res: Response) => {
 
 export const resetPasswordController = async (req: Request, res: Response) => {
     await resetPasswordServ(req.body?.token, req.body?.password);
+    res.status(204).send();
+};
+
+export const verifyEmailController = async (req: Request, res: Response) => {
+    await verifyEmailServ(req.body?.token);
+    res.status(204).send();
+};
+
+// 204 whatever the e-mail - see resendVerificationServ.
+export const resendVerificationController = async (req: Request, res: Response) => {
+    await resendVerificationServ(req.body?.email);
     res.status(204).send();
 };
