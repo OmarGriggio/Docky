@@ -521,8 +521,9 @@ export class DocumentForm implements OnInit, HasUnsavedChanges {
   paidDate = signal<string | null>(null);
   paidDateVisible = signal(false);
   private paidDateMode: 'status' | 'edit' = 'status';
-  // Whoever may change this invoice may correct its payment date.
-  canEditPaidDate = computed(() => this.canWriteType(this.type()));
+  // Whoever may change this invoice may correct its payment date - not once
+  // it's archived (refused server-side, like every other change).
+  canEditPaidDate = computed(() => this.canWriteType(this.type()) && this.isActive());
   // The "Rappels" dialog of a sent invoice.
   remindersVisible = signal(false);
   // An archived document keeps its status - no change offered (refused

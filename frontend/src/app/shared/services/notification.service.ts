@@ -1,9 +1,8 @@
-import { inject, Injectable, Injector } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MessageService } from 'primeng/api';
 import { TranslocoService } from '@jsverse/transloco';
 import { httpErrorKey, isSessionExpired } from '../utils/api-error';
-import { SubscriptionService } from './subscription.service';
 
 // Every message the app pops up (the <p-toast> in app.html): an operation
 // that failed, an edit that was undone, something done in the background.
@@ -14,21 +13,28 @@ export class NotificationService {
 
   private messages = inject(MessageService);
   private transloco = inject(TranslocoService);
-  // Lazily - SubscriptionService itself makes requests whose errors come here.
-  private injector = inject(Injector);
+  // When trialExpired() last showed its message - see there.
+  private trialExpiredShownAt = 0;
 
   // `source` names who failed, for the console only. A 401 says nothing: the
-  // auth interceptor is already sending the user back to the login page.
+  // auth interceptor is already sending the user back to the login page. Nor
+  // does a 402: trialExpiredInterceptor has already said it.
   error(source: string, err: unknown): void {
     console.error(`${source} :`, err);
-    if (isSessionExpired(err)) {
+    if (isSessionExpired(err) || (err instanceof HttpErrorResponse && err.status === 402)) {
       return;
     }
-    // A change refused because the free trial just ended: the banner says so too.
-    if (err instanceof HttpErrorResponse && err.status === 402) {
-      this.injector.get(SubscriptionService).refresh();
-    }
     this.show('error', 'notifications.errorTitle', httpErrorKey(err), 8000);
+  }
+
+  // A change refused because the free trial is over (trialExpiredInterceptor).
+  // Once for a burst - a save sending several requests gets one message.
+  trialExpired(): void {
+    const now = Date.now();
+    if (now - this.trialExpiredShownAt > 5000) {
+      this.trialExpiredShownAt = now;
+      this.show('error', 'notifications.errorTitle', 'notifications.codes.TRIAL_EXPIRED', 8000);
+    }
   }
 
   warn(key: string, params?: Record<string, unknown>): void {

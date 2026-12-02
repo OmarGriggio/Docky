@@ -203,7 +203,7 @@ export const routes: Routes = [
         path: 'users/new',
         loadComponent: () => import('./features/admin/user-form/user-form').then(m => m.UserForm),
         canActivate: [roleGuard],
-        data: { roles: ['PLATFORM_ADMIN'], breadcrumb: (): MenuItem[] => [{ label: 'settings.users', routerLink: '/settings/users' }, { label: 'settings.newUser' }] }
+        data: { roles: ['PLATFORM_ADMIN'], breadcrumb: (): MenuItem[] => [{ label: 'settings.users' }, { label: 'settings.newUser' }] }
       },
       {
         // PLATFORM_ADMIN only - a developer's page (every UI component on

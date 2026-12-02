@@ -11,7 +11,7 @@ const API_BASE = environment.apiUrl;
 // change with a 402 TRIAL_EXPIRED), or a paying company. By the server's
 // clock (GET /company/:id's trial_expired/trial_days_left). Loaded when
 // someone logs in or switches company, again when a change was refused
-// (NotificationService) - a trial can end mid-session.
+// (trialExpiredInterceptor) - a trial can end mid-session.
 export interface SubscriptionState {
   trial: boolean;
   expired: boolean;

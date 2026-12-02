@@ -371,8 +371,9 @@ export class DocumentListComponent implements OnInit {
       ...(this.overdueDays(document) !== null || document.reminder_level
         ? [{ label: this.transloco.translate('reminders.dialog.menu'), command: () => this.openReminders(document) }]
         : []),
-      // A paid invoice's payment date, corrected.
-      ...(canWrite && document.type === 'INVOICE' && document.status === 'PAID'
+      // A paid invoice's payment date, corrected - not once archived (refused
+      // server-side, like every other change).
+      ...(canWrite && document.is_active && document.type === 'INVOICE' && document.status === 'PAID'
         ? [{ label: this.transloco.translate('documents.paidDate.edit'), command: () => this.askPaidDate(document, 'edit') }]
         : []),
       // A quote or an invoice - a new draft pre-filled from this one (see
