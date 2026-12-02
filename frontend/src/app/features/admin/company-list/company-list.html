@@ -14,6 +14,7 @@
         </div>
         <p-tag [value]="subscriptionLabel(company)" [severity]="subscriptionSeverity(company)" />
         <p-button icon="pi pi-sign-in" size="small" (onClick)="impersonate(company)" />
+        <p-button icon="pi pi-trash" size="small" severity="danger" [text]="true" ariaLabel="Supprimer" (onClick)="askDelete(company)" />
       </div>
     } @empty {
       <p class="text-center text-gray-500">Aucune entreprise.</p>
@@ -46,7 +47,10 @@
           </div>
         </td>
         <td>
-          <p-button label="Se connecter" icon="pi pi-sign-in" size="small" (onClick)="impersonate(company)" />
+          <div class="flex items-center gap-2">
+            <p-button label="Se connecter" icon="pi pi-sign-in" size="small" (onClick)="impersonate(company)" />
+            <p-button icon="pi pi-trash" size="small" severity="danger" [text]="true" ariaLabel="Supprimer" title="Supprimer l'entreprise" (onClick)="askDelete(company)" />
+          </div>
         </td>
       </tr>
     </ng-template>
@@ -58,3 +62,23 @@
     </ng-template>
   </p-table>
 }
+
+<!-- Deleting a company for good - its name typed back to confirm. -->
+<p-dialog header="Supprimer l'entreprise" [visible]="deleting() !== null" (visibleChange)="$event || cancelDelete()" [modal]="true" [style]="{ width: '30rem' }" [draggable]="false">
+  @if (deleting(); as company) {
+    <div class="flex flex-col gap-3">
+      <p class="m-0">
+        <strong>{{ company.name }}</strong> et <strong>toutes ses données</strong> seront supprimées définitivement :
+        clients, offres, factures, chantiers, ressources, modèles, fichiers et comptes utilisateurs.
+        Personne de cette entreprise ne pourra plus se connecter.
+      </p>
+      <p class="m-0 text-red-700 font-medium">Cette action est irréversible.</p>
+      <label for="confirm-company-name" class="text-sm">Pour confirmer, tape le nom de l'entreprise : <strong>{{ company.name }}</strong></label>
+      <input pInputText id="confirm-company-name" [ngModel]="typedName()" (ngModelChange)="typedName.set($event)" autocomplete="off" class="w-full" />
+    </div>
+  }
+  <ng-template #footer>
+    <p-button label="Annuler" severity="secondary" [text]="true" (onClick)="cancelDelete()" />
+    <p-button label="Supprimer définitivement" severity="danger" icon="pi pi-trash" [disabled]="!canConfirmDelete()" [loading]="deleteBusy()" (onClick)="confirmDelete()" />
+  </ng-template>
+</p-dialog>

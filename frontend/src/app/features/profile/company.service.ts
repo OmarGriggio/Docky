@@ -24,6 +24,12 @@ export class CompanyService {
     return this.http.patch<Company>(`${API_BASE}/company/${id}/subscription`, subscription);
   }
 
+  // For good - every client, document, chantier, resource and account of it
+  // (platform admin only).
+  deleteCompany(id: number) {
+    return this.http.delete<void>(`${API_BASE}/company/${id}`);
+  }
+
   getCompany(id: number) {
     return this.http.get<Company>(`${API_BASE}/company/${id}`);
   }

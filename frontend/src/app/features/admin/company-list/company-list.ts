@@ -1,8 +1,11 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TableModule } from 'primeng/table';
 import { Button } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
+import { Dialog } from 'primeng/dialog';
+import { InputText } from 'primeng/inputtext';
 import { CompanyService } from '../../profile/company.service';
 import { AuthService } from '../../auth/auth.service';
 import { Company } from '../../../shared/models/company';
@@ -17,7 +20,7 @@ import { NotificationService } from '../../../shared/services/notification.servi
 @Component({
   selector: 'app-company-list',
   standalone: true,
-  imports: [TableModule, Button, TagModule],
+  imports: [TableModule, Button, TagModule, Dialog, InputText, FormsModule],
   templateUrl: './company-list.html'
 })
 export class CompanyListComponent implements OnInit {
@@ -29,6 +32,16 @@ export class CompanyListComponent implements OnInit {
   private router = inject(Router);
 
   companies = signal<Company[]>([]);
+
+  // "Supprimer": the company being deleted, and its name typed back to
+  // confirm - the deletion can't be undone.
+  deleting = signal<Company | null>(null);
+  typedName = signal('');
+  deleteBusy = signal(false);
+  canConfirmDelete = computed(() => {
+    const typed = this.typedName().trim();
+    return typed !== '' && typed === (this.deleting()?.name ?? '').trim();
+  });
 
   ngOnInit(): void {
     this.companyService.getCompanies().subscribe({
@@ -70,6 +83,35 @@ export class CompanyListComponent implements OnInit {
 
   private replace(updated: Company): void {
     this.companies.update(companies => companies.map(company => company.id === updated.id ? updated : company));
+  }
+
+  askDelete(company: Company): void {
+    this.typedName.set('');
+    this.deleting.set(company);
+  }
+
+  cancelDelete(): void {
+    this.deleting.set(null);
+  }
+
+  confirmDelete(): void {
+    const company = this.deleting();
+    if (!company || !this.canConfirmDelete()) {
+      return;
+    }
+    this.deleteBusy.set(true);
+    this.companyService.deleteCompany(company.id).subscribe({
+      next: () => {
+        this.deleteBusy.set(false);
+        this.deleting.set(null);
+        this.companies.update(companies => companies.filter(other => other.id !== company.id));
+        this.notifications.success('notifications.companyDeleted', { name: company.name });
+      },
+      error: err => {
+        this.deleteBusy.set(false);
+        this.notifications.error('company-list', err);
+      }
+    });
   }
 
   impersonate(company: Company): void {
