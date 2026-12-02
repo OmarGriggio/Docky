@@ -10,8 +10,8 @@ Written 2026-11-13 (version 1.2.3), from an honest review of what Docky lacks to
 
 ## Phase 1 - Before the first paying customer
 
-- [ ] **Email sending** - the base the next items need (SMTP/transactional provider, sender domain, templates FR/EN).
-  - [ ] **Forgot password** - today a customer who forgets it is stuck until someone edits the database.
+- [ ] **Email sending** - the base the next items need (SMTP/transactional provider, sender domain, templates FR/EN). The base done (2026-12-02): Infomaniak's SMTP, `shared/email/email.ts`.
+  - [x] **Forgot password** - today a customer who forgets it is stuck until someone edits the database. Done 2026-12-02, see [features/auth-and-roles.md](features/auth-and-roles.md).
   - [ ] Email verification on registration.
   - [ ] Sending quotes, invoices and reminders from the app, PDF attached (was already on the roadmap).
 - [ ] **Configurable modules** (decided 2026-11-18 - until then, only documents had settings: colors, template, font, texts). The three worth the most, in this order:

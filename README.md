@@ -293,7 +293,10 @@ cp backend/.env.example backend/.env
 | `INFOMANIAK_AI_PRODUCT_ID` | Product ID for Infomaniak's AI Tools, used by the document scanner |
 | `INFOMANIAK_AI_API_TOKEN`  | API token for Infomaniak's AI Tools                             |
 | `DISCORD_WEBHOOK_URL` | Discord channel webhook announcing a new (or returning) error - secret, leave empty locally |
-| `APP_URL` | The app's public address, for the link in those announcements (optional) |
+| `APP_URL` | The app's public address, for the link in those announcements and in the "forgotten password" e-mail (unset: `http://localhost:4200`) |
+| `SMTP_HOST` / `SMTP_PORT` | SMTP server sending e-mails (Infomaniak: `mail.infomaniak.com`, `465`) - empty locally: e-mails are only logged |
+| `SMTP_USER` / `SMTP_PASSWORD` | That mailbox's login - secret |
+| `MAIL_FROM` | The sender shown, e.g. `Docky <noreply@docky-app.ch>` (`SMTP_USER` if unset) |
 
 ## Documentation
 
