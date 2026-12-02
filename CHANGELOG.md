@@ -2,6 +2,22 @@
 
 Every release of Docky, newest first. One version for the whole app (backend and frontend ship together from `main`), numbered `MAJOR.MINOR.PATCH` - see CLAUDE.md's Workflow for when each part goes up and how a release is made. Each release is tagged `vX.Y.Z` on `main`.
 
+## [1.11.0] - 2026-12-02
+
+### Added
+- Forgotten password: "Mot de passe oublié ?" on the login page e-mails a one-time link (valid one hour) to choose a new password - in the account's language, every other session logged out.
+- Sign-up e-mail confirmation: a company that signs up on its own confirms its e-mail address through an e-mailed link (valid 24 hours) before its first login, with a button to send it again on the sign-up and login pages.
+- A new company starts with something to look at: five generic resources (labour, apprentice, travel, waste disposal, small materials) and sample clients, quotes, a chantier planned in the coming days and invoices, all dated from the sign-up day - and a banner on the dashboard to delete the samples in one click, the numbering then starting again from 001.
+- Platform admin: delete a company and all its data (its name typed to confirm - never the demo company), and one Users page listing every company's accounts with their company, a new account created from a dialog under the list.
+- A QR-bill or PDF error caused by the company's own details (IBAN, address) links straight to "Mon entreprise".
+
+### Changed
+- "Mon entreprise" redone: the logo beside the contact details, then the address, VAT, and bank and QR-bill details in their own sections, the save button pinned to the bottom right, confirmations and errors as notifications.
+- The IBAN is checked as it's typed (Swiss or Liechtenstein, 21 characters, its check digits) and written in groups of four - a wrong one shows right away, not only when a QR-bill fails.
+- Every page shown logged out (login, sign-up, forgotten password) has the same look, and the login page links to the 30-day free trial.
+- The free trial's days left show discreetly under your e-mail in the menu instead of a banner over every page.
+- An e-mail address is one per account, whatever its capitals.
+
 ## [1.10.0] - 2026-12-02
 
 ### Added
