@@ -12,9 +12,9 @@ A company that signs up on its own gets a free trial in a real company of its ow
 
 ## Frontend
 
-- `shared/services/subscription.service.ts`'s `SubscriptionService.state` - `{ trial, expired, daysLeft }` from `GET /company/:id`, loaded when someone logs in or switches company, refreshed when a change comes back as a 402 (`NotificationService.error` - a trial can end mid-session).
+- `shared/services/subscription.service.ts`'s `SubscriptionService.state` - `{ trial, expired, daysLeft }` from `GET /company/:id`, loaded when someone logs in or switches company, refreshed when a change comes back as a 402 (`trialExpiredInterceptor` - a trial can end mid-session).
 - `shared/subscription-banner` (in `app.html`, above every page, plain markup - the shell is in the initial bundle): "Essai gratuit : encore N jours." during a trial, "Ton essai gratuit est terminé." once over (everything kept, readable and printable, subscribe to change anything). Nothing for a paying company.
-- A refused change shows `notifications.codes.TRIAL_EXPIRED` (`api-error.ts`'s `httpErrorKey` - also for a bare 402). Buttons aren't hidden: the banner and the message say why.
+- A refused change shows `notifications.codes.TRIAL_EXPIRED`, whatever page sent it: `shared/interceptors/trial-expired.interceptor.ts` catches every 402, refreshes the banner and calls `NotificationService.trialExpired()` (once for a burst of refused requests) - a form showing its own inline error (a client, a resource, the company profile...) says why too. `NotificationService.error` then stays quiet on a 402, as on a 401. Buttons aren't hidden: the banner and the message say why.
 - Paramètres > Entreprises (platform admin): each company's subscription ("Abonnée", "Essai - N j", "Essai terminé"), "Activer" and "+30 jours" (from the trial's end while it runs, else from today) on a trial.
 
 ## Tested
