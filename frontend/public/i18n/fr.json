@@ -703,6 +703,27 @@
       "hasAccount": "J'ai déjà un compte",
       "submit": "Créer le compte",
       "error": "Impossible de créer le compte. Cet email est peut-être déjà utilisé."
+    },
+    "forgot": {
+      "link": "Mot de passe oublié ?",
+      "title": "Mot de passe oublié",
+      "intro": "Entre l'e-mail de ton compte : tu recevras un lien pour choisir un nouveau mot de passe.",
+      "submit": "Envoyer le lien",
+      "sent": "Si un compte Docky existe pour {{email}}, un e-mail avec un lien vient de lui être envoyé.",
+      "sentHint": "Le lien est valable une heure. Rien reçu ? Regarde dans les spams, ou vérifie l'adresse.",
+      "backToLogin": "Retour à la connexion"
+    },
+    "reset": {
+      "title": "Nouveau mot de passe",
+      "intro": "Choisis ton nouveau mot de passe (8 caractères au moins).",
+      "newPassword": "Nouveau mot de passe",
+      "confirm": "Confirme le mot de passe",
+      "submit": "Enregistrer le mot de passe",
+      "tooShort": "Le mot de passe doit faire au moins 8 caractères.",
+      "mismatch": "Les deux mots de passe ne sont pas identiques.",
+      "done": "Ton mot de passe est changé. Connecte-toi avec le nouveau.",
+      "invalidLink": "Ce lien n'est plus valable : il a déjà servi, ou il a plus d'une heure.",
+      "askNewLink": "Demander un nouveau lien"
     }
   },
   "profile": {

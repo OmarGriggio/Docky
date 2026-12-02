@@ -703,6 +703,27 @@
       "hasAccount": "Ich habe bereits ein Konto",
       "submit": "Konto erstellen",
       "error": "Das Konto konnte nicht erstellt werden. Diese E-Mail wird vielleicht bereits verwendet."
+    },
+    "forgot": {
+      "link": "Passwort vergessen?",
+      "title": "Passwort vergessen",
+      "intro": "Gib die E-Mail deines Kontos ein: du erhältst einen Link, um ein neues Passwort zu wählen.",
+      "submit": "Link senden",
+      "sent": "Falls für {{email}} ein Docky-Konto existiert, wurde soeben eine E-Mail mit einem Link gesendet.",
+      "sentHint": "Der Link ist eine Stunde gültig. Nichts erhalten? Schau im Spam nach oder prüfe die Adresse.",
+      "backToLogin": "Zurück zur Anmeldung"
+    },
+    "reset": {
+      "title": "Neues Passwort",
+      "intro": "Wähle dein neues Passwort (mindestens 8 Zeichen).",
+      "newPassword": "Neues Passwort",
+      "confirm": "Passwort bestätigen",
+      "submit": "Passwort speichern",
+      "tooShort": "Das Passwort braucht mindestens 8 Zeichen.",
+      "mismatch": "Die beiden Passwörter stimmen nicht überein.",
+      "done": "Dein Passwort wurde geändert. Melde dich mit dem neuen an.",
+      "invalidLink": "Dieser Link gilt nicht mehr: er wurde schon benutzt oder ist älter als eine Stunde.",
+      "askNewLink": "Neuen Link anfordern"
     }
   },
   "profile": {

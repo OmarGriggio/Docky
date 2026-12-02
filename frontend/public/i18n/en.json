@@ -703,6 +703,27 @@
       "hasAccount": "I already have an account",
       "submit": "Create account",
       "error": "Couldn't create the account. This email may already be in use."
+    },
+    "forgot": {
+      "link": "Forgot your password?",
+      "title": "Forgot your password",
+      "intro": "Enter your account's e-mail: you'll get a link to choose a new password.",
+      "submit": "Send the link",
+      "sent": "If a Docky account exists for {{email}}, an e-mail with a link has just been sent to it.",
+      "sentHint": "The link is valid for one hour. Nothing received? Check your spam, or the address.",
+      "backToLogin": "Back to login"
+    },
+    "reset": {
+      "title": "New password",
+      "intro": "Choose your new password (at least 8 characters).",
+      "newPassword": "New password",
+      "confirm": "Confirm the password",
+      "submit": "Save the password",
+      "tooShort": "The password needs at least 8 characters.",
+      "mismatch": "The two passwords don't match.",
+      "done": "Your password has been changed. Log in with the new one.",
+      "invalidLink": "This link no longer works: it was already used, or it's more than an hour old.",
+      "askNewLink": "Ask for a new link"
     }
   },
   "profile": {
