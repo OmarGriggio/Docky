@@ -21,6 +21,9 @@ Object.assign(process.env, {
   S3_BUCKET: "integration-test",
 });
 delete process.env.DISCORD_WEBHOOK_URL;
+// No SMTP, no public address: e-mails land in email.ts's `outbox`.
+delete process.env.SMTP_HOST;
+delete process.env.APP_URL;
 
 afterAll(async () => {
   const { pool } = await import("../shared/config/database.js");

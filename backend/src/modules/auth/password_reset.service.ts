@@ -13,6 +13,8 @@ import { buildPasswordResetEmail, resetLinkFor, RESET_LINK_TTL_MINUTES } from ".
 import { sendEmail } from "../../shared/email/email";
 import { withTransaction } from "../../shared/config/database";
 import { AppError } from "../../shared/types/errors";
+import { normalizeEmailAddress } from "../../shared/email/email-address";
+import { recordServerErrorServ } from "../error-log/error_log.service";
 
 // At most this many links an hour for one account, whoever asks and from
 // wherever - on top of the per-IP rate limit, so nobody can flood someone's
@@ -28,7 +30,12 @@ export const requestPasswordResetServ = async (email: unknown): Promise<void> =>
   if (typeof email !== "string" || email.trim() === "") {
     throw new AppError("An e-mail is required", 400);
   }
-  const user = await getUserByEmail(email.trim());
+  // Not one address: no account can have it - the same 204.
+  const address = normalizeEmailAddress(email);
+  if (!address) {
+    return;
+  }
+  const user = await getUserByEmail(address);
   if (!user || user.is_active === false) {
     return;
   }
@@ -43,7 +50,8 @@ export const requestPasswordResetServ = async (email: unknown): Promise<void> =>
   });
 
   sendEmail(buildPasswordResetEmail(user.email, user.language, resetLinkFor(token)))
-    .catch(err => console.error("password reset : e-mail not sent - " + err));
+    // Recorded (Paramètres > Erreurs, Discord) - never left unseen.
+    .catch(err => void recordServerErrorServ(err, { location: "password reset e-mail", company_id: user.company_id, user_id: user.id }));
 };
 
 const invalidLink = () => new AppError("This reset link is invalid, used or expired", 400, "RESET_LINK_INVALID");

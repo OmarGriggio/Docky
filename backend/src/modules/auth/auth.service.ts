@@ -26,7 +26,7 @@ const DUMMY_PASSWORD_HASH = bcrypt.hashSync("docky-timing-equalizer", 10);
 // ip/userAgent come from the request (see auth.controller.ts) purely to be
 // recorded in login_history - nothing else here needs them.
 export const authUserService = async (loginData: LoginUserData, ip: string | null, userAgent: string | null) => {
-  const user: User | undefined = await getUserByEmail(loginData.email)
+  const user: User | undefined = await getUserByEmail(String(loginData.email ?? ""))
 
   const isPasswordValid = await bcrypt.compare(
     String(loginData.passwordHash ?? ""),

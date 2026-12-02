@@ -90,6 +90,27 @@ describe("confirming a new account's e-mail", () => {
     expect(emailsTo(email)).toHaveLength(3);
   });
 
+  it("takes one address only, never a list its e-mail would go to", async () => {
+    for (const email of ["v1@test.docky.ch,v2@test.docky.ch", "v1@test.docky.ch; v2@test.docky.ch", "\"Evil\" <v3@test.docky.ch>", "not-an-address"]) {
+      const refused = await api().post("/user").set(fromNewIp())
+        .send({ email, passwordHash: PASSWORD_NEW, companyName: "Spam Sàrl" }).expect(400);
+      expect(refused.body.code).toBe("EMAIL_INVALID");
+    }
+    expect(outbox.some(sent => sent.to.includes(",") || sent.to.includes(";") || sent.to.includes("<"))).toBe(false);
+  });
+
+  it("is one account per mailbox, whatever the case", async () => {
+    const local = `case-${randomUUID()}`;
+    await api().post("/user").set(fromNewIp())
+      .send({ email: `  ${local.toUpperCase()}@Test.Docky.CH `, passwordHash: PASSWORD_NEW, companyName: "Case Sàrl" }).expect(200);
+    const email = `${local}@test.docky.ch`;
+    expect(emailsTo(email)).toHaveLength(1);
+    await api().post("/user").set(fromNewIp())
+      .send({ email, passwordHash: PASSWORD_NEW, companyName: "Case again Sàrl" }).expect(409);
+    await verify(lastTokenTo(email)).expect(204);
+    await loginAs(`${local.toUpperCase()}@TEST.docky.ch`).expect(200);
+  });
+
   it("never asks it of an account the platform admin creates, or of one that already existed", async () => {
     const companyId = await createCompany();
     const admin = await login(await createUser(companyId, "PLATFORM_ADMIN"));

@@ -23,8 +23,10 @@ export const getUserByIdFromDB = async (id: number) => {
     return result.rows[0] ?? null;
 };
 
+// Case aside, spaces around it aside: "Anna@X.ch " is anna@x.ch's account
+// (an address older than email-address.ts may still be stored with capitals).
 export const getUserByEmail = async (email: string) => {
-    const result = await db().query("SELECT * FROM users where email = $1", [email]);
+    const result = await db().query("SELECT * FROM users WHERE lower(email) = lower(trim($1))", [email]);
     return result.rows[0];
 };
 

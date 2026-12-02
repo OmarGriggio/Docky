@@ -11,6 +11,8 @@ import { buildVerificationEmail, verifyLinkFor, VERIFY_LINK_TTL_HOURS } from "./
 import { sendEmail } from "../../shared/email/email";
 import { withTransaction } from "../../shared/config/database";
 import { AppError } from "../../shared/types/errors";
+import { normalizeEmailAddress } from "../../shared/email/email-address";
+import { recordServerErrorServ } from "../error-log/error_log.service";
 
 // At most this many links an hour for one account, whoever asks - on top of
 // the per-IP rate limit (the registration itself sends the first one).
@@ -28,9 +30,11 @@ export const createVerificationLinkServ = async (userId: number): Promise<string
 
 // Fire-and-forget: a registration doesn't fail because the SMTP server is
 // slow or down - the user can ask for the e-mail again from the login page.
-export const sendVerificationEmail = (email: string, language: Language, token: string): void => {
-  sendEmail(buildVerificationEmail(email, language, verifyLinkFor(token)))
-    .catch(err => console.error("email verification : e-mail not sent - " + err));
+// A failure is recorded (Paramètres > Erreurs, Discord): left unseen, every
+// new account would stay stuck before its first login.
+export const sendVerificationEmail = (user: { id: number; company_id: number; email: string }, language: Language, token: string): void => {
+  sendEmail(buildVerificationEmail(user.email, language, verifyLinkFor(token)))
+    .catch(err => void recordServerErrorServ(err, { location: "e-mail confirmation", company_id: user.company_id, user_id: user.id }));
 };
 
 // "Renvoyer l'e-mail" (login page, the registration's own confirmation): the
@@ -40,7 +44,12 @@ export const resendVerificationServ = async (email: unknown): Promise<void> => {
   if (typeof email !== "string" || email.trim() === "") {
     throw new AppError("An e-mail is required", 400);
   }
-  const user = await getUserByEmail(email.trim());
+  // Not one address: no account can have it - the same 204.
+  const address = normalizeEmailAddress(email);
+  if (!address) {
+    return;
+  }
+  const user = await getUserByEmail(address);
   if (!user || user.is_active === false || user.email_verified_at) {
     return;
   }
@@ -48,7 +57,7 @@ export const resendVerificationServ = async (email: unknown): Promise<void> => {
     return;
   }
   const token = await withTransaction(() => createVerificationLinkServ(user.id));
-  sendVerificationEmail(user.email, user.language, token);
+  sendVerificationEmail(user, user.language, token);
 };
 
 const invalidLink = () => new AppError("This confirmation link is invalid, used or expired", 400, "VERIFY_LINK_INVALID");

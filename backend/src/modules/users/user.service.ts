@@ -7,6 +7,7 @@ import { revokeAllRefreshTokensOfUserInDB } from "../auth/refresh_token.reposito
 import { createVerificationLinkServ, sendVerificationEmail } from "../auth/email_verification.service";
 import { createStarterDataServ } from "../onboarding/onboarding.service";
 import { AppError, NotFoundError, ConflictError, ForbiddenError } from "../../shared/types/errors";
+import { normalizeEmailAddress } from "../../shared/email/email-address";
 import { TokenPayload } from "../../shared/middlewares/jwt.service";
 import { withTransaction } from "../../shared/config/database";
 import bcrypt from "bcrypt";
@@ -64,6 +65,13 @@ export const deleteUserService = async (id: number) => {
 export const createUserService = async (userData: CreateUserData, actor: TokenPayload | null) => {
   assertValidPassword(userData.passwordHash);
 
+  // One address, lowercase - never a list the confirmation e-mail would go to.
+  const email = normalizeEmailAddress(userData.email);
+  if (!email) {
+    throw new AppError("A single valid e-mail address is required", 400, "EMAIL_INVALID");
+  }
+  userData = { ...userData, email };
+
   if (await getUserByEmail(userData.email)) {
     throw new ConflictError("Email already exists");
   }
@@ -117,7 +125,7 @@ export const createUserService = async (userData: CreateUserData, actor: TokenPa
     const user = await createUserDB({ ...userData, role: "ADMIN", company_id: company.id, passwordHash }, { language, unverified: true });
     return { user, token: await createVerificationLinkServ(user.id) };
   });
-  sendVerificationEmail(user.email, language, token);
+  sendVerificationEmail(user, language, token);
   return user;
 };
 
