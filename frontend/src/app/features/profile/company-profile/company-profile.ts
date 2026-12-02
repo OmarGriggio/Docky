@@ -19,7 +19,11 @@ import { InvoicingReadinessBanner } from '../../../shared/components/invoicing-r
 import { Company } from '../../../shared/models/company';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog';
 import { settingsLink } from '../../settings/settings-link';
+import { NotificationService } from '../../../shared/services/notification.service';
 
+// "Mon entreprise": the company's own details - what every document and
+// QR-bill prints (name, contact, logo, address, VAT, bank and payment
+// reference), in sections, the save button pinned to the bottom right.
 @Component({
   selector: 'app-company-profile',
   standalone: true,
@@ -34,6 +38,7 @@ export class CompanyProfile implements OnInit {
   private companyService = inject(CompanyService);
   private authService = inject(AuthService);
   private transloco = inject(TranslocoService);
+  private notifications = inject(NotificationService);
 
   form = this.fb.nonNullable.group({
     name: ['', Validators.required],
@@ -71,7 +76,7 @@ export class CompanyProfile implements OnInit {
   hasQrIban = computed(() => !!this.qrIbanValue()?.trim());
 
   loading = signal(true);
-  successMessage = signal<string | null>(null);
+  saving = signal(false);
   errorMessage = signal<string | null>(null);
 
   logoPath = signal<string | null>(null);
@@ -150,8 +155,8 @@ export class CompanyProfile implements OnInit {
       return;
     }
 
-    this.successMessage.set(null);
     this.errorMessage.set(null);
+    this.saving.set(true);
 
     const { postalCodeCity, ...value } = this.form.getRawValue();
     const { postalCode, city } = splitPostalCodeCity(postalCodeCity);
@@ -162,11 +167,14 @@ export class CompanyProfile implements OnInit {
       logo: this.logoPath(),
     }).subscribe({
       next: company => {
+        this.saving.set(false);
         this.savedCompany.set(company);
-        this.successMessage.set(this.transloco.translate('profile.updated'));
+        this.form.markAsPristine();
+        this.notifications.success('profile.updated');
       },
       error: (err: HttpErrorResponse) => {
         console.error('profile : ' + err);
+        this.saving.set(false);
         // A QR-IBAN that isn't one says so - the generic message wouldn't.
         const key = err.error?.code === 'QR_IBAN_INVALID' ? 'profile.paymentReference.qrIbanInvalid'
           : err.error?.code === 'IBAN_IS_QR_IBAN' ? 'profile.paymentReference.ibanIsQrIban'
@@ -191,7 +199,7 @@ export class CompanyProfile implements OnInit {
       next: company => {
         this.logoPath.set(company.logo);
         upload.clear();
-        this.successMessage.set(this.transloco.translate('profile.logoUpdated'));
+        this.notifications.success('profile.logoUpdated');
       },
       error: err => {
         console.error('profile : ' + err);
@@ -213,7 +221,7 @@ export class CompanyProfile implements OnInit {
     this.companyService.removeLogo(this.companyId).subscribe({
       next: company => {
         this.logoPath.set(company.logo);
-        this.successMessage.set(this.transloco.translate('profile.logoRemoved'));
+        this.notifications.success('profile.logoRemoved');
       },
       error: err => {
         console.error('profile : ' + err);

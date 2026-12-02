@@ -1,154 +1,196 @@
-<div class="profile-page">
-  <p-card [header]="'profile.title' | transloco" styleClass="ui-card--elevated profile-card">
-    @if (loading()) {
-      <p>{{ 'common.loading' | transloco }}</p>
-    } @else {
-      <app-invoicing-readiness-banner class="block mb-4" [company]="savedCompany()" [showLink]="false" />
-      <form [formGroup]="form" (ngSubmit)="submit()" class="ui-form">
-        <p-floatlabel variant="on">
-          <input pInputText id="name" formControlName="name" />
-          <label for="name">{{ 'profile.name' | transloco }} *</label>
-        </p-floatlabel>
+<!-- pb-24: the last card scrolls out from under the pinned save button. -->
+<div class="max-w-5xl mx-auto flex flex-col gap-4 pb-24">
+  <div class="flex flex-col gap-1">
+    <h2 class="m-0 text-xl font-semibold text-gray-900">{{ 'profile.title' | transloco }}</h2>
+    <p class="m-0 text-sm text-gray-500">{{ 'profile.subtitle' | transloco }}</p>
+  </div>
 
-        <p-floatlabel variant="on">
-          <input pInputText id="email" type="email" formControlName="email" />
-          <label for="email">{{ 'profile.email' | transloco }}</label>
-        </p-floatlabel>
+  @if (loading()) {
+    <p class="m-0 text-gray-500">{{ 'common.loading' | transloco }}</p>
+  } @else {
+    <app-invoicing-readiness-banner class="block" [company]="savedCompany()" [showLink]="false" />
 
-        <p-floatlabel variant="on">
-          <input pInputText id="phone" formControlName="phone" />
-          <label for="phone">{{ 'profile.phone' | transloco }}</label>
-        </p-floatlabel>
-
-        <p-floatlabel variant="on">
-          <input pInputText id="iban" formControlName="iban" />
-          <label for="iban">{{ 'profile.iban' | transloco }}</label>
-        </p-floatlabel>
-
-        <p-floatlabel variant="on">
-          <input pInputText id="street" formControlName="street" />
-          <label for="street">{{ 'profile.street' | transloco }}</label>
-        </p-floatlabel>
-
-        <p-floatlabel variant="on">
-          <app-postal-code-city inputId="postal_code_city" formControlName="postalCodeCity" />
-          <label for="postal_code_city">{{ 'profile.postalCodeCity' | transloco }}</label>
-        </p-floatlabel>
-
-        <p-floatlabel variant="on">
-          <input pInputText id="country" formControlName="country" />
-          <label for="country">{{ 'profile.country' | transloco }}</label>
-        </p-floatlabel>
-
-        <p-floatlabel variant="on">
-          <p-inputnumber inputId="vat_rate" formControlName="vat_rate" mode="decimal" [minFractionDigits]="1" suffix=" %" />
-          <label for="vat_rate">{{ 'profile.vatRate' | transloco }} *</label>
-        </p-floatlabel>
-
-        <p-floatlabel variant="on">
-          <input pInputText id="vat_number" formControlName="vat_number" placeholder="CHE-123.456.789 TVA" />
-          <label for="vat_number">{{ 'profile.vatNumber' | transloco }}</label>
-        </p-floatlabel>
-
-        <p class="ui-form__full m-0 text-sm text-gray-500">{{ 'profile.invoiceFooterHint' | transloco }}</p>
-
-        <p-floatlabel variant="on">
-          <input pInputText id="website" formControlName="website" placeholder="www.example.ch" />
-          <label for="website">{{ 'profile.website' | transloco }}</label>
-        </p-floatlabel>
-
-        <p-floatlabel variant="on">
-          <input pInputText id="bank_name" formControlName="bank_name" placeholder="BCBE" />
-          <label for="bank_name">{{ 'profile.bankName' | transloco }}</label>
-        </p-floatlabel>
-
-        <p-floatlabel variant="on">
-          <input pInputText id="bank_account" formControlName="bank_account" placeholder="01-200000-7" />
-          <label for="bank_account">{{ 'profile.bankAccount' | transloco }}</label>
-        </p-floatlabel>
-
-        <div class="ui-form__full flex flex-col gap-1">
-          <span class="text-sm font-medium">{{ 'profile.paymentReference.title' | transloco }}</span>
-          <p class="m-0 text-sm text-gray-500">{{ 'profile.paymentReference.hint' | transloco }}</p>
-        </div>
-
-        <p-floatlabel variant="on">
-          <input pInputText id="qr_iban" formControlName="qr_iban" placeholder="CH44 3199 9123 0008 8901 2" />
-          <label for="qr_iban">{{ 'profile.paymentReference.qrIban' | transloco }}</label>
-        </p-floatlabel>
-
-        <div class="flex flex-col gap-1">
-          @if (hasQrIban()) {
-            <p class="m-0 text-sm text-gray-500">{{ 'profile.paymentReference.qrReference' | transloco }}</p>
-          } @else {
-            <p-selectbutton [options]="referenceOptions()" optionLabel="label" optionValue="value" [allowEmpty]="false" formControlName="payment_reference_type" />
-          }
-        </div>
-
-        <div class="col-start-1 min-w-0 flex flex-col gap-2">
-          <span class="text-sm font-medium">{{ 'profile.logo' | transloco }}</span>
-          @if (logoUrl()) {
-            <img [src]="logoUrl()" [alt]="'profile.logoAlt' | transloco" class="max-h-24 max-w-48 object-contain self-start" />
-            @if (canManageCompany()) {
-              <p-button type="button" size="small" icon="pi pi-trash" severity="danger" [text]="true" class="self-start" [label]="'profile.removeLogo' | transloco" (onClick)="removeConfirmVisible.set(true)" />
-            }
-          }
-          @if (canManageCompany()) {
-            <p-fileupload
-              #logoUpload
-              mode="advanced"
-              name="logo"
-              accept="image/jpeg,image/png"
-              [maxFileSize]="5000000"
-              [multiple]="false"
-              [auto]="true"
-              [customUpload]="true"
-              [chooseLabel]="'profile.chooseLogo' | transloco"
-              [invalidFileTypeMessageSummary]="'profile.invalidFileType' | transloco"
-              [invalidFileTypeMessageDetail]="'profile.invalidFileTypeDetail' | transloco"
-              [invalidFileSizeMessageSummary]="'profile.fileTooLarge' | transloco"
-              [invalidFileSizeMessageDetail]="'profile.fileTooLargeDetail' | transloco"
-              (uploadHandler)="uploadLogo($event, logoUpload)"
-            >
-              <ng-template #empty>
-                <p class="m-0 text-sm text-gray-500">{{ 'profile.dropImage' | transloco }}</p>
-              </ng-template>
-            </p-fileupload>
-          }
-          @if (logoErrorMessage()) {
-            <p class="text-sm text-red-600 m-0">{{ logoErrorMessage() }}</p>
-          }
-        </div>
-
-        <!-- How the documents look, their texts and conditions: the templates. -->
-        <div class="ui-form__full flex items-start gap-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
-          <i class="pi pi-palette text-green-700 mt-0.5"></i>
-          <p class="m-0 text-sm text-gray-600">
-            {{ 'profile.templatesMoved' | transloco }}
-            <a [routerLink]="settingsLink('templates')" class="text-green-700 hover:underline">{{ 'profile.templatesLink' | transloco }}</a>
-          </p>
-        </div>
-
-        @if (!canManageCompany()) {
-          <p class="ui-form__full">{{ 'profile.adminOnly' | transloco }}</p>
-        }
-
-        @if (successMessage()) {
-          <p class="ui-form__full profile-success">{{ successMessage() }}</p>
-        }
-
-        @if (errorMessage()) {
-          <p class="ui-form__full profile-error">{{ errorMessage() }}</p>
-        }
-
-        @if (canManageCompany()) {
-          <div class="ui-form__actions">
-            <p-button type="submit" [label]="'common.save' | transloco" />
-          </div>
-        }
-      </form>
+    @if (!canManageCompany()) {
+      <p class="m-0 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">{{ 'profile.adminOnly' | transloco }}</p>
     }
-  </p-card>
+
+    @if (errorMessage()) {
+      <p class="m-0 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ errorMessage() }}</p>
+    }
+
+    <form id="company-profile-form" [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+      <!-- The company: its logo beside its name and contact details. -->
+      <p-card styleClass="ui-card--elevated">
+        <div class="grid gap-6 md:grid-cols-[12rem_1fr]">
+          <div class="flex flex-col gap-3">
+            <span class="text-sm font-medium text-gray-700">{{ 'profile.logo' | transloco }}</span>
+            <div class="flex h-28 items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 p-3">
+              @if (logoUrl()) {
+                <img [src]="logoUrl()" [alt]="'profile.logoAlt' | transloco" class="max-h-full max-w-full object-contain" />
+              } @else {
+                <span class="text-center text-xs text-gray-400">{{ 'profile.noLogo' | transloco }}</span>
+              }
+            </div>
+            @if (canManageCompany()) {
+              <div class="flex flex-wrap items-center gap-1">
+                <p-fileupload
+                  #logoUpload
+                  mode="basic"
+                  name="logo"
+                  accept="image/jpeg,image/png"
+                  [maxFileSize]="5000000"
+                  [auto]="true"
+                  [customUpload]="true"
+                  [chooseLabel]="(logoUrl() ? 'profile.changeLogo' : 'profile.chooseLogo') | transloco"
+                  chooseIcon="pi pi-upload"
+                  [invalidFileTypeMessageSummary]="'profile.invalidFileType' | transloco"
+                  [invalidFileTypeMessageDetail]="'profile.invalidFileTypeDetail' | transloco"
+                  [invalidFileSizeMessageSummary]="'profile.fileTooLarge' | transloco"
+                  [invalidFileSizeMessageDetail]="'profile.fileTooLargeDetail' | transloco"
+                  (uploadHandler)="uploadLogo($event, logoUpload)"
+                />
+                @if (logoUrl()) {
+                  <p-button type="button" icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="'profile.removeLogo' | transloco" [title]="'profile.removeLogo' | transloco" (onClick)="removeConfirmVisible.set(true)" />
+                }
+              </div>
+              <p class="m-0 text-xs text-gray-500">{{ 'profile.logoHint' | transloco }}</p>
+            }
+            @if (logoErrorMessage()) {
+              <p class="m-0 text-sm text-red-600">{{ logoErrorMessage() }}</p>
+            }
+          </div>
+
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-1">
+              <h3 class="m-0 text-base font-semibold text-gray-900">{{ 'profile.sections.identity' | transloco }}</h3>
+              <p class="m-0 text-sm text-gray-500">{{ 'profile.invoiceFooterHint' | transloco }}</p>
+            </div>
+            <p-floatlabel variant="on">
+              <input pInputText id="name" formControlName="name" class="w-full" />
+              <label for="name">{{ 'profile.name' | transloco }} *</label>
+            </p-floatlabel>
+            <div class="grid gap-4 md:grid-cols-2">
+              <p-floatlabel variant="on">
+                <input pInputText id="email" type="email" formControlName="email" class="w-full" />
+                <label for="email">{{ 'profile.email' | transloco }}</label>
+              </p-floatlabel>
+              <p-floatlabel variant="on">
+                <input pInputText id="phone" formControlName="phone" class="w-full" />
+                <label for="phone">{{ 'profile.phone' | transloco }}</label>
+              </p-floatlabel>
+            </div>
+            <p-floatlabel variant="on">
+              <input pInputText id="website" formControlName="website" placeholder="www.example.ch" class="w-full" />
+              <label for="website">{{ 'profile.website' | transloco }}</label>
+            </p-floatlabel>
+          </div>
+        </div>
+      </p-card>
+
+      <div class="grid gap-4 md:grid-cols-2">
+        <!-- Its address - on every document and the QR-bill. -->
+        <p-card styleClass="ui-card--elevated h-full">
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-1">
+              <h3 class="m-0 text-base font-semibold text-gray-900">{{ 'profile.sections.address' | transloco }}</h3>
+              <p class="m-0 text-sm text-gray-500">{{ 'profile.sections.addressHint' | transloco }}</p>
+            </div>
+            <p-floatlabel variant="on">
+              <input pInputText id="street" formControlName="street" class="w-full" />
+              <label for="street">{{ 'profile.street' | transloco }}</label>
+            </p-floatlabel>
+            <p-floatlabel variant="on">
+              <app-postal-code-city inputId="postal_code_city" formControlName="postalCodeCity" [fluid]="true" />
+              <label for="postal_code_city">{{ 'profile.postalCodeCity' | transloco }}</label>
+            </p-floatlabel>
+            <p-floatlabel variant="on">
+              <input pInputText id="country" formControlName="country" class="w-full" />
+              <label for="country">{{ 'profile.country' | transloco }}</label>
+            </p-floatlabel>
+          </div>
+        </p-card>
+
+        <!-- VAT: the rate new documents start with, the number they print. -->
+        <p-card styleClass="ui-card--elevated h-full">
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-1">
+              <h3 class="m-0 text-base font-semibold text-gray-900">{{ 'profile.sections.vat' | transloco }}</h3>
+              <p class="m-0 text-sm text-gray-500">{{ 'profile.sections.vatHint' | transloco }}</p>
+            </div>
+            <p-floatlabel variant="on">
+              <p-inputnumber inputId="vat_rate" formControlName="vat_rate" mode="decimal" [minFractionDigits]="1" suffix=" %" [fluid]="true" />
+              <label for="vat_rate">{{ 'profile.vatRate' | transloco }} *</label>
+            </p-floatlabel>
+            <p-floatlabel variant="on">
+              <input pInputText id="vat_number" formControlName="vat_number" placeholder="CHE-123.456.789 TVA" class="w-full" />
+              <label for="vat_number">{{ 'profile.vatNumber' | transloco }}</label>
+            </p-floatlabel>
+          </div>
+        </p-card>
+      </div>
+
+      <!-- Bank and QR-bill: where the clients pay. -->
+      <p-card styleClass="ui-card--elevated">
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-col gap-1">
+            <h3 class="m-0 text-base font-semibold text-gray-900">{{ 'profile.sections.bank' | transloco }}</h3>
+            <p class="m-0 text-sm text-gray-500">{{ 'profile.sections.bankHint' | transloco }}</p>
+          </div>
+          <div class="grid gap-4 md:grid-cols-3">
+            <p-floatlabel variant="on">
+              <input pInputText id="iban" formControlName="iban" class="w-full" />
+              <label for="iban">{{ 'profile.iban' | transloco }}</label>
+            </p-floatlabel>
+            <p-floatlabel variant="on">
+              <input pInputText id="bank_name" formControlName="bank_name" placeholder="BCBE" class="w-full" />
+              <label for="bank_name">{{ 'profile.bankName' | transloco }}</label>
+            </p-floatlabel>
+            <p-floatlabel variant="on">
+              <input pInputText id="bank_account" formControlName="bank_account" placeholder="01-200000-7" class="w-full" />
+              <label for="bank_account">{{ 'profile.bankAccount' | transloco }}</label>
+            </p-floatlabel>
+          </div>
+
+          <div class="flex flex-col gap-3 border-t border-gray-200 pt-4">
+            <div class="flex flex-col gap-1">
+              <span class="text-sm font-medium text-gray-900">{{ 'profile.paymentReference.title' | transloco }}</span>
+              <p class="m-0 text-sm text-gray-500">{{ 'profile.paymentReference.hint' | transloco }}</p>
+            </div>
+            <div class="grid gap-4 md:grid-cols-2 md:items-center">
+              <p-floatlabel variant="on">
+                <input pInputText id="qr_iban" formControlName="qr_iban" placeholder="CH44 3199 9123 0008 8901 2" class="w-full" />
+                <label for="qr_iban">{{ 'profile.paymentReference.qrIban' | transloco }}</label>
+              </p-floatlabel>
+              @if (hasQrIban()) {
+                <p class="m-0 text-sm text-gray-500">{{ 'profile.paymentReference.qrReference' | transloco }}</p>
+              } @else {
+                <p-selectbutton [options]="referenceOptions()" optionLabel="label" optionValue="value" [allowEmpty]="false" formControlName="payment_reference_type" />
+              }
+            </div>
+          </div>
+        </div>
+      </p-card>
+
+      <!-- How the documents look, their texts and conditions: the templates. -->
+      <div class="flex items-start gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3">
+        <i class="pi pi-palette text-green-700 mt-0.5"></i>
+        <p class="m-0 text-sm text-gray-600">
+          {{ 'profile.templatesMoved' | transloco }}
+          <a [routerLink]="settingsLink('templates')" class="text-green-700 hover:underline">{{ 'profile.templatesLink' | transloco }}</a>
+        </p>
+      </div>
+
+    </form>
+
+    <!-- Save, pinned to the bottom right of the screen however far the page
+         scrolls - like Paramètres' own (settings-actions.ts); on a phone,
+         above the bottom bar. -->
+    @if (canManageCompany()) {
+      <div class="fixed z-20 right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:right-6 md:bottom-6 [&_.p-button]:shadow-lg">
+        <p-button type="submit" form="company-profile-form" icon="pi pi-check" [label]="'common.save' | transloco" [loading]="saving()" />
+      </div>
+    }
+  }
 
   <app-confirm-dialog
     [(visible)]="removeConfirmVisible"
