@@ -69,15 +69,18 @@ export const addResourceServ = async (resourceData: Omit<Resource, "id" | "compa
 
 // A company signing up on its own starts with a few generic lines (see
 // starter-catalog.ts) - inside the registration's transaction, numbered in
-// the company's own format like any other resource.
-export const createStarterCatalogServ = async (company_id: number, language: Language) => {
+// the company's own format like any other resource. The resources created,
+// in starter-catalog.ts's order (the starter documents' lines use them).
+export const createStarterCatalogServ = async (company_id: number, language: Language): Promise<Resource[]> => {
   const { units, resources } = starterCatalog(language);
   for (const unit of units) {
     await addUnitServ(unit, company_id);
   }
+  const created: Resource[] = [];
   for (const resource of resources) {
-    await addResourceServ({ ...resource, parent_resource_id: null, reference: null }, company_id);
+    created.push(await addResourceServ({ ...resource, parent_resource_id: null, reference: null }, company_id));
   }
+  return created;
 };
 
 export const updateResourceServ = async (id: number, company_id: number, data: UpdateResourceData, { keepPrices = false } = {}) => {
