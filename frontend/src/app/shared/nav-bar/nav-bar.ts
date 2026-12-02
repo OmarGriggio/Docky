@@ -4,6 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { AuthService } from '../../features/auth/auth.service';
 import { PermissionModule, PermissionService } from '../services/permission.service';
 import { APP_VERSION } from '../version';
+import { SubscriptionService } from '../services/subscription.service';
 import { settingsLink } from '../../features/settings/settings-link';
 
 // Each link shown only to someone allowed to read its module - an admin
@@ -40,10 +41,18 @@ export class NavBar {
   private permissionService = inject(PermissionService);
   private router = inject(Router);
   private elementRef = inject(ElementRef);
+  private subscriptionService = inject(SubscriptionService);
 
   isAuthenticated = this.authService.isAuthenticated;
   currentUser = this.authService.currentUser;
   readonly appVersion = APP_VERSION;
+  // A free trial still running: its days left take the version's place under
+  // the email - discreet, not a banner over every page (an ended one keeps its
+  // banner, see subscription-banner).
+  readonly trialDaysLeft = computed(() => {
+    const subscription = this.subscriptionService.state();
+    return subscription?.trial && !subscription.expired ? subscription.daysLeft : null;
+  });
   isImpersonating = this.authService.isImpersonating;
 
   expanded = signal(localStorage.getItem(NAV_EXPANDED_KEY) === 'true');
