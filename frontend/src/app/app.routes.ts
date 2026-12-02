@@ -33,6 +33,16 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/register/register').then(m => m.Register)
   },
   {
+    // "Mot de passe oublié" - public, like login: asking for the link, then
+    // the page the e-mailed link opens.
+    path: 'forgot-password',
+    loadComponent: () => import('./features/auth/forgot-password/forgot-password').then(m => m.ForgotPassword)
+  },
+  {
+    path: 'reset-password',
+    loadComponent: () => import('./features/auth/reset-password/reset-password').then(m => m.ResetPassword)
+  },
+  {
     // Every business page is gated by the employee permissions
     // (permissionGuard, Paramètres > Droits des employés) - an admin always
     // passes. The dashboard and the calendar aren't an employee's by

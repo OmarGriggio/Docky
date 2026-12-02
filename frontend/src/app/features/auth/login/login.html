@@ -13,6 +13,7 @@
         <input pInputText id="password" type="password" formControlName="password" class="w-full" />
         <label for="password">{{ 'auth.password' | transloco }}</label>
       </p-floatlabel>
+      <a routerLink="/forgot-password" class="-mt-2 self-end text-sm">{{ 'auth.forgot.link' | transloco }}</a>
 
       @if (errorMessage()) {
         <p class="text-red-600 m-0">{{ errorMessage() }}</p>

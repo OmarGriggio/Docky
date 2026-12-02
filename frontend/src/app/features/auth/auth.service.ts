@@ -139,6 +139,17 @@ export class AuthService {
     });
   }
 
+  // "Mot de passe oublié" - the backend answers 204 whether the e-mail has an
+  // account or not, and e-mails a one-time link if it has.
+  requestPasswordReset(email: string) {
+    return this.http.post<void>(`${API_BASE}/auth/forgot-password`, { email });
+  }
+
+  // The new password, with the token from that link. Every session of the
+  // account ends - the user logs in again.
+  resetPassword(token: string, password: string) {
+    return this.http.post<void>(`${API_BASE}/auth/reset-password`, { token, password });
+  }
 
   // Exchanges the refresh token for a new access token. The refresh token
   // itself lives only in the httpOnly cookie the browser sends automatically
