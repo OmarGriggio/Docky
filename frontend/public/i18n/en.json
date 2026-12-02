@@ -842,6 +842,7 @@
     "generateError": "Couldn't generate the slip."
   },
   "qrBillErrors": {
+    "openProfile": "Complete the company's details",
     "COMPANY_IBAN_MISSING": "Your company's IBAN isn't filled in: add it in Profile to generate the QR-bill.",
     "COMPANY_IBAN_INVALID": "Your company's IBAN is invalid (21 characters, starting with CH or LI): correct it in Profile.",
     "COMPANY_ADDRESS_INCOMPLETE": "Your company's address is incomplete (name, street, postcode, town, country): complete it in Profile.",

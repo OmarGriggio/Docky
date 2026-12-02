@@ -842,6 +842,7 @@
     "generateError": "Impossible de générer le bulletin."
   },
   "qrBillErrors": {
+    "openProfile": "Compléter les données de l'entreprise",
     "COMPANY_IBAN_MISSING": "L'IBAN de votre entreprise n'est pas renseigné : ajoutez-le dans Profil pour générer le bulletin QR.",
     "COMPANY_IBAN_INVALID": "L'IBAN de votre entreprise est invalide (21 caractères, commençant par CH ou LI) : corrigez-le dans Profil.",
     "COMPANY_ADDRESS_INCOMPLETE": "L'adresse de votre entreprise est incomplète (nom, rue, NPA, ville, pays) : complétez-la dans Profil.",

@@ -842,6 +842,7 @@
     "generateError": "Die QR-Rechnung konnte nicht erstellt werden."
   },
   "qrBillErrors": {
+    "openProfile": "Firmendaten ergänzen",
     "COMPANY_IBAN_MISSING": "Die IBAN deiner Firma ist nicht erfasst: ergänze sie im Profil, um die QR-Rechnung zu erstellen.",
     "COMPANY_IBAN_INVALID": "Die IBAN deiner Firma ist ungültig (21 Zeichen, beginnend mit CH oder LI): korrigiere sie im Profil.",
     "COMPANY_ADDRESS_INCOMPLETE": "Die Adresse deiner Firma ist unvollständig (Name, Strasse, PLZ, Ort, Land): ergänze sie im Profil.",
