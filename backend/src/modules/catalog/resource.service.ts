@@ -13,6 +13,9 @@ import { Resource, ResourceType, UpdateResourceData } from "./resource.types";
 import { NotFoundError, ConflictError, AppError } from "../../shared/types/errors";
 import { withTransaction } from "../../shared/config/database";
 import { nextNumberServ } from "../numbering/numbering.service";
+import { addUnitServ } from "./resource_unit.service";
+import { starterCatalog } from "./starter-catalog";
+import { Language } from "../users/user.types";
 
 const RESOURCE_TYPES: ResourceType[] = ["MATERIAL", "SERVICE"];
 
@@ -62,6 +65,19 @@ export const addResourceServ = async (resourceData: Omit<Resource, "id" | "compa
     const code = await nextNumberServ(company_id, resourceData.type);
     return await createResourceInDB({ ...resourceData, code, reference, company_id, is_active: true });
   });
+};
+
+// A company signing up on its own starts with a few generic lines (see
+// starter-catalog.ts) - inside the registration's transaction, numbered in
+// the company's own format like any other resource.
+export const createStarterCatalogServ = async (company_id: number, language: Language) => {
+  const { units, resources } = starterCatalog(language);
+  for (const unit of units) {
+    await addUnitServ(unit, company_id);
+  }
+  for (const resource of resources) {
+    await addResourceServ({ ...resource, parent_resource_id: null, reference: null }, company_id);
+  }
 };
 
 export const updateResourceServ = async (id: number, company_id: number, data: UpdateResourceData, { keepPrices = false } = {}) => {

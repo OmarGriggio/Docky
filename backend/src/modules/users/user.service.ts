@@ -5,6 +5,7 @@ import { setCompanySubscriptionInDB } from "../companies/company.repository";
 import { trialEndFrom } from "../../shared/subscription/subscription";
 import { revokeAllRefreshTokensOfUserInDB } from "../auth/refresh_token.repository";
 import { createVerificationLinkServ, sendVerificationEmail } from "../auth/email_verification.service";
+import { createStarterCatalogServ } from "../catalog/resource.service";
 import { AppError, NotFoundError, ConflictError, ForbiddenError } from "../../shared/types/errors";
 import { TokenPayload } from "../../shared/middlewares/jwt.service";
 import { withTransaction } from "../../shared/config/database";
@@ -100,6 +101,8 @@ export const createUserService = async (userData: CreateUserData, actor: TokenPa
     });
     // A company signing up on its own starts a free trial (shared/subscription).
     await setCompanySubscriptionInDB(company.id, "TRIAL", trialEndFrom(new Date()));
+    // Something to start a first quote with - not an empty catalog.
+    await createStarterCatalogServ(company.id, language);
     const user = await createUserDB({ ...userData, role: "ADMIN", company_id: company.id, passwordHash }, { language, unverified: true });
     return { user, token: await createVerificationLinkServ(user.id) };
   });

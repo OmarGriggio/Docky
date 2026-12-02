@@ -11,9 +11,9 @@ describe("a company's free trial", () => {
   const endTrial = (companyId: number) =>
     db().query("UPDATE companies SET subscription_status = 'TRIAL', trial_ends_at = now() - interval '1 minute' WHERE id = $1", [companyId]);
 
-  it("starts when a company signs up on its own, 30 days long", async () => {
+  it("starts when a company signs up on its own, 30 days long, with a starter catalog in its language", async () => {
     const email = `trial-${randomUUID()}@test.docky.ch`;
-    const created = await api().post("/user").send({ email, passwordHash: "trial-password-123", companyName: "Trial Sàrl" }).expect(200);
+    const created = await api().post("/user").send({ email, passwordHash: "trial-password-123", companyName: "Trial Sàrl", language: "EN" }).expect(200);
     // Its e-mail confirmed first (email-verification.test.ts).
     const link = outbox.filter(sent => sent.to === email).at(-1)!.text;
     const verifyToken = decodeURIComponent(/verify-email\?token=([^\s"&]+)/.exec(link)![1]);
@@ -21,7 +21,20 @@ describe("a company's free trial", () => {
     const token = await login(email, "trial-password-123");
     const company = (await api().get(`/company/${created.body.company_id}`).set(auth(token)).expect(200)).body;
     expect(company).toMatchObject({ subscription_status: "TRIAL", trial_expired: false, trial_days_left: 30 });
-
+
+    // A few generic lines to start a first quote with (starter-catalog.ts),
+    // numbered like any resource, their units in the list.
+    const resources = (await api().get("/resource").set(auth(token)).expect(200)).body;
+    expect(resources.length).toBe(5);
+    expect(resources.map((resource: { name: string }) => resource.name)).toContain("Skilled labour");
+    expect(resources.every((resource: { code: string | null }) => resource.code)).toBe(true);
+    const units = (await api().get("/resource-unit").set(auth(token)).expect(200)).body;
+    expect(units.map((unit: { label: string }) => unit.label).sort()).toEqual(["Flat rate", "Hour"]);
+  });
+
+  it("gives no starter catalog to a company the platform admin makes", async () => {
+    const { token } = await createCompanyWithAdmin();
+    expect((await api().get("/resource").set(auth(token)).expect(200)).body).toHaveLength(0);
   });
 
   it("leaves every existing or admin-made company paying", async () => {
