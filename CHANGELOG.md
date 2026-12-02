@@ -2,6 +2,18 @@
 
 Every release of Docky, newest first. One version for the whole app (backend and frontend ship together from `main`), numbered `MAJOR.MINOR.PATCH` - see CLAUDE.md's Workflow for when each part goes up and how a release is made. Each release is tagged `vX.Y.Z` on `main`.
 
+## [1.10.0] - 2026-12-02
+
+### Added
+- Payment date: marking an invoice as paid asks for the day it was paid (today by default), shown under the "Payée" status in the list and correctable afterwards from the list's menu or the invoice form - invoices paid before this show "Date de paiement à renseigner" until it's set.
+- Free trial: a company that signs up on its own gets 30 days with every feature, a banner counting down the days left. Once over, Docky is read-only - everything stays readable, printable and downloadable, nothing is deleted, and any change says the trial is over.
+- Paramètres > Entreprises (platform admin): each company's subscription, and "Activer" / "+30 jours" on a trial.
+
+### Changed
+- Docky has its own address: https://app.docky-app.ch - the old address redirects there (log in again once).
+- German: the QR-bill is called "QR-Rechnung" everywhere, the default reminder texts included.
+- An error alert's link opens Paramètres > Erreurs directly.
+
 ## [1.9.0] - 2026-12-01
 
 ### Added
