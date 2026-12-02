@@ -852,6 +852,8 @@
     "errorTitle": "Error",
     "warnTitle": "Warning",
     "successTitle": "Done",
+    "companyDeleted": "The company {{name}} and all its data have been deleted.",
+    "userCreated": "The account {{email}} has been created.",
     "editUndone": "Edit undone: a required field is empty or incomplete.",
     "errors": {
       "generic": "Something went wrong, nothing was changed. Try again or reload the page.",
@@ -876,7 +878,8 @@
       "PAID_DATE_INVALID": "The payment date must be a valid date, today at the latest.",
       "SUBSCRIPTION_INVALID": "Invalid subscription: active, or a trial with an end date.",
       "REMINDER_INVOICE_CLOSED": "A paid or cancelled invoice keeps its reminders: they can no longer be taken back.",
-      "TRIAL_EXPIRED": "Your free trial is over: Docky is read-only until you subscribe."
+      "TRIAL_EXPIRED": "Your free trial is over: Docky is read-only until you subscribe.",
+      "COMPANY_HAS_PLATFORM_ADMIN": "This company holds a platform admin account: it can't be deleted."
     }
   },
   "invoicingReadiness": {

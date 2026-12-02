@@ -852,6 +852,8 @@
     "errorTitle": "Erreur",
     "warnTitle": "Attention",
     "successTitle": "Fait",
+    "companyDeleted": "L'entreprise {{name}} et toutes ses données ont été supprimées.",
+    "userCreated": "Le compte {{email}} est créé.",
     "editUndone": "Modification annulée : un champ obligatoire est vide ou incomplet.",
     "errors": {
       "generic": "Une erreur est survenue, l'opération n'a pas été effectuée. Réessaie ou recharge la page.",
@@ -876,7 +878,8 @@
       "PAID_DATE_INVALID": "La date de paiement doit être une date valide, au plus tard aujourd'hui.",
       "SUBSCRIPTION_INVALID": "Abonnement invalide : actif, ou essai avec une date de fin.",
       "REMINDER_INVOICE_CLOSED": "Une facture payée ou annulée garde ses rappels : ils ne peuvent plus être annulés.",
-      "TRIAL_EXPIRED": "Ton essai gratuit est terminé : Docky est en lecture seule jusqu'à ton abonnement."
+      "TRIAL_EXPIRED": "Ton essai gratuit est terminé : Docky est en lecture seule jusqu'à ton abonnement.",
+      "COMPANY_HAS_PLATFORM_ADMIN": "Cette entreprise contient un compte platform admin : elle ne peut pas être supprimée."
     }
   },
   "invoicingReadiness": {

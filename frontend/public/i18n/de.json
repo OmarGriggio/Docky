@@ -852,6 +852,8 @@
     "errorTitle": "Fehler",
     "warnTitle": "Achtung",
     "successTitle": "Erledigt",
+    "companyDeleted": "Die Firma {{name}} und alle ihre Daten wurden gelöscht.",
+    "userCreated": "Das Konto {{email}} wurde erstellt.",
     "editUndone": "Änderung rückgängig gemacht: ein Pflichtfeld ist leer oder unvollständig.",
     "errors": {
       "generic": "Ein Fehler ist aufgetreten, der Vorgang wurde nicht ausgeführt. Versuche es erneut oder lade die Seite neu.",
@@ -876,7 +878,8 @@
       "PAID_DATE_INVALID": "Das Zahlungsdatum muss ein gültiges Datum sein, spätestens heute.",
       "SUBSCRIPTION_INVALID": "Ungültiges Abo: aktiv, oder eine Testphase mit Enddatum.",
       "REMINDER_INVOICE_CLOSED": "Eine bezahlte oder stornierte Rechnung behält ihre Mahnungen: sie können nicht mehr zurückgenommen werden.",
-      "TRIAL_EXPIRED": "Deine Gratis-Testphase ist abgelaufen: Docky ist schreibgeschützt, bis du ein Abo abschliesst."
+      "TRIAL_EXPIRED": "Deine Gratis-Testphase ist abgelaufen: Docky ist schreibgeschützt, bis du ein Abo abschliesst.",
+      "COMPANY_HAS_PLATFORM_ADMIN": "Diese Firma enthält ein Platform-Admin-Konto: sie kann nicht gelöscht werden."
     }
   },
   "invoicingReadiness": {
