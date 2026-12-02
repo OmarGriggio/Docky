@@ -1,7 +1,7 @@
-import { createUserDB, getUserByEmail, getUserByIdForCompany, getUsersFromDB, deleteUserDB, updateUserLanguageDB } from "./user.repository";
+import { createUserDB, getUserByEmail, getUserByIdFromDB, getAllUsersWithCompanyFromDB, deleteUserDB, updateUserLanguageDB } from "./user.repository";
 import { CreateUserData, Language, LANGUAGES, Role } from "./user.types";
 import { addCompanyServ } from "../companies/company.service";
-import { setCompanySubscriptionInDB } from "../companies/company.repository";
+import { getCompanyByIdFromDB, setCompanySubscriptionInDB } from "../companies/company.repository";
 import { trialEndFrom } from "../../shared/subscription/subscription";
 import { revokeAllRefreshTokensOfUserInDB } from "../auth/refresh_token.repository";
 import { createVerificationLinkServ, sendVerificationEmail } from "../auth/email_verification.service";
@@ -27,20 +27,26 @@ export const assertValidPassword = (password: unknown) => {
   }
 };
 
-export const getAllUsers = async (company_id: number) => {
-  return await getUsersFromDB(company_id);
+// Every company's accounts, with their company's name (platform admin only).
+export const getAllUsers = async () => {
+  return await getAllUsersWithCompanyFromDB();
 };
 
-// The account's sessions are revoked first, so a refresh token still sitting
-// in the removed employee's browser can't mint one more access token (the
-// rows themselves go with the user, see 005_cascade_user_deletion.sql).
-export const deleteUserService = async (id: number, company_id: number) => {
-  const user = await getUserByIdForCompany(id, company_id);
+// Any company's account (the platform admin's list), never a platform
+// admin's own - not the caller's either. The account's sessions are revoked
+// first, so a refresh token still sitting in the removed employee's browser
+// can't mint one more access token (the rows themselves go with the user,
+// see 005_cascade_user_deletion.sql).
+export const deleteUserService = async (id: number) => {
+  const user = await getUserByIdFromDB(id);
   if (!user) {
     throw new NotFoundError("User not found");
   }
+  if (user.role === "PLATFORM_ADMIN") {
+    throw new ConflictError("A platform admin's account can't be deleted here", "USER_IS_PLATFORM_ADMIN");
+  }
   await revokeAllRefreshTokensOfUserInDB(id);
-  return await deleteUserDB(id, company_id);
+  return await deleteUserDB(id, user.company_id);
 };
 
 // POST /user serves two different flows on purpose:
@@ -48,10 +54,10 @@ export const deleteUserService = async (id: number, company_id: number) => {
 //   company (named by `companyName`) and its first ADMIN, in one transaction.
 //   It used to take the company_id of a company created by an earlier, separate
 //   POST /company, which let anyone claim any company that had no user yet.
-// - actor set: an authenticated PLATFORM_ADMIN adding an employee to a company -
-//   company_id is forced from the token (their own, or an impersonated one via
-//   POST /auth/impersonate/:companyId - see zz_docs/Decisions.md), never trusted
-//   from the request body, and the role is ADMIN or USER, never PLATFORM_ADMIN
+// - actor set: an authenticated PLATFORM_ADMIN adding an account to a company -
+//   the body's company_id (Paramètres > Utilisateurs lists every company's
+//   accounts, the form picks one; checked to exist) or else the token's own
+//   (theirs, or an impersonated one), and the role is ADMIN or USER, never PLATFORM_ADMIN
 //   (that one is only ever created by hand in the database). Deliberately
 //   PLATFORM_ADMIN only, not ADMIN - user management was centralized there,
 //   see user.routes.ts.
@@ -68,7 +74,11 @@ export const createUserService = async (userData: CreateUserData, actor: TokenPa
       throw new ForbiddenError();
     }
     const role: Role = userData.role === "ADMIN" ? "ADMIN" : "USER";
-    return await createUserDB({ ...userData, role, company_id: actor.company_id, passwordHash });
+    const companyId = userData.company_id == null ? actor.company_id : Number(userData.company_id);
+    if (!Number.isInteger(companyId) || !(await getCompanyByIdFromDB(companyId))) {
+      throw new NotFoundError("Company not found");
+    }
+    return await createUserDB({ ...userData, role, company_id: companyId, passwordHash });
   }
 
   const companyName = typeof userData.companyName === "string" ? userData.companyName.trim() : "";

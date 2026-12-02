@@ -9,10 +9,10 @@ const router = Router();
 
 // PLATFORM_ADMIN only, deliberately not (also) ADMIN - user management was
 // centralized to the platform admin, see zz_docs/Decisions.md's "Cross-company
-// access" entry. A PLATFORM_ADMIN manages a company's users the same way an
-// ADMIN of that company used to: by impersonating it first (POST
-// /auth/impersonate/:companyId) - company_id still comes from the token, see
-// user.service.ts's createUserService.
+// access" entry. Since 2026-12-02 across every company at once: the list
+// holds every account with its company's name, an account is created in the
+// company the form picks, any one is deleted but a platform admin's (see
+// user.service.ts).
 router.get("/", authenticate, requireRole("PLATFORM_ADMIN"), getAllUsersController);
 
 // No `authenticate` here on purpose — this route doubles as public company

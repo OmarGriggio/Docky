@@ -5,9 +5,22 @@ import { CreateUserData, Language, PublicUser } from "./user.types";
 // selects/returns. Only getUserByEmail (login's own password check) needs the hash.
 const PUBLIC_COLUMNS = "id, company_id, role, last_name, first_name, email, created_at, updated_at, last_login_at, is_active, language, email_verified_at";
 
-export const getUsersFromDB = async (company_id: number) => {
-    const result = await db().query(`SELECT ${PUBLIC_COLUMNS} FROM users WHERE company_id = $1`, [company_id]);
+// Every company's accounts, each with its company's name - Paramètres >
+// Utilisateurs, the platform admin's own (user.routes.ts).
+export const getAllUsersWithCompanyFromDB = async () => {
+    const columns = PUBLIC_COLUMNS.split(", ").map(column => `u.${column}`).join(", ");
+    const result = await db().query(
+        `SELECT ${columns}, c.name AS company_name
+           FROM users u JOIN companies c ON c.id = u.company_id
+          ORDER BY c.name, u.last_name, u.first_name, u.email`
+    );
     return result.rows;
+};
+
+// Any company - the platform admin deleting an account from that list.
+export const getUserByIdFromDB = async (id: number) => {
+    const result = await db().query(`SELECT ${PUBLIC_COLUMNS} FROM users WHERE id = $1`, [id]);
+    return result.rows[0] ?? null;
 };
 
 export const getUserByEmail = async (email: string) => {
@@ -41,14 +54,6 @@ export const markUserEmailVerifiedInDB = async (id: number) => {
         `UPDATE users SET email_verified_at = COALESCE(email_verified_at, NOW()) WHERE id = $1`,
         [id]
     );
-};
-
-export const getUserByIdForCompany = async (id: number, company_id: number) => {
-    const result = await db().query(
-        `SELECT ${PUBLIC_COLUMNS} FROM users WHERE id = $1 AND company_id = $2`,
-        [id, company_id]
-    );
-    return result.rows[0] ?? null;
 };
 
 export const deleteUserDB = async (id: number, company_id: number) => {
