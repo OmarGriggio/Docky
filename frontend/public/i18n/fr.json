@@ -1071,7 +1071,7 @@
   },
   "subscription": {
     "expiredTitle": "Ton essai gratuit est terminé.",
-    "expired": "Tout ce que tu as créé est conservé : tu peux le consulter et l'imprimer. Pour créer ou modifier à nouveau, abonne-toi.",
+    "expired": "Tout ce que tu as créé est conservé : tu peux le consulter et l'imprimer. Pour créer ou modifier à nouveau, abonne-toi.",
     "navDaysLeft": "Essai gratuit · {{days}} j",
     "navLastDay": "Essai gratuit · dernier jour"
   }

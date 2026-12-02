@@ -1071,7 +1071,7 @@
   },
   "subscription": {
     "expiredTitle": "Your free trial is over.",
-    "expired": "Everything you created is kept: you can view and print it. To create or change anything again, subscribe.",
+    "expired": "Everything you created is kept: you can view and print it. To create or change anything again, subscribe.",
     "navDaysLeft": "Free trial · {{days}} d",
     "navLastDay": "Free trial · last day"
   }

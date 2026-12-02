@@ -1071,7 +1071,7 @@
   },
   "subscription": {
     "expiredTitle": "Deine Gratis-Testphase ist abgelaufen.",
-    "expired": "Alles, was du erstellt hast, bleibt erhalten: du kannst es ansehen und drucken. Um wieder etwas zu erstellen oder zu ändern, schliesse ein Abo ab.",
+    "expired": "Alles, was du erstellt hast, bleibt erhalten: du kannst es ansehen und drucken. Um wieder etwas zu erstellen oder zu ändern, schliesse ein Abo ab.",
     "navDaysLeft": "Testphase · noch {{days}} T.",
     "navLastDay": "Testphase · letzter Tag"
   }
