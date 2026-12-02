@@ -207,18 +207,12 @@ export const routes: Routes = [
       {
         // PLATFORM_ADMIN only, deliberately not (also) ADMIN - user
         // management was centralized there, see user.routes.ts on the
-        // backend for why (and how a PLATFORM_ADMIN still manages a given
-        // company's users - by impersonating it first).
+        // backend: every company's accounts, the form to add one in a
+        // dialog under the list.
         path: 'users',
         loadComponent: () => import('./features/admin/user-list/user-list').then(m => m.UserListComponent),
         canActivate: [roleGuard],
         data: { roles: ['PLATFORM_ADMIN'], breadcrumb: 'settings.users' }
-      },
-      {
-        path: 'users/new',
-        loadComponent: () => import('./features/admin/user-form/user-form').then(m => m.UserForm),
-        canActivate: [roleGuard],
-        data: { roles: ['PLATFORM_ADMIN'], breadcrumb: (): MenuItem[] => [{ label: 'settings.users' }, { label: 'settings.newUser' }] }
       },
       {
         // PLATFORM_ADMIN only - a developer's page (every UI component on

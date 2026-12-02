@@ -8,6 +8,8 @@ export interface User {
   first_name: string;
   email: string;
   created_at: string;
+  // GET /user only (the platform admin's list of every company's accounts).
+  company_name?: string;
 }
 
 export interface CreateUserPayload {

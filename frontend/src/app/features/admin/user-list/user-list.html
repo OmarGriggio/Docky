@@ -10,11 +10,14 @@
         <div class="flex-1 min-w-0 flex flex-col gap-1">
           <div class="flex items-start justify-between gap-2">
             <span class="font-medium text-gray-900">{{ user.first_name }} {{ user.last_name }}</span>
-            <span class="shrink-0 text-sm text-gray-500">{{ user.role }}</span>
+            <span class="shrink-0 text-sm text-gray-500">{{ roleLabel(user) }}</span>
           </div>
           <span class="text-sm text-gray-500 truncate">{{ user.email }}</span>
+          <span class="text-sm text-gray-700 truncate">{{ user.company_name }}</span>
         </div>
-        <p-button size="small" icon="pi pi-ellipsis-v" [outlined]="true" (click)="openActionsMenu(mobileMenu, $event, user)" />
+        @if (user.role !== 'PLATFORM_ADMIN') {
+          <p-button size="small" icon="pi pi-ellipsis-v" [outlined]="true" (click)="openActionsMenu(mobileMenu, $event, user)" />
+        }
       </div>
     }
   </div>
@@ -24,6 +27,7 @@
       <tr>
         <th>Nom</th>
         <th>Email</th>
+        <th>Entreprise</th>
         <th>Rôle</th>
         <th></th>
       </tr>
@@ -33,15 +37,70 @@
       <tr>
         <td>{{ user.first_name }} {{ user.last_name }}</td>
         <td>{{ user.email }}</td>
-        <td>{{ user.role }}</td>
+        <td>{{ user.company_name }}</td>
+        <td>{{ roleLabel(user) }}</td>
         <td>
-          <p-menu #menu [popup]="true" [model]="menuItems" appendTo="body"></p-menu>
-          <p-button icon="pi pi-ellipsis-v" (click)="openActionsMenu(menu, $event, user)"></p-button>
+          @if (user.role !== 'PLATFORM_ADMIN') {
+            <p-menu #menu [popup]="true" [model]="menuItems" appendTo="body"></p-menu>
+            <p-button icon="pi pi-ellipsis-v" (click)="openActionsMenu(menu, $event, user)"></p-button>
+          }
         </td>
+      </tr>
+    </ng-template>
+
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="5">Aucun utilisateur.</td>
       </tr>
     </ng-template>
   </p-table>
 }
+
+<div class="mt-4">
+  <p-button [label]="'settings.newUser' | transloco" icon="pi pi-user-plus" (onClick)="openForm()" />
+</div>
+
+<!-- "Nouvel utilisateur": the account, in the company picked. -->
+<p-dialog [header]="'settings.newUser' | transloco" [visible]="formVisible()" (visibleChange)="formVisible.set($event)" [modal]="true" [style]="{ width: '32rem' }" [draggable]="false">
+  <form [formGroup]="form" (ngSubmit)="submit()" id="new-user-form" class="ui-form ui-form--1col">
+    <p-floatlabel variant="on">
+      <p-select inputId="company" formControlName="company_id" [options]="companies()" optionLabel="name" optionValue="id" [filter]="true" filterBy="name" [fluid]="true" appendTo="body" />
+      <label for="company">Entreprise *</label>
+    </p-floatlabel>
+
+    <p-selectbutton formControlName="role" [options]="roleOptions" optionLabel="label" optionValue="value" />
+
+    <div class="grid grid-cols-2 gap-3 max-md:grid-cols-1">
+      <p-floatlabel variant="on">
+        <input pInputText id="firstname" formControlName="firstname" class="w-full" />
+        <label for="firstname">Prénom *</label>
+      </p-floatlabel>
+
+      <p-floatlabel variant="on">
+        <input pInputText id="lastname" formControlName="lastname" class="w-full" />
+        <label for="lastname">Nom *</label>
+      </p-floatlabel>
+    </div>
+
+    <p-floatlabel variant="on">
+      <input pInputText id="email" type="email" formControlName="email" autocomplete="off" class="w-full" />
+      <label for="email">Email *</label>
+    </p-floatlabel>
+
+    <p-floatlabel variant="on">
+      <input pInputText id="password" type="password" formControlName="password" autocomplete="new-password" class="w-full" />
+      <label for="password">Mot de passe *</label>
+    </p-floatlabel>
+
+    @if (formError()) {
+      <p class="m-0 text-red-600">{{ formError() }}</p>
+    }
+  </form>
+  <ng-template #footer>
+    <p-button label="Annuler" severity="secondary" [text]="true" (onClick)="formVisible.set(false)" />
+    <p-button type="submit" form="new-user-form" label="Créer" [loading]="saving()" />
+  </ng-template>
+</p-dialog>
 
 <app-confirm-dialog
   [(visible)]="confirmVisible"

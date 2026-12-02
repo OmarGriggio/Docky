@@ -87,7 +87,6 @@ export class Settings {
   private uiKitLabel = translateSignal('settings.uiKit');
   private companiesLabel = translateSignal('settings.companies');
   private usersLabel = translateSignal('settings.users');
-  private newUserLabel = translateSignal('settings.newUser');
   private loginHistoryLabel = translateSignal('settings.loginHistory');
   private errorsLabel = translateSignal('settings.errors');
 
@@ -117,7 +116,6 @@ export class Settings {
         { label: this.uiKitLabel(), icon: 'pi pi-palette', link: settingsLink('uitest') },
         { label: this.companiesLabel(), icon: 'pi pi-sitemap', link: settingsLink('companies') },
         { label: this.usersLabel(), icon: 'pi pi-users', link: settingsLink('users') },
-        { label: this.newUserLabel(), icon: 'pi pi-user-plus', link: settingsLink('users', 'new') },
         { label: this.loginHistoryLabel(), icon: 'pi pi-history', link: settingsLink('login-history') },
         { label: this.errorsLabel(), icon: 'pi pi-exclamation-triangle', link: settingsLink('errors') },
       );
