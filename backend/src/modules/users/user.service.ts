@@ -6,6 +6,8 @@ import { trialEndFrom } from "../../shared/subscription/subscription";
 import { revokeAllRefreshTokensOfUserInDB } from "../auth/refresh_token.repository";
 import { createVerificationLinkServ, sendVerificationEmail } from "../auth/email_verification.service";
 import { createStarterDataServ } from "../onboarding/onboarding.service";
+import { recordTermsAcceptanceInDB } from "../companies/terms.repository";
+import { LEGAL_TEXTS_VERSION } from "../../shared/legal/legal";
 import { AppError, NotFoundError, ConflictError, ForbiddenError } from "../../shared/types/errors";
 import { normalizeEmailAddress } from "../../shared/email/email-address";
 import { TokenPayload } from "../../shared/middlewares/jwt.service";
@@ -93,6 +95,11 @@ export const createUserService = async (userData: CreateUserData, actor: TokenPa
   if (!companyName) {
     throw new AppError("A company name is required to register", 400);
   }
+  // The signup form's checkbox - the terms, the privacy policy and the data
+  // processing agreement, the version recorded with the company.
+  if (userData.acceptTerms !== true) {
+    throw new AppError("The terms must be accepted to register", 400, "TERMS_NOT_ACCEPTED");
+  }
 
   const language: Language = LANGUAGES.includes(userData.language as Language) ? userData.language as Language : "FR";
 
@@ -119,6 +126,7 @@ export const createUserService = async (userData: CreateUserData, actor: TokenPa
     });
     // A company signing up on its own starts a free trial (shared/subscription).
     await setCompanySubscriptionInDB(company.id, "TRIAL", trialEndFrom(new Date()));
+    await recordTermsAcceptanceInDB(company.id, LEGAL_TEXTS_VERSION);
     // Something to start with - a starter catalog, a few sample clients and
     // documents dated from today (modules/onboarding).
     await createStarterDataServ(company.id, language);

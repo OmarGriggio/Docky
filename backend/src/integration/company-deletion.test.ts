@@ -40,7 +40,7 @@ describe("deleting a company", () => {
   const usedCompany = async () => {
     const email = `delete-${randomUUID()}@test.docky.ch`;
     const created = await api().post("/user").set("X-Forwarded-For", "10.2.0.1")
-      .send({ email, passwordHash: "delete-password-123", companyName: "Delete Sàrl" }).expect(200);
+      .send({ email, passwordHash: "delete-password-123", acceptTerms: true, companyName: "Delete Sàrl" }).expect(200);
     const link = outbox.filter(sent => sent.to === email).at(-1)!.text;
     await api().post("/auth/verify-email").send({ token: decodeURIComponent(/verify-email\?token=([^\s"&]+)/.exec(link)![1]) }).expect(204);
     const token = await login(email, "delete-password-123");

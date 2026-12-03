@@ -14,7 +14,7 @@ describe("confirming a new account's e-mail", () => {
   const register = async (language?: string) => {
     const email = `signup-${randomUUID()}@test.docky.ch`;
     await api().post("/user").set(fromNewIp())
-      .send({ email, passwordHash: PASSWORD_NEW, companyName: "Signup Sàrl", language }).expect(200);
+      .send({ email, passwordHash: PASSWORD_NEW, acceptTerms: true, companyName: "Signup Sàrl", language }).expect(200);
     return email;
   };
   const emailsTo = (email: string) => outbox.filter(sent => sent.to === email);
@@ -93,7 +93,7 @@ describe("confirming a new account's e-mail", () => {
   it("takes one address only, never a list its e-mail would go to", async () => {
     for (const email of ["v1@test.docky.ch,v2@test.docky.ch", "v1@test.docky.ch; v2@test.docky.ch", "\"Evil\" <v3@test.docky.ch>", "not-an-address"]) {
       const refused = await api().post("/user").set(fromNewIp())
-        .send({ email, passwordHash: PASSWORD_NEW, companyName: "Spam Sàrl" }).expect(400);
+        .send({ email, passwordHash: PASSWORD_NEW, acceptTerms: true, companyName: "Spam Sàrl" }).expect(400);
       expect(refused.body.code).toBe("EMAIL_INVALID");
     }
     expect(outbox.some(sent => sent.to.includes(",") || sent.to.includes(";") || sent.to.includes("<"))).toBe(false);
@@ -102,11 +102,11 @@ describe("confirming a new account's e-mail", () => {
   it("is one account per mailbox, whatever the case", async () => {
     const local = `case-${randomUUID()}`;
     await api().post("/user").set(fromNewIp())
-      .send({ email: `  ${local.toUpperCase()}@Test.Docky.CH `, passwordHash: PASSWORD_NEW, companyName: "Case Sàrl" }).expect(200);
+      .send({ email: `  ${local.toUpperCase()}@Test.Docky.CH `, passwordHash: PASSWORD_NEW, acceptTerms: true, companyName: "Case Sàrl" }).expect(200);
     const email = `${local}@test.docky.ch`;
     expect(emailsTo(email)).toHaveLength(1);
     await api().post("/user").set(fromNewIp())
-      .send({ email, passwordHash: PASSWORD_NEW, companyName: "Case again Sàrl" }).expect(409);
+      .send({ email, passwordHash: PASSWORD_NEW, acceptTerms: true, companyName: "Case again Sàrl" }).expect(409);
     await verify(lastTokenTo(email)).expect(204);
     await loginAs(`${local.toUpperCase()}@TEST.docky.ch`).expect(200);
   });

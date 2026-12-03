@@ -42,6 +42,8 @@ export interface CreateUserData {
   // Public self-registration only: the UI language the form was filled in
   // (the account's own, and its confirmation e-mail's) - FR if not one of LANGUAGES.
   language?: unknown;
+  // Public self-registration only: the legal texts accepted - must be true.
+  acceptTerms?: unknown;
 }
 
 export interface LoginUserData {

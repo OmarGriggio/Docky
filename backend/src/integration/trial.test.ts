@@ -13,7 +13,7 @@ describe("a company's free trial", () => {
 
   it("starts when a company signs up on its own, 30 days long, with a starter catalog in its language", async () => {
     const email = `trial-${randomUUID()}@test.docky.ch`;
-    const created = await api().post("/user").send({ email, passwordHash: "trial-password-123", companyName: "Trial Sàrl", language: "EN" }).expect(200);
+    const created = await api().post("/user").send({ email, passwordHash: "trial-password-123", acceptTerms: true, companyName: "Trial Sàrl", language: "EN" }).expect(200);
     // Its e-mail confirmed first (email-verification.test.ts).
     const link = outbox.filter(sent => sent.to === email).at(-1)!.text;
     const verifyToken = decodeURIComponent(/verify-email\?token=([^\s"&]+)/.exec(link)![1]);
