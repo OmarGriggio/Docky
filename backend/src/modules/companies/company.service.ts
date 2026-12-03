@@ -173,7 +173,7 @@ export const updateCompanyLogoServ = async (id: number, logo: string | null): Pr
 // The public demo company (zz_migrations/001_data.sql's company 2): the
 // login page's "Essayer la démo" logs into it, and the weekly reset
 // (scripts/reset-demo-company.sql) re-fills it under that id - never deleted.
-const DEMO_COMPANY_ID = 2;
+export const DEMO_COMPANY_ID = 2;
 
 export const deleteCompanyServ = async (id: number) => {
   if (!(await getCompanyByIdFromDB(id))) {

@@ -3,6 +3,7 @@ import app from "./app";
 import { pool } from "./shared/config/database";
 import { runMigrationsServ } from "./shared/migrations/migrate";
 import { ensureBucketExistsServ } from "./shared/storage/storage.service";
+import { scheduleRetention } from "./modules/retention/retention.service";
 
 const PORT = 3000;
 
@@ -21,6 +22,10 @@ const start = async () => {
   app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
   });
+
+  // What the privacy policy promises: old logins, errors and links deleted,
+  // abandoned trials warned then deleted - daily.
+  scheduleRetention();
 };
 
 start().catch(err => {
