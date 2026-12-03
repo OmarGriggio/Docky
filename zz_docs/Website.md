@@ -20,7 +20,7 @@ The marketing site that sells Docky - apart from the app itself. Worked on in a 
 ## Still open
 
 - Prices including VAT or not; whether "sans engagement, résiliable chaque mois" is true (written under the monthly price as an assumption); the password rules shown on the signup page; where "abonne-toi" leads (the app's expired-trial banner says it, with no address yet).
-- The contact e-mail (which provider) and postal address, the legal pages (mentions légales, protection des données).
+- The contact e-mail (which provider) and postal address. The legal pages are drafted in [legal/](legal/) (mentions légales, CG, confidentialité, sous-traitance - Markdown, shown as pages, not PDFs), placeholders for the seller until the sole proprietorship exists.
 - The backups and security details for the FAQ.
 - The German version; the build tool and hosting.
 

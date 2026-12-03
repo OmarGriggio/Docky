@@ -25,7 +25,7 @@ Written 2026-11-13 (version 1.2.3), from an honest review of what Docky lacks to
 - [ ] **Credit notes ("notes de crédit")** - only cancelling exists; a discount granted afterwards or a partial refund needs one.
 - [ ] **Export for the accountant ("fiduciaire")** - invoices, payments (and credit notes) over a period, as CSV/Excel at least; ideally a format Bexio/Abacus/Banana import. Often the deciding point for a Swiss SME.
 - [x] **Date or period of the service on invoices** - required by art. 26 LTVA (VAT): "Prestation du / au" on the invoice, prefilled from the chantier's planned dates, printed under the reference (on `develop`, next release). Check the exact wording with an accountant.
-- [ ] **Legal framework**:
+- [ ] **Legal framework** - first drafts of the four texts in [legal/](legal/) (2026-12-03), with what is still open; a lawyer to review them, the seller (a sole proprietorship) to register:
   - [ ] Terms of service and a privacy policy (nLPD), linked from the app.
   - [ ] A data processing agreement with each customer (Docky holds their own clients' data).
   - [ ] Disclose that the AI document scanner sends documents to Infomaniak.
