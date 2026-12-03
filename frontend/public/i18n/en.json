@@ -705,6 +705,13 @@
       "hasAccount": "I already have an account",
       "submit": "Create account",
       "passwordHint": "At least 8 characters.",
+      "terms": {
+        "prefix": "I accept the",
+        "termsLink": "terms of service",
+        "and": "and the",
+        "privacyLink": "privacy policy",
+        "required": "Accept the terms of service and the privacy policy to create your account."
+      },
       "error": "This e-mail already has a Docky account. Log in, or use \"Forgot your password?\"."
     },
     "forgot": {
@@ -1083,5 +1090,14 @@
     "expired": "Everything you created is kept: you can view and print it. To create or change anything again, subscribe.",
     "navDaysLeft": "Free trial · {{days}} d",
     "navLastDay": "Free trial · last day"
+  },
+  "legal": {
+    "terms": "Terms of service",
+    "privacy": "Privacy",
+    "imprint": "Legal notice",
+    "dpa": "Data processing",
+    "notFound": "This text doesn't exist.",
+    "frenchOnly": "This text is only available in French for now.",
+    "back": "Back"
   }
 }

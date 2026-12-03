@@ -705,6 +705,13 @@
       "hasAccount": "Ich habe bereits ein Konto",
       "submit": "Konto erstellen",
       "passwordHint": "Mindestens 8 Zeichen.",
+      "terms": {
+        "prefix": "Ich akzeptiere die",
+        "termsLink": "AGB",
+        "and": "und die",
+        "privacyLink": "Datenschutzerklärung",
+        "required": "Akzeptiere die AGB und die Datenschutzerklärung, um dein Konto zu erstellen."
+      },
       "error": "Diese E-Mail hat schon ein Docky-Konto. Melde dich an oder nutze «Passwort vergessen?»."
     },
     "forgot": {
@@ -1083,5 +1090,14 @@
     "expired": "Alles, was du erstellt hast, bleibt erhalten: du kannst es ansehen und drucken. Um wieder etwas zu erstellen oder zu ändern, schliesse ein Abo ab.",
     "navDaysLeft": "Testphase · noch {{days}} T.",
     "navLastDay": "Testphase · letzter Tag"
+  },
+  "legal": {
+    "terms": "AGB",
+    "privacy": "Datenschutz",
+    "imprint": "Impressum",
+    "dpa": "Auftragsverarbeitung",
+    "notFound": "Diesen Text gibt es nicht.",
+    "frenchOnly": "Dieser Text ist vorerst nur auf Französisch verfügbar.",
+    "back": "Zurück"
   }
 }
