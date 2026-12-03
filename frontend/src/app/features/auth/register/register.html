@@ -44,6 +44,16 @@
       </p-floatlabel>
       <span class="-mt-2 text-sm text-gray-500">{{ 'auth.register.passwordHint' | transloco }}</span>
 
+      <div class="flex items-start gap-2">
+        <p-checkbox inputId="acceptTerms" formControlName="acceptTerms" [binary]="true" />
+        <label for="acceptTerms" class="text-sm">
+          {{ 'auth.register.terms.prefix' | transloco }}
+          <a routerLink="/legal/conditions-generales" target="_blank">{{ 'auth.register.terms.termsLink' | transloco }}</a>
+          {{ 'auth.register.terms.and' | transloco }}
+          <a routerLink="/legal/politique-de-confidentialite" target="_blank">{{ 'auth.register.terms.privacyLink' | transloco }}</a> *
+        </label>
+      </div>
+
       @if (errorMessage()) {
         <p class="text-red-600 m-0">{{ errorMessage() }}</p>
       }
