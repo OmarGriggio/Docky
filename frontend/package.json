@@ -28,6 +28,7 @@
     "@jsverse/transloco": "^8.4.0",
     "@primeuix/themes": "^2.0.3",
     "chart.js": "^4.5.1",
+    "marked": "^15.0.12",
     "papaparse": "5.7.0",
     "primeicons": "^7.0.0",
     "primeng": "^21.1.9",

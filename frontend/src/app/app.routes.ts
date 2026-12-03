@@ -48,6 +48,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/verify-email/verify-email').then(m => m.VerifyEmail)
   },
   {
+    // The terms, the privacy policy... - public, linked from the signup form
+    // and under every logged-out page.
+    path: 'legal/:doc',
+    loadComponent: () => import('./features/legal/legal-page').then(m => m.LegalPage)
+  },
+  {
     // Every business page is gated by the employee permissions
     // (permissionGuard, Paramètres > Droits des employés) - an admin always
     // passes. The dashboard and the calendar aren't an employee's by
