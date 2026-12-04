@@ -665,6 +665,7 @@
       "sent": "E-mail sent to {{to}}.",
       "demo": "Sending e-mails is switched off in the demo.",
       "saveFirst": "Save the document first: it's the saved version that goes by e-mail.",
+      "sentOn": "E-mailed on {{date}} to {{to}}",
       "errors": {
         "EMAIL_TRIAL_LIMIT": "During the free trial, you can send 5 e-mails a day. Subscribe to send more.",
         "EMAIL_DAILY_LIMIT": "You've reached the limit of 15 e-mails a day. Try again later.",
@@ -672,7 +673,7 @@
         "EMAIL_RECIPIENT_INVALID": "Type one valid e-mail address.",
         "EMAIL_CONTENT_REQUIRED": "The subject and the message are required.",
         "EMAIL_CONTENT_TOO_LONG": "The subject or the message is too long.",
-        "DOCUMENT_NOT_EMAILABLE": "This document can't be sent: it's archived, cancelled or rejected."
+        "DOCUMENT_NOT_EMAILABLE": "Only a draft can be e-mailed, or a reminder of an invoice still unpaid."
       }
     }
   },
@@ -1043,7 +1044,14 @@
     "spotOff": "Stop spotting",
     "spotted": "\"{{element}}\" is in bright pink in the preview. Nothing is saved.",
     "spottedNeedsDiscount": "Only visible with an early payment discount: set it in the conditions below.",
-    "unsavedChanges": "You have unsaved changes to this template. If you leave it, they will be lost."
+    "unsavedChanges": "You have unsaved changes to this template. If you leave it, they will be lost.",
+    "email": {
+      "title": "Sending e-mail",
+      "subject": "E-mail subject",
+      "message": "E-mail message",
+      "hint": "Left blank: the standard text, in the client's language. The same variables as the document's texts.",
+      "reminderHint": "One e-mail for all 3 levels. Left blank: the standard text of the level sent, in the client's language."
+    }
   },
   "reminders": {
     "levels": {

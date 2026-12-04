@@ -665,6 +665,7 @@
       "sent": "E-Mail an {{to}} gesendet.",
       "demo": "Das Senden von E-Mails ist in der Demo deaktiviert.",
       "saveFirst": "Speichere zuerst das Dokument: Per E-Mail geht die gespeicherte Version.",
+      "sentOn": "Per E-Mail gesendet am {{date}} an {{to}}",
       "errors": {
         "EMAIL_TRIAL_LIMIT": "Während der Gratis-Testphase kannst du 5 E-Mails pro Tag senden. Abonniere Docky, um mehr zu senden.",
         "EMAIL_DAILY_LIMIT": "Du hast die Grenze von 15 E-Mails pro Tag erreicht. Versuche es später erneut.",
@@ -672,7 +673,7 @@
         "EMAIL_RECIPIENT_INVALID": "Gib eine einzige gültige E-Mail-Adresse ein.",
         "EMAIL_CONTENT_REQUIRED": "Betreff und Nachricht sind erforderlich.",
         "EMAIL_CONTENT_TOO_LONG": "Der Betreff oder die Nachricht ist zu lang.",
-        "DOCUMENT_NOT_EMAILABLE": "Dieses Dokument kann nicht gesendet werden: Es ist archiviert, storniert oder abgelehnt."
+        "DOCUMENT_NOT_EMAILABLE": "Nur ein Entwurf kann per E-Mail gesendet werden, oder die Mahnung einer noch offenen Rechnung."
       }
     }
   },
@@ -1043,7 +1044,14 @@
     "spotOff": "Nicht mehr zeigen",
     "spotted": "« {{element}} » ist in der Vorschau knallrosa. Nichts wird gespeichert.",
     "spottedNeedsDiscount": "Nur mit Skonto sichtbar: stelle ihn weiter unten bei den Bedingungen ein.",
-    "unsavedChanges": "Du hast ungespeicherte Änderungen an dieser Vorlage. Wenn du sie verlässt, gehen sie verloren."
+    "unsavedChanges": "Du hast ungespeicherte Änderungen an dieser Vorlage. Wenn du sie verlässt, gehen sie verloren.",
+    "email": {
+      "title": "Versand-E-Mail",
+      "subject": "Betreff der E-Mail",
+      "message": "Nachricht der E-Mail",
+      "hint": "Leer gelassen: der Standardtext, in der Sprache des Kunden. Dieselben Variablen wie in den Texten des Dokuments.",
+      "reminderHint": "Eine E-Mail für alle 3 Stufen. Leer gelassen: der Standardtext der gesendeten Stufe, in der Sprache des Kunden."
+    }
   },
   "reminders": {
     "levels": {

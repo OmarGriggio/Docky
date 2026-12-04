@@ -665,6 +665,7 @@
       "sent": "E-mail envoyé à {{to}}.",
       "demo": "L'envoi d'e-mails est désactivé dans la démo.",
       "saveFirst": "Enregistre d'abord le document : c'est sa version enregistrée qui part par e-mail.",
+      "sentOn": "E-mail envoyé le {{date}} à {{to}}",
       "errors": {
         "EMAIL_TRIAL_LIMIT": "Pendant l'essai gratuit, tu peux envoyer 5 e-mails par jour. Abonne-toi pour en envoyer plus.",
         "EMAIL_DAILY_LIMIT": "Tu as atteint la limite de 15 e-mails par jour. Réessaie plus tard.",
@@ -672,7 +673,7 @@
         "EMAIL_RECIPIENT_INVALID": "Saisis une seule adresse e-mail valide.",
         "EMAIL_CONTENT_REQUIRED": "L'objet et le message sont obligatoires.",
         "EMAIL_CONTENT_TOO_LONG": "L'objet ou le message est trop long.",
-        "DOCUMENT_NOT_EMAILABLE": "Ce document ne peut pas être envoyé : il est archivé, annulé ou refusé."
+        "DOCUMENT_NOT_EMAILABLE": "Seul un brouillon peut être envoyé par e-mail, ou le rappel d'une facture encore ouverte."
       }
     }
   },
@@ -1043,7 +1044,14 @@
     "spotOff": "Ne plus repérer",
     "spotted": "« {{element}} » est en rose vif dans l'aperçu. Rien n'est enregistré.",
     "spottedNeedsDiscount": "Visible seulement avec un escompte : règle-le dans les conditions plus bas.",
-    "unsavedChanges": "Tu as des modifications non enregistrées sur ce modèle. Si tu le quittes, elles seront perdues."
+    "unsavedChanges": "Tu as des modifications non enregistrées sur ce modèle. Si tu le quittes, elles seront perdues.",
+    "email": {
+      "title": "E-mail d'envoi",
+      "subject": "Objet de l'e-mail",
+      "message": "Message de l'e-mail",
+      "hint": "Laissé vide : le texte standard, dans la langue du client. Les mêmes variables que les textes du document.",
+      "reminderHint": "Un seul e-mail pour les 3 niveaux. Laissé vide : le texte standard du niveau envoyé, dans la langue du client."
+    }
   },
   "reminders": {
     "levels": {
