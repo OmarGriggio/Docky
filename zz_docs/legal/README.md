@@ -35,4 +35,4 @@ These texts describe the app - a new third party receiving data (an analytics to
 
 ## History
 
-- **2026-12-03** - first drafts. Then moved to `frontend/public/legal/`, shown in the app and accepted at signup (version 1.0); the retention periods enforced (logins and errors 12 months, links a day past expiry, abandoned trials) and the texts updated to say so.
+- **2026-12-03** - first drafts. Then moved to `frontend/public/legal/`, shown in the app and accepted at signup (version 1.0); the retention periods enforced (logins and errors 12 months, links a day past expiry, signups never confirmed after 7 days, abandoned trials) and the texts updated to say so.
