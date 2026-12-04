@@ -30,11 +30,13 @@ import { CompanyProfileLink } from '../../../shared/components/company-profile-l
 import { BreakpointService } from '../../../shared/services/breakpoint.service';
 import { NotificationService } from '../../../shared/services/notification.service';
 import { PaidDateDialog } from '../paid-date-dialog/paid-date-dialog';
+import { DocumentEmailDialog } from '../document-email-dialog/document-email-dialog';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-document-list',
   standalone: true,
-  imports: [RouterLink, ListToolbarComponent, Tabs, TabList, Tab, TableModule, TagModule, Button, Menu, Select, FormsModule, AppDatePipe, PricePipe, ConfirmDialogComponent, DocumentLedger, InvoiceRemindersDialog, PaidDateDialog, TranslocoPipe, CompanyProfileLink],
+  imports: [RouterLink, ListToolbarComponent, Tabs, TabList, Tab, TableModule, TagModule, Button, Menu, Select, FormsModule, AppDatePipe, PricePipe, ConfirmDialogComponent, DocumentLedger, InvoiceRemindersDialog, PaidDateDialog, DocumentEmailDialog, TranslocoPipe, CompanyProfileLink],
   templateUrl: './document-list.html'
 })
 export class DocumentListComponent implements OnInit {
@@ -56,6 +58,7 @@ export class DocumentListComponent implements OnInit {
   private clientService = inject(ClientService);
   private addressService = inject(AddressService);
   private transloco = inject(TranslocoService);
+  private auth = inject(AuthService);
 
   documents = signal<Document[]>([]);
   clients = signal<Client[]>([]);
@@ -367,6 +370,9 @@ export class DocumentListComponent implements OnInit {
         label: this.transloco.translate('documents.modify'),
         command: () => this.router.navigate(['/documents', document.id])
       },
+      ...(this.canSendEmail(document)
+        ? [{ label: this.transloco.translate('documents.email.title'), command: () => this.openEmail(document) }]
+        : []),
       // An overdue invoice gets payment reminders (see daysOverdue) - and one
       // that already has some shows them, paid since or not.
       ...(this.overdueDays(document) !== null || document.reminder_level
@@ -514,6 +520,32 @@ export class DocumentListComponent implements OnInit {
   private openReminders(document: Document): void {
     this.remindersDocument.set(document);
     this.remindersVisible.set(true);
+  }
+
+  // "Envoyer par e-mail" (DocumentEmailDialog) - the company's admin, a
+  // quote or invoice not archived, cancelled or rejected.
+  emailDocument = signal<Document | null>(null);
+  emailVisible = signal(false);
+
+  private canSendEmail(document: Document): boolean {
+    return (this.auth.isAdmin() || this.auth.isPlatformAdmin())
+      && (document.type === 'QUOTE' || document.type === 'INVOICE')
+      && document.is_active
+      && document.status !== 'CANCELLED' && document.status !== 'REJECTED';
+  }
+
+  private openEmail(document: Document): void {
+    this.emailDocument.set(document);
+    this.emailVisible.set(true);
+  }
+
+  // A draft sent is SENT now.
+  onEmailSent(status: DocumentStatus): void {
+    const document = this.emailDocument();
+    if (document && document.status !== status) {
+      Object.assign(document, { status });
+      this.documents.update(documents => [...documents]);
+    }
   }
 
   // The highest reminder sent, by its level's name.

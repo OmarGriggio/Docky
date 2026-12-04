@@ -217,6 +217,13 @@
   (cancelled)="onAcceptCancelled()"
 />
 
+<app-document-email-dialog
+  [(visible)]="emailVisible"
+  [documentId]="emailDocument()?.id ?? null"
+  [documentNumber]="emailDocument()?.number ?? ''"
+  (sent)="onEmailSent($event)"
+/>
+
 <app-invoice-reminders
   [(visible)]="remindersVisible"
   [documentId]="remindersDocument()?.id ?? null"

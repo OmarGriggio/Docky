@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Document, DocumentType, DocumentStatus, DocumentContentSection, DocumentRecipient } from '../../shared/models/document';
 import { environment } from '../../../environments/environment';
 import { DocumentDeductions } from '../../shared/models/billing';
+import { DocumentEmailDraft, DocumentEmailSent, SendDocumentEmail } from '../../shared/models/document-email';
 
 const API_BASE = environment.apiUrl;
 
@@ -80,6 +81,15 @@ export class DocumentService {
   // A paid invoice's payment date, corrected afterwards.
   updatePaidDate(id: number, paidDate: string) {
     return this.http.patch<Document>(`${API_BASE}/document/${id}/paid-date`, { paid_date: paidDate });
+  }
+
+  // "Envoyer par e-mail" (DocumentEmailDialog) - the company's admin only.
+  getEmailDraft(id: number) {
+    return this.http.get<DocumentEmailDraft>(`${API_BASE}/document/${id}/email`);
+  }
+
+  sendEmail(id: number, email: SendDocumentEmail) {
+    return this.http.post<DocumentEmailSent>(`${API_BASE}/document/${id}/email`, email);
   }
 
   getInvoicePdf(id: number) {

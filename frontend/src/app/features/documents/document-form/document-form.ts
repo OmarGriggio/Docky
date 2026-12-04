@@ -1,6 +1,7 @@
 import { formatLongDateIn, greetingOf, letterLanguageOf } from '../../../shared/utils/client-greeting';
 import { PageTitleService } from '../../../shared/services/page-title.service';
 import { InvoiceRemindersDialog } from '../../reminders/invoice-reminders/invoice-reminders';
+import { DocumentEmailDialog } from '../document-email-dialog/document-email-dialog';
 import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { PricePipe } from '../../../shared/pipes/price.pipe';
 import { FormsModule } from '@angular/forms';
@@ -87,7 +88,7 @@ const isOpenForEditing = (type: DocumentType, status: DocumentStatus | null): bo
 @Component({
   selector: 'app-document-form',
   standalone: true,
-  imports: [FormsModule, RouterLink, PricePipe, InputNumber, FloatLabel, Button, Card, Dialog, DocumentHeader, DocumentTextBlock, DocumentSections, ConfirmDialogComponent, GuidedTour, Popover, InvoiceRemindersDialog, PaidDateDialog, AppDatePipe, TranslocoPipe, CompanyProfileLink],
+  imports: [FormsModule, RouterLink, PricePipe, InputNumber, FloatLabel, Button, Card, Dialog, DocumentHeader, DocumentTextBlock, DocumentSections, ConfirmDialogComponent, GuidedTour, Popover, InvoiceRemindersDialog, PaidDateDialog, DocumentEmailDialog, AppDatePipe, TranslocoPipe, CompanyProfileLink],
   templateUrl: './document-form.html',
   styleUrl: './document-form.css',
 })
@@ -530,6 +531,31 @@ export class DocumentForm implements OnInit, HasUnsavedChanges {
   canEditPaidDate = computed(() => this.canWriteType(this.type()) && this.isActive());
   // The "Rappels" dialog of a sent invoice.
   remindersVisible = signal(false);
+  // "Envoyer par e-mail" (DocumentEmailDialog): the company's admin, a saved
+  // quote or invoice, not archived, cancelled or rejected.
+  emailVisible = signal(false);
+  canSendEmail = computed(() =>
+    (this.authService.isAdmin() || this.authService.isPlatformAdmin())
+    && this.editingDocumentId() !== null
+    && this.isActive()
+    && this.status() !== 'CANCELLED' && this.status() !== 'REJECTED');
+
+  openEmail(): void {
+    // The saved version is what's printed and sent.
+    if (this.hasUnsavedChanges()) {
+      this.notifications.warn('documents.email.saveFirst');
+      return;
+    }
+    this.emailVisible.set(true);
+  }
+
+  // A draft sent is SENT now - reloaded whole, like any status change.
+  onEmailSent(status: DocumentStatus): void {
+    const id = this.editingDocumentId();
+    if (id !== null && status !== this.status()) {
+      this.loadForEdit(id);
+    }
+  }
   // An archived document keeps its status - no change offered (refused
   // server-side).
   private isActive = signal(true);

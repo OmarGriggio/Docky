@@ -1,0 +1,90 @@
+<p-dialog
+  [(visible)]="visible"
+  [header]="('documents.email.title' | transloco) + ' – ' + documentNumber()"
+  [modal]="true"
+  [focusOnShow]="false"
+  [style]="{ width: '40rem' }"
+>
+  @if (loading()) {
+    <p class="m-0">{{ 'common.loading' | transloco }}</p>
+  } @else if (draft(); as current) {
+    <div class="flex flex-col gap-4">
+      @if (isDemo()) {
+        <p class="m-0 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">{{ 'documents.email.demo' | transloco }}</p>
+      }
+
+      <div class="flex flex-col gap-1">
+        <label for="email_to" class="text-sm font-medium">{{ 'documents.email.to' | transloco }} *</label>
+        <input pInputText id="email_to" type="email" autocomplete="off" class="w-full"
+          [ngModel]="to()" (ngModelChange)="to.set($event)" [invalid]="showRequired() && !to().trim()" />
+        @if (current.to === null) {
+          <span class="text-xs text-gray-500">{{ 'documents.email.noClientEmail' | transloco }}</span>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="email_subject" class="text-sm font-medium">{{ 'documents.email.subject' | transloco }} *</label>
+        <input pInputText id="email_subject" class="w-full" maxlength="200"
+          [ngModel]="subject()" (ngModelChange)="subject.set($event)" [invalid]="showRequired() && !subject().trim()" />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="email_message" class="text-sm font-medium">{{ 'documents.email.message' | transloco }} *</label>
+        <textarea pTextarea id="email_message" rows="9" class="w-full" maxlength="5000"
+          [ngModel]="message()" (ngModelChange)="message.set($event)" [invalid]="showRequired() && !message().trim()"></textarea>
+      </div>
+
+      <div class="flex items-center gap-2 text-sm text-gray-700">
+        <i class="pi pi-file-pdf text-red-600" aria-hidden="true"></i>
+        <span>{{ current.attachmentName }}</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <p-checkbox inputId="email_copy" [binary]="true" [ngModel]="copyToMe()" (ngModelChange)="copyToMe.set($event)" />
+        <label for="email_copy" class="text-sm">{{ 'documents.email.copyToMe' | transloco }}</label>
+      </div>
+
+      @if (current.marksAsSent) {
+        <p class="m-0 text-sm text-gray-600">{{ 'documents.email.marksAsSent' | transloco }}</p>
+      }
+      <p class="m-0 text-xs text-gray-500">
+        {{ 'documents.email.replyHint' | transloco }}
+        {{ 'documents.email.count' | transloco: { sent: current.sentInWindow, limit: current.dailyLimit } }}
+      </p>
+
+      @if (limitReached()) {
+        <p class="m-0 text-sm text-red-600">{{ (current.trial ? 'documents.email.errors.EMAIL_TRIAL_LIMIT' : 'documents.email.errors.EMAIL_DAILY_LIMIT') | transloco }}</p>
+      } @else if (errorKey(); as key) {
+        <div class="flex flex-col gap-1">
+          <p class="m-0 text-sm text-red-600">{{ key | transloco }}</p>
+          @if (showProfileLink()) {
+            <app-company-profile-link />
+          }
+        </div>
+      }
+
+      @if (current.history.length > 0) {
+        <section class="flex flex-col gap-2">
+          <h3 class="m-0 text-sm font-semibold text-gray-700">{{ 'documents.email.history' | transloco }}</h3>
+          @for (email of current.history; track email.id) {
+            <div class="flex flex-col border border-gray-200 rounded-md px-3 py-2">
+              <span class="text-sm">{{ email.recipient }} · {{ email.subject }}</span>
+              <span class="text-xs text-gray-500">
+                {{ sentAt(email.sent_at) }}
+                @if (email.sent_by_name || email.sent_by_email) {
+                  · {{ email.sent_by_name || email.sent_by_email }}
+                }
+              </span>
+            </div>
+          }
+        </section>
+      }
+    </div>
+  }
+
+  <ng-template #footer>
+    <p-button [label]="'common.cancel' | transloco" severity="secondary" (onClick)="visible.set(false)" />
+    <p-button icon="pi pi-send" [label]="'documents.email.send' | transloco" [loading]="sending()"
+      [disabled]="!draft() || isDemo() || limitReached()" (onClick)="send()" />
+  </ng-template>
+</p-dialog>
