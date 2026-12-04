@@ -7,6 +7,13 @@
       <p-inputicon class="pi pi-search" />
       <input pInputText pSize="small" [placeholder]="searchPlaceholder() || ('common.search' | transloco)" [ngModel]="search()" (ngModelChange)="search.set($event)" />
     </p-iconfield>
+    @if (selectable()) {
+      <p-button
+        class="ml-1" size="small" icon="pi pi-check-square" [outlined]="!selecting()"
+        [ariaLabel]="'common.bulk.select' | transloco" [attr.title]="'common.bulk.select' | transloco"
+        (onClick)="selecting.set(!selecting())"
+      />
+    }
     @if (addable()) {
       <p-button class="ml-1" size="small" label="" icon="pi pi-plus" (onClick)="add.emit()" />
     }

@@ -34,6 +34,11 @@ export class ListToolbarComponent {
   // A list's own actions, added to the ⋮ menu after "Afficher les archivés"
   // (the clients list's "Importer des clients").
   extraMenuItems = input<MenuItem[]>([]);
+  // Ticking several rows (app-bulk-archive-bar): a button turning the
+  // table's checkbox column on and off - off by default. Shown when the list
+  // allows it (whoever may write, desktop only).
+  selectable = input(false);
+  selecting = model(false);
 
   showArchivedChange = output<boolean>();
   add = output<void>();
