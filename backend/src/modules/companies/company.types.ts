@@ -9,6 +9,12 @@ export interface Company {
   // or extends it (PATCH /company/:id/subscription).
   subscription_status?: SubscriptionStatus;
   trial_ends_at?: Date | string | null;
+  // The legal texts accepted at signup (shared/legal) - null if it never
+  // signed up on its own. Written at registration only.
+  terms_accepted_version?: string | null;
+  terms_accepted_at?: Date | string | null;
+  // Last warned that it's about to be deleted (modules/retention).
+  deletion_warned_at?: Date | string | null;
 
   name: string | null;
   email: string | null;

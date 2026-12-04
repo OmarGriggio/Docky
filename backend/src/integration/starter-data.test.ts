@@ -15,7 +15,7 @@ describe("a new company's starter data", () => {
 
   beforeAll(async () => {
     const email = `starter-${randomUUID()}@test.docky.ch`;
-    companyId = (await api().post("/user").send({ email, passwordHash: "starter-password-123", companyName: "Starter Sàrl", language: "EN" }).expect(200)).body.company_id;
+    companyId = (await api().post("/user").send({ email, passwordHash: "starter-password-123", acceptTerms: true, companyName: "Starter Sàrl", language: "EN" }).expect(200)).body.company_id;
     const link = outbox.filter(sent => sent.to === email).at(-1)!.text;
     await api().post("/auth/verify-email").send({ token: decodeURIComponent(/verify-email\?token=([^\s"&]+)/.exec(link)![1]) }).expect(204);
     token = await login(email, "starter-password-123");

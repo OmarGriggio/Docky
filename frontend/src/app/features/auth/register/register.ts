@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { InputText } from 'primeng/inputtext';
 import { FloatLabel } from 'primeng/floatlabel';
 import { Button } from 'primeng/button';
+import { Checkbox } from 'primeng/checkbox';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../auth.service';
 import { AuthPage } from '../auth-page/auth-page';
@@ -16,7 +17,7 @@ import { httpErrorKey } from '../../../shared/utils/api-error';
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, InputText, FloatLabel, Button, TranslocoPipe, AuthPage],
+  imports: [ReactiveFormsModule, RouterLink, InputText, FloatLabel, Button, Checkbox, TranslocoPipe, AuthPage],
   templateUrl: './register.html',
   styleUrl: './register.css',
 })
@@ -32,6 +33,9 @@ export class Register {
     lastname: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8)]],
+    // The terms and the privacy policy - required (the backend records the
+    // version accepted).
+    acceptTerms: [false, Validators.requiredTrue],
   });
 
   errorMessage = signal<string | null>(null);
@@ -46,8 +50,10 @@ export class Register {
     if (this.form.invalid) {
       // PrimeNG outlines an invalid field in red once it's dirty.
       this.form.markAllAsDirty();
+      const { acceptTerms, password } = this.form.controls;
+      const onlyTerms = Object.values(this.form.controls).every(control => control === acceptTerms || control.valid);
       this.errorMessage.set(this.transloco.translate(
-        this.form.controls.password.hasError('minlength') ? 'auth.reset.tooShort' : 'common.requiredFields'));
+        password.hasError('minlength') ? 'auth.reset.tooShort' : onlyTerms ? 'auth.register.terms.required' : 'common.requiredFields'));
       return;
     }
 

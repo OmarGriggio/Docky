@@ -19,11 +19,11 @@ Cette politique explique quelles données personnelles Docky collecte, pourquoi,
 
 | Données | Pourquoi | Combien de temps |
 |---|---|---|
-| **Compte** : nom de l'entreprise, adresse e-mail, mot de passe (enregistré uniquement sous forme chiffrée irréversible), rôle, langue | Créer le compte, vous connecter, vous écrire au sujet du service | Tant que le compte existe |
+| **Compte** : nom de l'entreprise, adresse e-mail, mot de passe (enregistré uniquement sous forme chiffrée irréversible), rôle, langue | Créer le compte, vous connecter, vous écrire au sujet du service | Tant que le compte existe (une inscription jamais confirmée : 7 jours) |
 | **Profil de l'entreprise** : adresse, téléphone, site web, IBAN, banque, numéro de TVA, logo | Les imprimer sur vos documents et bulletins QR | Tant que le compte existe |
-| **Connexions** : adresse e-mail saisie, réussite ou échec, adresse IP, navigateur, date et heure | Sécurité : repérer une tentative d'accès à votre compte | [12 mois] [À METTRE EN PLACE - conservées sans limite aujourd'hui] |
-| **Liens envoyés par e-mail** (confirmation de l'adresse, mot de passe oublié) : seule une empreinte du lien est enregistrée | Confirmer votre adresse, réinitialiser votre mot de passe | 24 heures (confirmation), 1 heure (mot de passe) de validité ; [supprimés ensuite - À METTRE EN PLACE] |
-| **Erreurs techniques** : la page ou l'action en cause, le message d'erreur, les identifiants de l'entreprise et de l'utilisateur concernés | Corriger les erreurs | Jusqu'à leur correction, [12 mois au plus] [À METTRE EN PLACE] |
+| **Connexions** : adresse e-mail saisie, réussite ou échec, adresse IP, navigateur, date et heure | Sécurité : repérer une tentative d'accès à votre compte | 12 mois |
+| **Liens envoyés par e-mail** (confirmation de l'adresse, mot de passe oublié) : seule une empreinte du lien est enregistrée | Confirmer votre adresse, réinitialiser votre mot de passe | Valables 24 heures (confirmation) ou 1 heure (mot de passe), supprimés un jour après |
+| **Erreurs techniques** : la page ou l'action en cause, le message d'erreur, les identifiants de l'entreprise et de l'utilisateur concernés | Corriger les erreurs | 12 mois après leur dernière apparition |
 | **Sauvegardes** : une copie de la base de données chaque nuit | Restaurer les données en cas de problème | 14 jours |
 
 Nous ne collectons pas de données à des fins publicitaires, n'utilisons **aucun outil de suivi ni de mesure d'audience** dans l'application et ne vendons aucune donnée.

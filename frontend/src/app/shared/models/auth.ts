@@ -15,4 +15,6 @@ export interface RegisterPayload {
   lastname: string;
   email: string;
   password: string;
+  // The terms and the privacy policy - the backend refuses a signup without.
+  acceptTerms: boolean;
 }

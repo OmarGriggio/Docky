@@ -26,9 +26,10 @@ Written 2026-11-13 (version 1.2.3), from an honest review of what Docky lacks to
 - [ ] **Export for the accountant ("fiduciaire")** - invoices, payments (and credit notes) over a period, as CSV/Excel at least; ideally a format Bexio/Abacus/Banana import. Often the deciding point for a Swiss SME.
 - [x] **Date or period of the service on invoices** - required by art. 26 LTVA (VAT): "Prestation du / au" on the invoice, prefilled from the chantier's planned dates, printed under the reference (on `develop`, next release). Check the exact wording with an accountant.
 - [ ] **Legal framework** - first drafts of the four texts in [legal/](legal/) (2026-12-03), with what is still open; a lawyer to review them, the seller (a sole proprietorship) to register:
-  - [ ] Terms of service and a privacy policy (nLPD), linked from the app.
+  - [x] Terms of service and a privacy policy (nLPD), linked from the app - drafted, shown at `/legal/:doc`, accepted at signup with their version recorded (2026-12-03); the lawyer's review still to do.
+  - [x] What's kept how long, enforced: logins and errors 12 months, abandoned trials warned then deleted 90 days after their end (2026-12-03).
   - [ ] A data processing agreement with each customer (Docky holds their own clients' data).
-  - [ ] Disclose that the AI document scanner sends documents to Infomaniak.
+  - [ ] Disclose that the AI document scanner sends documents to Infomaniak - if it's ever switched back on (the privacy policy doesn't mention it).
   - [ ] Export / deletion of a company's data on request. Deletion done (2026-12-02, by the platform admin - Paramètres > Entreprises); export still to do.
   - [ ] Ten-year retention of invoices (art. 958f CO) - largely in place (archive instead of delete, sent invoices frozen), to be guaranteed and documented.
 - [ ] **Infrastructure**:

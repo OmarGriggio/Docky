@@ -136,6 +136,7 @@ export class AuthService {
       lastname: payload.lastname,
       email: payload.email,
       passwordHash: payload.password,
+      acceptTerms: payload.acceptTerms,
       // The account's language, and its confirmation e-mail's - the one the
       // form was filled in.
       language: this.transloco.getActiveLang().toUpperCase(),

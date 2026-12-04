@@ -731,6 +731,13 @@
       "hasAccount": "J'ai déjà un compte",
       "submit": "Créer le compte",
       "passwordHint": "8 caractères au moins.",
+      "terms": {
+        "prefix": "J'accepte les",
+        "termsLink": "conditions générales",
+        "and": "et la",
+        "privacyLink": "politique de confidentialité",
+        "required": "Accepte les conditions générales et la politique de confidentialité pour créer ton compte."
+      },
       "error": "Cet e-mail a déjà un compte Docky. Connecte-toi, ou utilise « Mot de passe oublié ? »."
     },
     "forgot": {
@@ -1116,5 +1123,14 @@
     "expired": "Tout ce que tu as créé est conservé : tu peux le consulter et l'imprimer. Pour créer ou modifier à nouveau, abonne-toi.",
     "navDaysLeft": "Essai gratuit · {{days}} j",
     "navLastDay": "Essai gratuit · dernier jour"
+  },
+  "legal": {
+    "terms": "Conditions générales",
+    "privacy": "Confidentialité",
+    "imprint": "Mentions légales",
+    "dpa": "Sous-traitance des données",
+    "notFound": "Ce texte n'existe pas.",
+    "frenchOnly": "Ce texte n’existe qu’en français pour l’instant.",
+    "back": "Retour"
   }
 }

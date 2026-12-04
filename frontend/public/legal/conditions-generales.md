@@ -13,7 +13,7 @@ Docky s'adresse aux entreprises et aux indépendants pour leur activité profess
 ## 2. Compte
 
 - Un compte est ouvert au nom d'une entreprise par la personne qui s'inscrit, qui déclare être autorisée à l'engager. Elle en devient l'administrateur.
-- L'adresse e-mail est confirmée par un lien envoyé à l'inscription ; le compte ne peut pas être utilisé avant.
+- L'adresse e-mail est confirmée par un lien envoyé à l'inscription ; le compte ne peut pas être utilisé avant. Une inscription qui n'est pas confirmée dans les 7 jours est supprimée.
 - Vous gardez vos mots de passe confidentiels et êtes responsable de ce qui est fait avec les comptes de votre entreprise, y compris ceux de vos employés et les droits que vous leur donnez. Prévenez-nous sans attendre si vous pensez qu'un compte a été utilisé par quelqu'un d'autre.
 - Les données que vous fournissez à l'inscription (nom de l'entreprise, e-mail) doivent être exactes.
 
@@ -21,7 +21,7 @@ Docky s'adresse aux entreprises et aux indépendants pour leur activité profess
 
 - Toute nouvelle entreprise bénéficie d'un essai gratuit de **30 jours** à compter de son inscription, avec toutes les fonctionnalités. Aucun moyen de paiement n'est demandé.
 - À la fin de l'essai, sans abonnement, le compte passe en **lecture seule** : vos données restent consultables et vos documents imprimables, mais plus rien ne peut être créé ni modifié.
-- Vos données ne sont pas supprimées à la fin de l'essai. Un compte resté sans abonnement est supprimé [90] jours après la fin de l'essai, après un avertissement par e-mail [À DÉCIDER - pas encore en place].
+- Vos données ne sont pas supprimées à la fin de l'essai. Un compte resté sans abonnement est supprimé définitivement 90 jours après la fin de l'essai, avec toutes ses données. Ses administrateurs en sont avertis par e-mail au moins 14 jours avant.
 - Un abonnement souscrit pendant ou après l'essai reprend toutes les données de l'essai.
 
 ## 4. Abonnement et prix

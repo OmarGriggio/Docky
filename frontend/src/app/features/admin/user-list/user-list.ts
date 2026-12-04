@@ -10,6 +10,7 @@ import { InputText } from 'primeng/inputtext';
 import { FloatLabel } from 'primeng/floatlabel';
 import { Select } from 'primeng/select';
 import { SelectButton } from 'primeng/selectbutton';
+import { Tag } from 'primeng/tag';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { UserService } from '../user.service';
 import { CompanyService } from '../../profile/company.service';
@@ -35,7 +36,7 @@ const ROLE_LABELS: Record<UserRole, string> = {
   selector: 'app-user-list',
   standalone: true,
   imports: [
-    TableModule, Menu, Button, Dialog, InputText, FloatLabel, Select, SelectButton,
+    TableModule, Menu, Button, Dialog, InputText, FloatLabel, Select, SelectButton, Tag,
     ReactiveFormsModule, TranslocoPipe, ConfirmDialogComponent,
   ],
   templateUrl: './user-list.html'
