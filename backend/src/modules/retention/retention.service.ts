@@ -1,3 +1,4 @@
+import { withTransaction } from "../../shared/config/database";
 import { recordServerErrorServ } from "../error-log/error_log.service";
 import { deleteCompanyServ } from "../companies/company.service";
 import { sendEmail } from "../../shared/email/email";
@@ -7,6 +8,8 @@ import {
   deleteLoginHistoryBeforeInDB,
   deleteTokensExpiredBeforeInDB,
   getCompanyAdminsFromDB,
+  getWarnedTrialForDeletionFromDB,
+  isUnconfirmedSignupForDeletionInDB,
   getTrialsToWarnFromDB,
   getUnconfirmedSignupsFromDB,
   getWarnedTrialsFromDB,
@@ -37,13 +40,20 @@ const step = async <T>(name: string, work: () => Promise<T>): Promise<T | null> 
 
 // Warns each trial over for 76 days that it'll be deleted - every active
 // admin, in their language. Marked warned only once every e-mail went out:
-// a failure (SMTP down) is tried again the next day.
+// a failure (SMTP down) is tried again the next day; a trial with no active
+// admin is never marked - nobody was warned, so it's never deleted (logged
+// for the platform admin to look at).
 const warnAbandonedTrials = async (now: Date): Promise<number> => {
   let warned = 0;
   for (const trial of await getTrialsToWarnFromDB(warnTrialsEndedBefore(now))) {
     const sent = await step(`warning company ${trial.id}`, async () => {
       const deletion = swissDate(deletionDateFor(new Date(trial.trial_ends_at), now));
-      for (const admin of await getCompanyAdminsFromDB(trial.id)) {
+      const admins = await getCompanyAdminsFromDB(trial.id);
+      if (admins.length === 0) {
+        console.log(`retention: company ${trial.id} not warned - no active admin to warn`);
+        return false;
+      }
+      for (const admin of admins) {
         await sendEmail(buildTrialDeletionEmail(admin.email, admin.language, trial.name ?? "", swissDate(new Date(trial.trial_ends_at)), deletion));
       }
       await markDeletionWarnedInDB(trial.id, now);
@@ -64,7 +74,16 @@ const deleteAbandonedTrials = async (now: Date): Promise<number> => {
     if (deletionDateFor(new Date(trial.trial_ends_at), new Date(trial.deletion_warned_at!)).getTime() > now.getTime()) {
       continue;
     }
-    if (await step(`deleting company ${trial.id}`, async () => { await deleteCompanyServ(trial.id); return true; })) {
+    // Checked again with its row locked, in the deletion's own transaction.
+    const deletedNow = await step(`deleting company ${trial.id}`, () => withTransaction(async () => {
+      const current = await getWarnedTrialForDeletionFromDB(trial.id);
+      if (!current || deletionDateFor(new Date(current.trial_ends_at), new Date(current.deletion_warned_at!)).getTime() > now.getTime()) {
+        return false;
+      }
+      await deleteCompanyServ(trial.id);
+      return true;
+    }));
+    if (deletedNow) {
       console.log(`retention: company ${trial.id} deleted (trial ended ${swissDate(new Date(trial.trial_ends_at))}, never subscribed)`);
       deleted++;
     }
@@ -76,8 +95,16 @@ const deleteAbandonedTrials = async (now: Date): Promise<number> => {
 // company and its account, like the 🗑, freeing the address.
 const deleteUnconfirmedSignups = async (now: Date): Promise<number> => {
   let deleted = 0;
-  for (const id of await getUnconfirmedSignupsFromDB(daysBefore(now, UNCONFIRMED_SIGNUP_DAYS))) {
-    if (await step(`deleting unconfirmed company ${id}`, async () => { await deleteCompanyServ(id); return true; })) {
+  const createdBefore = daysBefore(now, UNCONFIRMED_SIGNUP_DAYS);
+  for (const id of await getUnconfirmedSignupsFromDB(createdBefore)) {
+    const deletedNow = await step(`deleting unconfirmed company ${id}`, () => withTransaction(async () => {
+      if (!(await isUnconfirmedSignupForDeletionInDB(id, createdBefore))) {
+        return false;
+      }
+      await deleteCompanyServ(id);
+      return true;
+    }));
+    if (deletedNow) {
       console.log(`retention: company ${id} deleted (e-mail never confirmed)`);
       deleted++;
     }

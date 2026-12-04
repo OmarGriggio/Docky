@@ -65,6 +65,33 @@ export const getWarnedTrialsFromDB = async (): Promise<AbandonedTrial[]> => {
   return result.rows;
 };
 
+// Right before deleting, in the deletion's own transaction, the company's row
+// locked: is it still what the list said - a trial warned about its current
+// end, or a signup never confirmed? An admin activating or extending it
+// meanwhile (or the account confirmed) keeps it.
+export const getWarnedTrialForDeletionFromDB = async (companyId: number): Promise<AbandonedTrial | null> => {
+  const result = await db().query(
+    `SELECT id, name, trial_ends_at, deletion_warned_at FROM companies
+     WHERE id = $1 AND id <> $2 AND subscription_status = 'TRIAL'
+       AND deletion_warned_at IS NOT NULL AND deletion_warned_at > trial_ends_at
+     FOR UPDATE`,
+    [companyId, DEMO_COMPANY_ID]
+  );
+  return result.rows[0] ?? null;
+};
+
+export const isUnconfirmedSignupForDeletionInDB = async (companyId: number, createdBefore: Date): Promise<boolean> => {
+  const result = await db().query(
+    `SELECT c.id FROM companies c
+     WHERE c.id = $1 AND c.id <> $3 AND c.subscription_status = 'TRIAL'
+       AND EXISTS (SELECT 1 FROM users u WHERE u.company_id = c.id)
+       AND NOT EXISTS (SELECT 1 FROM users u WHERE u.company_id = c.id AND (u.email_verified_at IS NOT NULL OR u.created_at >= $2))
+     FOR UPDATE`,
+    [companyId, createdBefore, DEMO_COMPANY_ID]
+  );
+  return result.rows.length > 0;
+};
+
 export const markDeletionWarnedInDB = async (companyId: number, at: Date): Promise<void> => {
   await db().query("UPDATE companies SET deletion_warned_at = $1 WHERE id = $2", [at, companyId]);
 };

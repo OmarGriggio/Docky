@@ -50,6 +50,7 @@ export const buildTrialDeletionEmail = (
   trialEnd: string,
   deletion: string,
   appUrl = process.env.APP_URL,
+  contactEmail = process.env.CONTACT_EMAIL,
 ): Email => {
   const t = TEXTS[language] ?? TEXTS.FR;
   const link = `${(appUrl || "http://localhost:4200").replace(/\/+$/, "")}/login`;
@@ -57,6 +58,9 @@ export const buildTrialDeletionEmail = (
   const htmlParagraphs = t.paragraphs(escapeHtml(companyName), trialEnd, deletion);
   return {
     to,
+    // "Reply to this e-mail" - to Docky's contact address, never MAIL_FROM's
+    // noreply mailbox.
+    replyTo: contactEmail?.trim() || undefined,
     subject: t.subject(deletion),
     text: `${textParagraphs.join("\n\n")}\n\n${link}\n\nDocky`,
     html:

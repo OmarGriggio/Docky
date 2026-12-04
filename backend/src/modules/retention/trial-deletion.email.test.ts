@@ -9,6 +9,11 @@ describe("the e-mail warning a trial before its deletion", () => {
     expect(email.text).toContain("https://app.docky-app.ch/login");
   });
 
+  it("sends a reply to Docky's contact address, never the noreply sender", () => {
+    expect(buildTrialDeletionEmail("a@b.ch", "FR", "X", "01.09.2026", "30.11.2026", undefined, "contact@docky-app.ch").replyTo).toBe("contact@docky-app.ch");
+    expect(buildTrialDeletionEmail("a@b.ch", "FR", "X", "01.09.2026", "30.11.2026", undefined, " ").replyTo).toBeUndefined();
+  });
+
   it("escapes the company's name in the HTML", () => {
     const email = buildTrialDeletionEmail("a@b.ch", "FR", "<b>Pirate</b> & Cie", "01.09.2026", "30.11.2026");
     expect(email.html).toContain("&lt;b&gt;Pirate&lt;/b&gt; &amp; Cie");

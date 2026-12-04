@@ -84,6 +84,16 @@ describe("what Docky keeps, and for how long", () => {
     expect(await companyExists(subscribed)).toBe(true);
   });
 
+  it("never marks a trial with no active admin as warned - nobody was told, it's never deleted", async () => {
+    const { id, email } = await trialEndedDaysAgo(80);
+    await db().query("UPDATE users SET is_active = false WHERE company_id = $1", [id]);
+
+    await runRetentionServ();
+    expect(outbox.filter(sent => sent.to === email)).toHaveLength(0);
+    expect((await db().query("SELECT deletion_warned_at FROM companies WHERE id = $1", [id])).rows[0].deletion_warned_at).toBeNull();
+    expect(await companyExists(id)).toBe(true);
+  });
+
   it("deletes a signup never confirmed within 7 days, freeing its address", async () => {
     const signup = async (daysOld: number, { confirmed = false, status = "TRIAL" } = {}) => {
       const id = await createCompany();
