@@ -11,7 +11,7 @@ Le responsable enregistre dans Docky des données personnelles de ses propres cl
 ## 2. Données et personnes concernées
 
 - **Personnes** : les clients du responsable (particuliers et entreprises), leurs personnes de contact, les régies et propriétaires mentionnés, les employés du responsable.
-- **Données** : nom, titre, adresses, e-mail, téléphone, langue de correspondance, références ; les offres, factures, rappels, paiements et chantiers qui les concernent ; les fichiers joints aux chantiers ; tout texte libre que le responsable saisit.
+- **Données** : nom, titre, adresses, e-mail, téléphone, langue de correspondance, références ; les offres, factures, rappels, paiements et chantiers qui les concernent ; les fichiers joints aux chantiers ; les documents que le responsable envoie par e-mail depuis Docky (l'adresse du destinataire, l'objet et la date de l'envoi sont conservés comme preuve, tant que le document existe) ; tout texte libre que le responsable saisit.
 - Docky n'est pas prévu pour des données sensibles (santé, opinions…). Le responsable s'abstient d'en saisir.
 
 ## 3. Obligations du sous-traitant
@@ -31,7 +31,7 @@ Le responsable autorise le recours aux sous-traitants suivants :
 
 | Sous-traitant | Rôle | Lieu |
 |---|---|---|
-| Infomaniak Network SA, Genève | Hébergement du serveur, de la base de données et des fichiers ; envoi des e-mails du service | Suisse |
+| Infomaniak Network SA, Genève | Hébergement du serveur, de la base de données et des fichiers ; envoi des e-mails du service et des documents que le responsable envoie à ses clients | Suisse |
 
 Le sous-traitant informe le responsable de tout ajout ou remplacement au moins 30 jours à l'avance ; le responsable peut s'y opposer en résiliant. Il impose à chaque sous-traitant ultérieur des obligations équivalentes à celles de ce contrat. Les données ne sont pas transférées hors de Suisse.
 

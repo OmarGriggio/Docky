@@ -23,6 +23,7 @@ Cette politique explique quelles données personnelles Docky collecte, pourquoi,
 | **Profil de l'entreprise** : adresse, téléphone, site web, IBAN, banque, numéro de TVA, logo | Les imprimer sur vos documents et bulletins QR | Tant que le compte existe |
 | **Connexions** : adresse e-mail saisie, réussite ou échec, adresse IP, navigateur, date et heure | Sécurité : repérer une tentative d'accès à votre compte | 12 mois |
 | **Liens envoyés par e-mail** (confirmation de l'adresse, mot de passe oublié) : seule une empreinte du lien est enregistrée | Confirmer votre adresse, réinitialiser votre mot de passe | Valables 24 heures (confirmation) ou 1 heure (mot de passe), supprimés un jour après |
+| **Documents envoyés par e-mail** depuis Docky : qui l'a envoyé, à quelle adresse, l'objet, la date et l'heure (ni le message ni le document joint) | Garder la preuve de l'envoi, l'afficher dans le document | Tant que le document existe |
 | **Erreurs techniques** : la page ou l'action en cause, le message d'erreur, les identifiants de l'entreprise et de l'utilisateur concernés | Corriger les erreurs | 12 mois après leur dernière apparition |
 | **Sauvegardes** : une copie de la base de données chaque nuit | Restaurer les données en cas de problème | 14 jours |
 
@@ -38,7 +39,7 @@ Les polices de caractères sont servies par nos propres serveurs, sans appel à 
 
 ## 5. Où sont les données, qui y a accès
 
-Toutes les données sont hébergées **en Suisse**, sur un serveur loué chez **Infomaniak Network SA** (Genève). Les e-mails du service (confirmation, mot de passe oublié) sont envoyés par la messagerie d'Infomaniak.
+Toutes les données sont hébergées **en Suisse**, sur un serveur loué chez **Infomaniak Network SA** (Genève). Les e-mails du service (confirmation, mot de passe oublié) et les offres, factures et rappels que vous envoyez à vos clients depuis Docky sont envoyés par la messagerie d'Infomaniak.
 
 Ont accès aux données :
 - les utilisateurs de votre entreprise, selon les droits que votre administrateur leur donne ;
