@@ -24,12 +24,26 @@
                   · {{ 'reminders.dialog.fees' | transloco }} {{ reminder.total_fees | price }} CHF
                 }
               </div>
+              @if (emailOf(reminder.level); as email) {
+                <div class="text-xs text-gray-500">
+                  <i class="pi pi-envelope text-xs" aria-hidden="true"></i>
+                  {{ 'documents.email.sentOn' | transloco: { date: formatDateTime(email.sent_at), to: email.recipient } }}
+                </div>
+              }
             </div>
             <p-button
               type="button" size="small" icon="pi pi-file-pdf" [text]="true" severity="secondary"
               [ariaLabel]="'reminders.dialog.pdf' | transloco" [title]="'reminders.dialog.pdf' | transloco"
               (onClick)="showSent(reminder)"
             />
+            <!-- Sent to the client by e-mail, its PDF attached - by hand, never automatic. -->
+            @if (canEmail()) {
+              <p-button
+                type="button" size="small" icon="pi pi-envelope" [text]="true" severity="secondary"
+                [ariaLabel]="'documents.email.title' | transloco" [title]="'documents.email.title' | transloco"
+                (onClick)="openEmail(reminder.level)"
+              />
+            }
             @if (last && canWrite() && current.status === 'SENT') {
               <p-button
                 type="button" size="small" icon="pi pi-undo" [text]="true" severity="danger"
@@ -81,6 +95,14 @@
     </div>
   }
 </p-dialog>
+
+<app-document-email-dialog
+  [(visible)]="emailVisible"
+  [documentId]="documentId()"
+  [documentNumber]="documentNumber()"
+  [reminderLevel]="emailLevel()"
+  (sent)="loadEmails()"
+/>
 
 <app-confirm-dialog
   [(visible)]="confirmSendVisible"

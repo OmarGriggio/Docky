@@ -12,6 +12,11 @@ import { AppDatePipe } from '../../../shared/pipes/app-date.pipe';
 import { PricePipe } from '../../../shared/pipes/price.pipe';
 import { needsCompanyProfile, qrBillErrorKey } from '../../../shared/utils/api-error';
 import { CompanyProfileLink } from '../../../shared/components/company-profile-link/company-profile-link';
+import { DocumentEmailDialog } from '../../documents/document-email-dialog/document-email-dialog';
+import { DocumentService } from '../../documents/document.service';
+import { DocumentEmail } from '../../../shared/models/document-email';
+import { AuthService } from '../../auth/auth.service';
+import { formatDateTime } from '../../../shared/utils/date-time';
 
 // Today as YYYY-MM-DD, in local time - what a reminder's due date compares to.
 const today = (): string => {
@@ -29,7 +34,7 @@ const today = (): string => {
 @Component({
   selector: 'app-invoice-reminders',
   standalone: true,
-  imports: [Dialog, Button, TranslocoPipe, ConfirmDialogComponent, AppDatePipe, PricePipe, CompanyProfileLink],
+  imports: [Dialog, Button, TranslocoPipe, ConfirmDialogComponent, AppDatePipe, PricePipe, CompanyProfileLink, DocumentEmailDialog],
   templateUrl: './invoice-reminders.html',
 })
 export class InvoiceRemindersDialog {
@@ -38,6 +43,8 @@ export class InvoiceRemindersDialog {
   private notifications = inject(NotificationService);
   private transloco = inject(TranslocoService);
   private permissions = inject(PermissionService);
+  private auth = inject(AuthService);
+  private documentService = inject(DocumentService);
 
   visible = model(false);
   documentId = input<number | null>(null);
@@ -59,6 +66,39 @@ export class InvoiceRemindersDialog {
     const next = this.state()?.next;
     return !!next && next.due_on <= today();
   });
+
+  // A sent reminder e-mailed to the client (DocumentEmailDialog) - the
+  // company's admin, while the invoice is still SENT. Each level shows the
+  // last time it was.
+  canEmail = computed(() => (this.auth.isAdmin() || this.auth.isPlatformAdmin()) && this.state()?.status === 'SENT');
+  emailVisible = signal(false);
+  emailLevel = signal<number | null>(null);
+  private emails = signal<DocumentEmail[]>([]);
+  readonly formatDateTime = formatDateTime;
+
+  emailOf(level: number): DocumentEmail | null {
+    return this.emails().find(email => email.reminder_level === level) ?? null;
+  }
+
+  openEmail(level: number): void {
+    this.emailLevel.set(level);
+    this.emailVisible.set(true);
+  }
+
+  loadEmails(): void {
+    const id = this.documentId();
+    if (id === null) {
+      return;
+    }
+    this.documentService.getEmails(id).subscribe({
+      next: emails => {
+        if (this.documentId() === id) {
+          this.emails.set(emails);
+        }
+      },
+      error: err => this.notifications.error('invoice-reminders', err),
+    });
+  }
 
   confirmSendVisible = signal(false);
   confirmDeleteVisible = signal(false);
@@ -83,7 +123,9 @@ export class InvoiceRemindersDialog {
     }
     if (this.state()?.document_id !== id) {
       this.state.set(null);
+      this.emails.set([]);
     }
+    this.loadEmails();
     this.loading.set(true);
     this.pdfError.set(null);
     this.reminderService.getInvoiceReminders(id).subscribe({
