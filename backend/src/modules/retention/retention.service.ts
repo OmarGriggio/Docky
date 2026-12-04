@@ -8,6 +8,7 @@ import {
   deleteTokensExpiredBeforeInDB,
   getCompanyAdminsFromDB,
   getTrialsToWarnFromDB,
+  getUnconfirmedSignupsFromDB,
   getWarnedTrialsFromDB,
   markDeletionWarnedInDB,
 } from "./retention.repository";
@@ -19,6 +20,7 @@ import {
   monthsBefore,
   SPENT_TOKEN_DAYS,
   swissDate,
+  UNCONFIRMED_SIGNUP_DAYS,
   warnTrialsEndedBefore,
 } from "./retention";
 
@@ -70,12 +72,26 @@ const deleteAbandonedTrials = async (now: Date): Promise<number> => {
   return deleted;
 };
 
+// Deletes each signup never confirmed within UNCONFIRMED_SIGNUP_DAYS - the
+// company and its account, like the 🗑, freeing the address.
+const deleteUnconfirmedSignups = async (now: Date): Promise<number> => {
+  let deleted = 0;
+  for (const id of await getUnconfirmedSignupsFromDB(daysBefore(now, UNCONFIRMED_SIGNUP_DAYS))) {
+    if (await step(`deleting unconfirmed company ${id}`, async () => { await deleteCompanyServ(id); return true; })) {
+      console.log(`retention: company ${id} deleted (e-mail never confirmed)`);
+      deleted++;
+    }
+  }
+  return deleted;
+};
+
 export interface RetentionResult {
   loginHistory: number | null;
   errorGroups: number | null;
   tokens: number | null;
   trialsWarned: number | null;
   trialsDeleted: number | null;
+  unconfirmedDeleted: number | null;
 }
 
 export const runRetentionServ = async (now = new Date()): Promise<RetentionResult> => {
@@ -83,6 +99,7 @@ export const runRetentionServ = async (now = new Date()): Promise<RetentionResul
     loginHistory: await step("login history", () => deleteLoginHistoryBeforeInDB(monthsBefore(now, LOGIN_HISTORY_MONTHS))),
     errorGroups: await step("error groups", () => deleteErrorGroupsLastSeenBeforeInDB(monthsBefore(now, ERROR_GROUP_MONTHS))),
     tokens: await step("expired tokens", () => deleteTokensExpiredBeforeInDB(daysBefore(now, SPENT_TOKEN_DAYS))),
+    unconfirmedDeleted: await step("unconfirmed signups", () => deleteUnconfirmedSignups(now)),
     // Deletions first: a trial warned today is never deleted in the same run.
     trialsDeleted: await step("abandoned trials' deletion", () => deleteAbandonedTrials(now)),
     trialsWarned: await step("abandoned trials' warning", () => warnAbandonedTrials(now)),

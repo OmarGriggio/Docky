@@ -12,12 +12,13 @@ describe("the legal texts accepted at signup", () => {
     .send({ email: `terms-${randomUUID()}@test.docky.ch`, passwordHash: "terms-password-123", companyName: "Terms Sàrl", ...fields });
 
   it("refuses a signup that didn't accept them, creating nothing", async () => {
-    const before = (await db().query("SELECT count(*)::int AS n FROM companies")).rows[0].n;
+    // Its own name - other files create companies meanwhile.
+    const companyName = `Refused ${randomUUID()}`;
     for (const acceptTerms of [undefined, false, "true", 1]) {
-      const refused = await register({ acceptTerms }).expect(400);
+      const refused = await register({ acceptTerms, companyName }).expect(400);
       expect(refused.body.code).toBe("TERMS_NOT_ACCEPTED");
     }
-    expect((await db().query("SELECT count(*)::int AS n FROM companies")).rows[0].n).toBe(before);
+    expect((await db().query("SELECT 1 FROM companies WHERE name = $1", [companyName])).rowCount).toBe(0);
   });
 
   it("records which version was accepted, and when", async () => {

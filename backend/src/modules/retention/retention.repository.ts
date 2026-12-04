@@ -18,6 +18,21 @@ export const deleteTokensExpiredBeforeInDB = async (before: Date): Promise<numbe
   return deleted;
 };
 
+// Companies that signed up on their own (a trial) none of whose accounts
+// ever confirmed its e-mail, the newest made before `createdBefore` - only
+// the signup itself and its starter data are in them.
+export const getUnconfirmedSignupsFromDB = async (createdBefore: Date): Promise<number[]> => {
+  const result = await db().query(
+    `SELECT c.id FROM companies c
+     WHERE c.subscription_status = 'TRIAL' AND c.id <> $2
+       AND EXISTS (SELECT 1 FROM users u WHERE u.company_id = c.id)
+       AND NOT EXISTS (SELECT 1 FROM users u WHERE u.company_id = c.id AND (u.email_verified_at IS NOT NULL OR u.created_at >= $1))
+     ORDER BY c.id`,
+    [createdBefore, DEMO_COMPANY_ID]
+  );
+  return result.rows.map(row => row.id);
+};
+
 export interface AbandonedTrial {
   id: number;
   name: string | null;

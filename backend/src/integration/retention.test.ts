@@ -84,6 +84,30 @@ describe("what Docky keeps, and for how long", () => {
     expect(await companyExists(subscribed)).toBe(true);
   });
 
+  it("deletes a signup never confirmed within 7 days, freeing its address", async () => {
+    const signup = async (daysOld: number, { confirmed = false, status = "TRIAL" } = {}) => {
+      const id = await createCompany();
+      const email = await createUser(id, "ADMIN");
+      await db().query("UPDATE companies SET subscription_status = $1, trial_ends_at = $2 WHERE id = $3",
+        [status, status === "TRIAL" ? new Date(Date.now() + 20 * DAY) : null, id]);
+      await db().query("UPDATE users SET created_at = $1, email_verified_at = $2 WHERE email = $3",
+        [daysAgo(daysOld), confirmed ? daysAgo(daysOld) : null, email]);
+      return { id, email };
+    };
+    const stale = await signup(8);
+    const recent = await signup(3);
+    const confirmed = await signup(8, { confirmed: true });
+    const paying = await signup(8, { status: "ACTIVE" });
+
+    await runRetentionServ();
+
+    expect(await companyExists(stale.id)).toBe(false);
+    expect((await db().query("SELECT 1 FROM users WHERE email = $1", [stale.email])).rowCount).toBe(0);
+    expect(await companyExists(recent.id)).toBe(true);
+    expect(await companyExists(confirmed.id)).toBe(true);
+    expect(await companyExists(paying.id)).toBe(true);
+  });
+
   it("never touches the demo company", async () => {
     const before = (await db().query("SELECT subscription_status, trial_ends_at FROM companies WHERE id = 2")).rows[0];
     await db().query("UPDATE companies SET subscription_status = 'TRIAL', trial_ends_at = $1, deletion_warned_at = $2 WHERE id = 2", [daysAgo(200), daysAgo(30)]);

@@ -13,6 +13,11 @@ export const ERROR_GROUP_MONTHS = 12;
 // from "made up" right after.
 export const SPENT_TOKEN_DAYS = 1;
 
+// A signup whose e-mail was never confirmed is deleted after a week - it
+// holds its address (unique) and can't log in anyway; its link lasts a day,
+// a new one can be asked for meanwhile.
+export const UNCONFIRMED_SIGNUP_DAYS = 7;
+
 // A trial nobody subscribed to is deleted this long after it ended...
 export const ABANDONED_TRIAL_DAYS = 90;
 // ...once its admins have been warned by e-mail at least this long before.
