@@ -1,4 +1,7 @@
 <app-list-toolbar
+  [selectable]="canWriteType(currentType()) && !isMobile()"
+  [selecting]="selecting()"
+  (selectingChange)="selecting.set($event); selected.set([])"
   [title]="toolbarTitle()"
   [(search)]="search"
   [showArchived]="showArchived()"
@@ -89,9 +92,15 @@
     }
   </div>
 } @else {
-  <p-table [value]="filteredDocuments()" dataKey="id" showGridlines size="small" editMode="cell" (onEditInit)="onStatusEditInit($event)" (onEditComplete)="onStatusEditComplete($event)" [expandedRowKeys]="expandedRowKeys">
+  @if (canWriteType(currentType())) {
+    <app-bulk-archive-bar [active]="selecting()" [(selection)]="selected" [archive]="archiveOne" [unarchive]="unarchiveOne" source="document-list" (changed)="loadDocuments()" />
+  }
+  <p-table [value]="filteredDocuments()" dataKey="id" showGridlines size="small" editMode="cell" (onEditInit)="onStatusEditInit($event)" (onEditComplete)="onStatusEditComplete($event)" [expandedRowKeys]="expandedRowKeys" [selection]="selected()" (selectionChange)="selected.set($event)">
     <ng-template #header>
       <tr>
+        @if (canWriteType(currentType()) && selecting()) {
+          <th class="w-10"><p-tableHeaderCheckbox /></th>
+        }
         <th style="width: 3rem"></th>
         <th>{{ 'documents.columnNumber' | transloco }}</th>
         <th>{{ 'projects.columnClient' | transloco }}</th>
@@ -109,12 +118,15 @@
 
     <ng-template #emptymessage>
       <tr>
-        <td colspan="12" class="text-center text-gray-500">{{ (search().trim() ? 'documents.noSearchResults' : 'documents.noDocuments') | transloco }}</td>
+        <td colspan="13" class="text-center text-gray-500">{{ (search().trim() ? 'documents.noSearchResults' : 'documents.noDocuments') | transloco }}</td>
       </tr>
     </ng-template>
 
     <ng-template #body let-document let-rowIndex="rowIndex">
       <tr>
+        @if (canWriteType(currentType()) && selecting()) {
+          <td><p-tableCheckbox [value]="document" [disabled]="!canWriteType(document.type)" /></td>
+        }
         <td>
           <p-button
             type="button" [text]="true" size="small"
@@ -184,7 +196,7 @@
 
     <ng-template #expandedrow let-document>
       <tr>
-        <td colspan="12">
+        <td colspan="13">
           <app-document-ledger [documentId]="document.id" [columns]="1" />
         </td>
       </tr>

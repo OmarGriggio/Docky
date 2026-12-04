@@ -1,4 +1,5 @@
 import { InvoiceRemindersDialog } from '../../reminders/invoice-reminders/invoice-reminders';
+import { BulkArchiveBarComponent } from '../../../shared/components/bulk-archive-bar/bulk-archive-bar';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { PermissionService } from '../../../shared/services/permission.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -34,7 +35,7 @@ import { PaidDateDialog } from '../paid-date-dialog/paid-date-dialog';
 @Component({
   selector: 'app-document-list',
   standalone: true,
-  imports: [RouterLink, ListToolbarComponent, Tabs, TabList, Tab, TableModule, TagModule, Button, Menu, Select, FormsModule, AppDatePipe, PricePipe, ConfirmDialogComponent, DocumentLedger, InvoiceRemindersDialog, PaidDateDialog, TranslocoPipe, CompanyProfileLink],
+  imports: [RouterLink, ListToolbarComponent, Tabs, TabList, Tab, TableModule, TagModule, Button, Menu, Select, FormsModule, AppDatePipe, PricePipe, ConfirmDialogComponent, BulkArchiveBarComponent, DocumentLedger, InvoiceRemindersDialog, PaidDateDialog, TranslocoPipe, CompanyProfileLink],
   templateUrl: './document-list.html'
 })
 export class DocumentListComponent implements OnInit {
@@ -62,6 +63,14 @@ export class DocumentListComponent implements OnInit {
   addresses = signal<Address[]>([]);
   currentType = signal<DocumentType | null>(null);
   showArchived = signal(false);
+
+  // The toolbar's ☑ button: the checkbox column shown (off by default).
+  selecting = signal(false);
+  // The rows ticked for "Archiver (n)" / "Restaurer (n)" (app-bulk-archive-bar)
+  // - emptied on every reload (a tab switch reloads too).
+  selected = signal<Document[]>([]);
+  archiveOne = (document: Document) => this.documentService.archiveDocument(document.id);
+  unarchiveOne = (document: Document) => this.documentService.unarchiveDocument(document.id);
 
   private documentsLabel = translateSignal('nav.documents');
   private quotesLabel = translateSignal('nav.quotes');
@@ -237,6 +246,7 @@ export class DocumentListComponent implements OnInit {
   loadDocuments(): void {
     this.documentService.getDocuments(this.currentType() ?? undefined, this.showArchived()).subscribe({
       next: data => {
+        this.selected.set([]);
         this.documents.set(data);
       },
       error: err => {
