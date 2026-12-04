@@ -297,6 +297,7 @@ cp backend/.env.example backend/.env
 | `SMTP_HOST` / `SMTP_PORT` | SMTP server sending e-mails (Infomaniak: `mail.infomaniak.com`, `465`) - empty locally: e-mails are only logged |
 | `SMTP_USER` / `SMTP_PASSWORD` | That mailbox's login - secret |
 | `MAIL_FROM` | The sender shown, e.g. `Docky <noreply@docky-app.ch>` (`SMTP_USER` if unset) |
+| `CONTACT_EMAIL` | Docky's contact address (`contact@docky-app.ch`) - where a reply to the e-mail warning an abandoned trial before its deletion goes |
 
 ## Documentation
 

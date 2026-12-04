@@ -26,7 +26,7 @@ The texts a customer accepts or reads before using Docky - in French first (the 
 - **A new version of the texts**: bump `LEGAL_TEXTS_VERSION` (`backend/src/shared/legal/legal.ts`) with the version at the top of each text. Companies record the version they accepted at signup (`companies.terms_accepted_version`/`_at`), but nothing asks existing ones to accept a newer one yet - the terms' article 10 (announced 30 days before, accepted unless they cancel) covers it meanwhile.
 - **Only in French**: the app says so above the text to an English or German user.
 - **Backups of the files** (logos, attachments) and an off-server copy - the texts say they aren't there yet.
-- **Contact address**: `contact@docky-app.ch` assumed - the mailbox doesn't exist yet.
+- **Contact address**: `contact@docky-app.ch` assumed - the mailbox doesn't exist yet. It's also `CONTACT_EMAIL` in `backend/.env`, where a reply to an abandoned trial's warning goes.
 - **Court**: the seller's domicile, [PLACEHOLDER].
 
 ## Keeping them true
@@ -36,3 +36,4 @@ These texts describe the app - a new third party receiving data (an analytics to
 ## History
 
 - **2026-12-03** - first drafts. Then moved to `frontend/public/legal/`, shown in the app and accepted at signup (version 1.0); the retention periods enforced (logins and errors 12 months, links a day past expiry, signups never confirmed after 7 days, abandoned trials) and the texts updated to say so.
+- **2026-12-04** - sending documents by e-mail: the privacy policy and the processing agreement say the quotes, invoices and reminders a company e-mails go out through Infomaniak's mail service, and that the recipient, subject and date are kept as proof while the document exists. Still version 1.0 - nobody has accepted it yet.
