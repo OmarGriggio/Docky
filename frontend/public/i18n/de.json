@@ -148,6 +148,18 @@
     }
   },
   "common": {
+    "bulk": {
+      "selected": "{{count}} ausgewählt",
+      "select": "Mehrere Zeilen auswählen",
+      "hint": "Kreuze die Zeilen an, die du archivieren oder wiederherstellen willst.",
+      "archive": "Archivieren ({{count}})",
+      "restore": "Wiederherstellen ({{count}})",
+      "clear": "Auswahl aufheben",
+      "archiveTitle": "Auswahl archivieren",
+      "archiveConfirm": "{{count}} Element(e) archivieren? Du kannst sie mit «Archivierte anzeigen» wiederherstellen.",
+      "done": "{{count}} Element(e) aktualisiert.",
+      "partial": "{{done}} Element(e) aktualisiert, {{failed}} abgelehnt."
+    },
     "search": "Suchen...",
     "showArchived": "Archivierte anzeigen",
     "hideArchived": "Archivierte ausblenden",
@@ -528,7 +540,7 @@
       "addIntroduction": "Einleitung hinzufügen",
       "addConclusion": "Schluss hinzufügen",
       "addPaymentTerms": "Zahlungsbedingungen hinzufügen",
-      "saveDefaultPaymentTermsMessage": "Diese Bedingungen werden zu denen der Vorlage « {{template}} »: die nächsten Rechnungen gehen von diesem Text aus, und alle Offerten dieser Vorlage drucken ihn. Fortfahren?"
+      "saveDefaultPaymentTermsMessage": "Diese Bedingungen werden zu denen der Vorlage « {{template}} »: die nächsten Offerten und Rechnungen gehen von diesem Text aus. Fortfahren?"
     },
     "sections": {
       "details": "Details",

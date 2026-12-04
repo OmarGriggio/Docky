@@ -148,6 +148,18 @@
     }
   },
   "common": {
+    "bulk": {
+      "selected": "{{count}} selected",
+      "select": "Select several rows",
+      "hint": "Tick the rows to archive or restore.",
+      "archive": "Archive ({{count}})",
+      "restore": "Restore ({{count}})",
+      "clear": "Clear selection",
+      "archiveTitle": "Archive the selection",
+      "archiveConfirm": "Archive {{count}} item(s)? You can restore them with \"Show archived\".",
+      "done": "{{count}} item(s) updated.",
+      "partial": "{{done}} item(s) updated, {{failed}} refused."
+    },
     "search": "Search...",
     "showArchived": "Show archived",
     "hideArchived": "Hide archived",
@@ -528,7 +540,7 @@
       "addIntroduction": "Add an introduction",
       "addConclusion": "Add a conclusion",
       "addPaymentTerms": "Add payment terms",
-      "saveDefaultPaymentTermsMessage": "These terms will become the template \"{{template}}\"'s: the next invoices will start from this text, and every quote of this template will print it. Continue?"
+      "saveDefaultPaymentTermsMessage": "These terms will become the template \"{{template}}\"'s: the next quotes and invoices will start from this text. Continue?"
     },
     "sections": {
       "details": "Details",

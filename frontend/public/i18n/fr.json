@@ -148,6 +148,18 @@
     }
   },
   "common": {
+    "bulk": {
+      "selected": "{{count}} sélectionné(s)",
+      "select": "Sélectionner plusieurs lignes",
+      "hint": "Coche les lignes à archiver ou à restaurer.",
+      "archive": "Archiver ({{count}})",
+      "restore": "Restaurer ({{count}})",
+      "clear": "Désélectionner",
+      "archiveTitle": "Archiver la sélection",
+      "archiveConfirm": "Archiver {{count}} élément(s) ? Tu pourras les restaurer avec « Afficher les archivés ».",
+      "done": "{{count}} élément(s) mis à jour.",
+      "partial": "{{done}} élément(s) mis à jour, {{failed}} refusé(s)."
+    },
     "search": "Rechercher...",
     "showArchived": "Afficher les archivés",
     "hideArchived": "Masquer les archivés",
@@ -528,7 +540,7 @@
       "addIntroduction": "Ajouter une introduction",
       "addConclusion": "Ajouter une conclusion",
       "addPaymentTerms": "Ajouter des conditions de paiement",
-      "saveDefaultPaymentTermsMessage": "Ces conditions deviendront celles du modèle « {{template}} » : les prochaines factures partiront de ce texte, et toutes les offres de ce modèle l'imprimeront. Continuer ?"
+      "saveDefaultPaymentTermsMessage": "Ces conditions deviendront celles du modèle « {{template}} » : les prochaines offres et factures partiront de ce texte. Continuer ?"
     },
     "sections": {
       "details": "Détails",
