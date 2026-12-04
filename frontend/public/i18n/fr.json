@@ -658,6 +658,7 @@
       "message": "Message",
       "copyToMe": "M'envoyer une copie",
       "marksAsSent": "Ce brouillon passera au statut « Envoyée » et ne sera plus modifiable.",
+      "marksQuoteAsSent": "Ce brouillon passera au statut « Envoyée ».",
       "replyHint": "Ton client le reçoit au nom de ton entreprise, ses réponses arrivent à l'e-mail de ton entreprise.",
       "count": "{{sent}} / {{limit}} e-mails envoyés ces dernières 24 heures.",
       "history": "Déjà envoyé",
@@ -668,6 +669,7 @@
       "sentOn": "E-mail envoyé le {{date}} à {{to}}",
       "errors": {
         "EMAIL_TRIAL_LIMIT": "Pendant l'essai gratuit, tu peux envoyer 5 e-mails par jour. Abonne-toi pour en envoyer plus.",
+        "EMAIL_TRIAL_GLOBAL_LIMIT": "Les envois d'e-mails de l'essai gratuit sont momentanément saturés. Réessaie plus tard, ou abonne-toi pour envoyer sans attendre.",
         "EMAIL_DAILY_LIMIT": "Tu as atteint la limite de 15 e-mails par jour. Réessaie plus tard.",
         "EMAIL_SEND_FAILED": "L'e-mail n'a pas pu être envoyé. Réessaie dans un moment.",
         "EMAIL_RECIPIENT_INVALID": "Saisis une seule adresse e-mail valide.",

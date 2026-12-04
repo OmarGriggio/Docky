@@ -658,6 +658,7 @@
       "message": "Nachricht",
       "copyToMe": "Mir eine Kopie senden",
       "marksAsSent": "Dieser Entwurf wird als «Versendet» markiert und kann nicht mehr geändert werden.",
+      "marksQuoteAsSent": "Dieser Entwurf wird als «Versendet» markiert.",
       "replyHint": "Dein Kunde erhält sie im Namen deines Unternehmens, seine Antworten gehen an die E-Mail-Adresse deines Unternehmens.",
       "count": "{{sent}} / {{limit}} E-Mails in den letzten 24 Stunden gesendet.",
       "history": "Bereits gesendet",
@@ -668,6 +669,7 @@
       "sentOn": "Per E-Mail gesendet am {{date}} an {{to}}",
       "errors": {
         "EMAIL_TRIAL_LIMIT": "Während der Gratis-Testphase kannst du 5 E-Mails pro Tag senden. Abonniere Docky, um mehr zu senden.",
+        "EMAIL_TRIAL_GLOBAL_LIMIT": "Der E-Mail-Versand der Testphase ist gerade ausgelastet. Versuche es später nochmals oder schliesse ein Abonnement ab, um ohne Wartezeit zu senden.",
         "EMAIL_DAILY_LIMIT": "Du hast die Grenze von 15 E-Mails pro Tag erreicht. Versuche es später erneut.",
         "EMAIL_SEND_FAILED": "Die E-Mail konnte nicht gesendet werden. Versuche es in einem Moment erneut.",
         "EMAIL_RECIPIENT_INVALID": "Gib eine einzige gültige E-Mail-Adresse ein.",
