@@ -13,6 +13,9 @@
             <span class="shrink-0 text-sm text-gray-500">{{ roleLabel(user) }}</span>
           </div>
           <span class="text-sm text-gray-500 truncate">{{ user.email }}</span>
+          @if (!user.email_verified_at) {
+            <p-tag value="E-mail en attente" severity="warn" class="self-start" />
+          }
           <span class="text-sm text-gray-700 truncate">{{ user.company_name }}</span>
         </div>
         @if (user.role !== 'PLATFORM_ADMIN') {
@@ -27,6 +30,7 @@
       <tr>
         <th>Nom</th>
         <th>Email</th>
+        <th>E-mail confirmé</th>
         <th>Entreprise</th>
         <th>Rôle</th>
         <th></th>
@@ -37,6 +41,14 @@
       <tr>
         <td>{{ user.first_name }} {{ user.last_name }}</td>
         <td>{{ user.email }}</td>
+        <!-- A signup never confirmed is deleted after 7 days (modules/retention). -->
+        <td>
+          @if (user.email_verified_at) {
+            <p-tag value="Confirmé" severity="success" />
+          } @else {
+            <p-tag value="En attente" severity="warn" />
+          }
+        </td>
         <td>{{ user.company_name }}</td>
         <td>{{ roleLabel(user) }}</td>
         <td>
@@ -50,7 +62,7 @@
 
     <ng-template #emptymessage>
       <tr>
-        <td colspan="5">Aucun utilisateur.</td>
+        <td colspan="6">Aucun utilisateur.</td>
       </tr>
     </ng-template>
   </p-table>
