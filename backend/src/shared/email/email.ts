@@ -15,6 +15,14 @@ export interface Email {
   subject: string;
   text: string;
   html: string;
+  // A document sent for a company (documents/document_email.service.ts):
+  // the name shown ("Dupont Sàrl via Docky" - always MAIL_FROM's own
+  // address, never the company's: its domain doesn't let us send for it),
+  // where a reply goes, a hidden copy to its user, the PDF.
+  fromName?: string;
+  replyTo?: string;
+  bcc?: string;
+  attachments?: { filename: string; content: Buffer }[];
 }
 
 export const outbox: Email[] = [];
@@ -41,7 +49,7 @@ const smtpTransporter = (): Transporter | undefined => {
 
 export const sendEmail = async (email: Email): Promise<void> => {
   // One recipient, whatever a caller passes - never a list (email-address.ts).
-  if (!isSingleEmailAddress(email.to)) {
+  if (!isSingleEmailAddress(email.to) || [email.replyTo, email.bcc].some(address => address !== undefined && !isSingleEmailAddress(address))) {
     throw new Error("An e-mail goes to one address");
   }
   const smtp = smtpTransporter();
@@ -53,11 +61,19 @@ export const sendEmail = async (email: Email): Promise<void> => {
     console.log(`email (not sent, no SMTP_HOST) to ${email.to}: ${email.subject}\n${email.text}`);
     return;
   }
+  const from = process.env.MAIL_FROM ?? process.env.SMTP_USER ?? "";
   await smtp.sendMail({
-    from: process.env.MAIL_FROM ?? process.env.SMTP_USER,
+    from: email.fromName ? { name: email.fromName, address: addressOf(from) } : from,
     to: email.to,
+    replyTo: email.replyTo,
+    bcc: email.bcc,
     subject: email.subject,
     text: email.text,
     html: email.html,
+    attachments: email.attachments?.map(({ filename, content }) => ({ filename, content, contentType: "application/pdf" })),
   });
 };
+
+// "Docky <noreply@docky-app.ch>" → "noreply@docky-app.ch" - MAIL_FROM can
+// carry a name, replaced by the company's when sending one of its documents.
+export const addressOf = (from: string): string => from.match(/<([^>]+)>/)?.[1].trim() ?? from.trim();

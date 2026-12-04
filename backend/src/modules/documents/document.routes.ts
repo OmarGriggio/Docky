@@ -2,6 +2,8 @@ import { Router } from "express";
 import { createDocument, updateDocument, archiveDocument, unarchiveDocument, getDocuments, getDocument, getDocumentDeductions, acceptQuote, updateDocumentStatus, updatePaidDate, replaceDocumentContent } from "./document.controller";
 import { authenticate } from "../../shared/middlewares/auth.middleware";
 import { documentFromParam, requireDocumentPermission, requireDocumentTypePermission, requirePermission } from "../permissions/permission.middleware";
+import { requireRole } from "../../shared/middlewares/role.middleware";
+import { getDocumentEmailDraft, sendDocumentEmail } from "./document_email.controller";
 
 const router = Router();
 
@@ -36,5 +38,13 @@ router.patch("/:id/status", writeDocument, updateDocumentStatus);
 
 // A paid invoice's payment date, corrected afterwards.
 router.patch("/:id/paid-date", writeDocument, updatePaidDate);
+
+// Sending a quote or an invoice to its client by e-mail - the company's
+// admin only (document_email.service.ts).
+const sendsEmails = requireRole("ADMIN", "PLATFORM_ADMIN");
+
+router.get("/:id/email", sendsEmails, getDocumentEmailDraft);
+
+router.post("/:id/email", sendsEmails, sendDocumentEmail);
 
 export default router;

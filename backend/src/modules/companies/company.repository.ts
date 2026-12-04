@@ -89,6 +89,7 @@ export const deleteCompanyAndDataInDB = async (company_id: number): Promise<bool
   const statements = [
     "DELETE FROM project_attachments WHERE company_id = $1",
     "DELETE FROM projects WHERE company_id = $1",
+    "DELETE FROM document_emails WHERE company_id = $1",
     "DELETE FROM documents WHERE company_id = $1",
     "DELETE FROM addresses WHERE company_id = $1",
     "DELETE FROM clients WHERE company_id = $1",
