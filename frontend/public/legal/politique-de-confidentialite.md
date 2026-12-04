@@ -19,7 +19,7 @@ Cette politique explique quelles données personnelles Docky collecte, pourquoi,
 
 | Données | Pourquoi | Combien de temps |
 |---|---|---|
-| **Compte** : nom de l'entreprise, adresse e-mail, mot de passe (enregistré uniquement sous forme chiffrée irréversible), rôle, langue | Créer le compte, vous connecter, vous écrire au sujet du service | Tant que le compte existe |
+| **Compte** : nom de l'entreprise, adresse e-mail, mot de passe (enregistré uniquement sous forme chiffrée irréversible), rôle, langue | Créer le compte, vous connecter, vous écrire au sujet du service | Tant que le compte existe (une inscription jamais confirmée : 7 jours) |
 | **Profil de l'entreprise** : adresse, téléphone, site web, IBAN, banque, numéro de TVA, logo | Les imprimer sur vos documents et bulletins QR | Tant que le compte existe |
 | **Connexions** : adresse e-mail saisie, réussite ou échec, adresse IP, navigateur, date et heure | Sécurité : repérer une tentative d'accès à votre compte | 12 mois |
 | **Liens envoyés par e-mail** (confirmation de l'adresse, mot de passe oublié) : seule une empreinte du lien est enregistrée | Confirmer votre adresse, réinitialiser votre mot de passe | Valables 24 heures (confirmation) ou 1 heure (mot de passe), supprimés un jour après |

@@ -13,7 +13,7 @@ Docky s'adresse aux entreprises et aux indépendants pour leur activité profess
 ## 2. Compte
 
 - Un compte est ouvert au nom d'une entreprise par la personne qui s'inscrit, qui déclare être autorisée à l'engager. Elle en devient l'administrateur.
-- L'adresse e-mail est confirmée par un lien envoyé à l'inscription ; le compte ne peut pas être utilisé avant.
+- L'adresse e-mail est confirmée par un lien envoyé à l'inscription ; le compte ne peut pas être utilisé avant. Une inscription qui n'est pas confirmée dans les 7 jours est supprimée.
 - Vous gardez vos mots de passe confidentiels et êtes responsable de ce qui est fait avec les comptes de votre entreprise, y compris ceux de vos employés et les droits que vous leur donnez. Prévenez-nous sans attendre si vous pensez qu'un compte a été utilisé par quelqu'un d'autre.
 - Les données que vous fournissez à l'inscription (nom de l'entreprise, e-mail) doivent être exactes.
 

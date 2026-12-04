@@ -45,12 +45,13 @@
       <span class="-mt-2 text-sm text-gray-500">{{ 'auth.register.passwordHint' | transloco }}</span>
 
       <div class="flex items-start gap-2">
-        <p-checkbox inputId="acceptTerms" formControlName="acceptTerms" [binary]="true" />
+        <!-- w-auto!: .ui-form stretches every p-checkbox full width. -->
+        <p-checkbox inputId="acceptTerms" formControlName="acceptTerms" [binary]="true" class="w-auto! shrink-0" />
         <label for="acceptTerms" class="text-sm">
           {{ 'auth.register.terms.prefix' | transloco }}
-          <a routerLink="/legal/conditions-generales" target="_blank">{{ 'auth.register.terms.termsLink' | transloco }}</a>
+          <a routerLink="/legal/conditions-generales" target="_blank" class="text-(--p-primary-color) underline">{{ 'auth.register.terms.termsLink' | transloco }}</a>
           {{ 'auth.register.terms.and' | transloco }}
-          <a routerLink="/legal/politique-de-confidentialite" target="_blank">{{ 'auth.register.terms.privacyLink' | transloco }}</a> *
+          <a routerLink="/legal/politique-de-confidentialite" target="_blank" class="text-(--p-primary-color) underline">{{ 'auth.register.terms.privacyLink' | transloco }}</a> *
         </label>
       </div>
 

@@ -35,7 +35,7 @@ const markdown = new Marked({
                       [&_h1]:text-2xl [&_h1]:font-semibold [&_h1]:mt-0 [&_h1]:mb-2
                       [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:mt-8 [&_h2]:mb-2
                       [&_p]:my-3 [&_ul]:my-3 [&_ul]:pl-6 [&_ul]:list-disc [&_ol]:my-3 [&_ol]:pl-6 [&_ol]:list-decimal [&_li]:my-1
-                      [&_a]:text-primary [&_a]:underline
+                      [&_a]:text-(--p-primary-color) [&_a]:underline
                       [&_table]:w-full [&_table]:my-4 [&_table]:border-collapse [&_table]:text-sm [&_table]:block [&_table]:overflow-x-auto
                       [&_th]:text-left [&_th]:p-2 [&_th]:border-b [&_th]:border-gray-300
                       [&_td]:p-2 [&_td]:align-top [&_td]:border-b [&_td]:border-gray-200">
