@@ -65,14 +65,58 @@ describe("document e-mails", () => {
     expect(sent.attachments![0].content.subarray(0, 5).toString()).toBe("%PDF-");
   });
 
-  it("sends a quote again without changing its status, never a cancelled invoice", async () => {
+  it("sends only a draft - not a document already sent, paid or cancelled", async () => {
     const quote = await createDocument(token, "QUOTE", client.id);
-    await api().patch(`/document/${quote.id}/status`).set(auth(token)).send({ status: "SENT" }).expect(200);
-    expect((await draftOf(quote.id).expect(200)).body).toMatchObject({ subject: `Offre ${quote.number}`, marksAsSent: false });
-    expect((await send(quote.id).expect(200)).body.status).toBe("SENT");
+    await send(quote.id).expect(200);
+    expect((await send(quote.id).expect(409)).body.code).toBe("DOCUMENT_NOT_EMAILABLE");
+    await draftOf(quote.id).expect(409);
+    // A quote back to DRAFT can go again.
+    await api().patch(`/document/${quote.id}/status`).set(auth(token)).send({ status: "DRAFT" }).expect(200);
+    expect((await draftOf(quote.id).expect(200)).body).toMatchObject({ subject: `Offre ${quote.number}`, marksAsSent: true });
 
-    const cancelled = await invoice("CANCELLED");
-    expect((await send(cancelled.id).expect(409)).body.code).toBe("DOCUMENT_NOT_EMAILABLE");
+    for (const status of ["SENT", "PAID", "CANCELLED"]) {
+      const closed = await invoice(status);
+      expect((await send(closed.id).expect(409)).body.code).toBe("DOCUMENT_NOT_EMAILABLE");
+    }
+  });
+
+  it("opens with the template's own texts, its placeholders filled, the default for one left blank", async () => {
+    const templates = (await api().get("/template").set(auth(token)).expect(200)).body;
+    const template = templates.find((item: { is_default: boolean }) => item.is_default);
+    await api().put(`/template/${template.id}`).set(auth(token))
+      .send({ ...template, invoice_email_subject: "Notre facture {{document_number}} - {{company_signature}}", invoice_email_message: "  " })
+      .expect(200);
+    const created = await invoice();
+    const draft = (await draftOf(created.id).expect(200)).body;
+    expect(draft.subject).toBe(`Notre facture ${created.number} - Envoi Sàrl`);
+    expect(draft.message).toContain(`notre facture ${created.number}`);
+    await api().put(`/template/${template.id}`).set(auth(token)).send({ ...template, invoice_email_subject: null }).expect(200);
+  });
+
+  it("sends a reminder already sent, its own PDF, while the invoice is unpaid - the invoice stays SENT", async () => {
+    const overdue = await createDocument(token, "INVOICE", client.id, { due_date: "2026-01-05" });
+    await saveContent(token, overdue.id, [sectionOf("Travaux", [{ quantity: 1, unit_price: 100 }])]).expect(200);
+    await draftOf(overdue.id).set(auth(token)).query({ reminderLevel: 1 }).expect(409);
+    await api().patch(`/document/${overdue.id}/status`).set(auth(token)).send({ status: "SENT" }).expect(200);
+    // Not sent yet: nothing to e-mail.
+    await api().get(`/document/${overdue.id}/email?reminderLevel=1`).set(auth(token)).expect(404);
+    await api().post(`/reminder/document/${overdue.id}`).set(auth(token)).expect(201);
+
+    const draft = (await api().get(`/document/${overdue.id}/email?reminderLevel=1`).set(auth(token)).expect(200)).body;
+    expect(draft).toMatchObject({ subject: `Rappel - facture ${overdue.number}`, attachmentName: `Rappel ${overdue.number}.pdf`, marksAsSent: false });
+    await api().get(`/document/${overdue.id}/email?reminderLevel=7`).set(auth(token)).expect(400);
+
+    const result = (await send(overdue.id, { reminderLevel: 1, subject: "Rappel" }).expect(200)).body;
+    expect(result.status).toBe("SENT");
+    expect(result.history[0]).toMatchObject({ reminder_level: 1, subject: "Rappel" });
+    const sent = outbox.filter(email => email.subject === "Rappel").at(-1)!;
+    expect(sent.attachments![0].filename).toBe(`Rappel ${overdue.number}.pdf`);
+    expect(sent.attachments![0].content.subarray(0, 5).toString()).toBe("%PDF-");
+
+    // What it was e-mailed as, to whoever reads it.
+    expect((await api().get(`/document/${overdue.id}/emails`).set(auth(token)).expect(200)).body).toHaveLength(1);
+    await api().patch(`/document/${overdue.id}/status`).set(auth(token)).send({ status: "PAID" }).expect(200);
+    expect((await send(overdue.id, { reminderLevel: 1 }).expect(409)).body.code).toBe("DOCUMENT_NOT_EMAILABLE");
   });
 
   it("refuses a recipient that isn't one address, an empty subject or message", async () => {
@@ -114,8 +158,12 @@ describe("document e-mails", () => {
     await db().query("UPDATE companies SET subscription_status = 'TRIAL', trial_ends_at = now() + interval '10 days' WHERE id = $1", [trial.companyId]);
     const trialClient = await createClient(trial.token);
     const quote = await createDocument(trial.token, "QUOTE", trialClient.id);
-    const sendTrial = () => api().post(`/document/${quote.id}/email`).set(auth(trial.token))
-      .send({ to: trialClient.email, subject: "Offre", message: "Bonjour" });
+    // A new draft each time - a quote sent can't go again.
+    const sendTrial = async (expected: number) => {
+      const draft = await createDocument(trial.token, "QUOTE", trialClient.id);
+      return api().post(`/document/${draft.id}/email`).set(auth(trial.token))
+        .send({ to: trialClient.email, subject: "Offre", message: "Bonjour" }).expect(expected);
+    };
     // Four sent yesterday-ish (inside the 24 hours), one more than a day ago.
     await db().query(
       `INSERT INTO document_emails (company_id, document_id, recipient, subject, sent_at)
@@ -125,16 +173,16 @@ describe("document e-mails", () => {
     );
     expect((await api().get(`/document/${quote.id}/email`).set(auth(trial.token)).expect(200)).body)
       .toMatchObject({ sentInWindow: 4, dailyLimit: 5, trial: true });
-    await sendTrial().expect(200);
-    expect((await sendTrial().expect(429)).body.code).toBe("EMAIL_TRIAL_LIMIT");
+    await sendTrial(200);
+    expect((await sendTrial(429)).body.code).toBe("EMAIL_TRIAL_LIMIT");
 
     await db().query("UPDATE companies SET subscription_status = 'ACTIVE', trial_ends_at = NULL WHERE id = $1", [trial.companyId]);
     await db().query(
       "INSERT INTO document_emails (company_id, document_id, recipient, subject) SELECT $1::int, $2::int, 'x@y.ch', 'Offre' FROM generate_series(1, 9)",
       [trial.companyId, quote.id]
     );
-    await sendTrial().expect(200);
-    expect((await sendTrial().expect(429)).body.code).toBe("EMAIL_DAILY_LIMIT");
+    await sendTrial(200);
+    expect((await sendTrial(429)).body.code).toBe("EMAIL_DAILY_LIMIT");
   });
 
   it("never sends from the public demo company", async () => {

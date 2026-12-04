@@ -9,54 +9,79 @@ import { getDepositDeductionsServ, updateDocumentStatusServ } from "./document.s
 import { amountDue } from "./deposit";
 import { hasTypedRecipient, placeholderSourceOf } from "../../pdf/templates/dto/shared";
 import { buildDocumentValues } from "../../pdf/templates/document.placeholders";
+import { buildReminderValues } from "../../pdf/templates/reminder.placeholders";
 import { fillPlaceholders } from "../../pdf/templates/placeholders";
 import { toPdfLanguage } from "../../pdf/templates/pdf-labels";
-import { generateInvoicePdfServ, generateQuotePdfServ } from "../../pdf/pdf.service";
+import { generateInvoicePdfServ, generateQuotePdfServ, generateReminderPdfServ } from "../../pdf/pdf.service";
+import { templateOfDocumentServ } from "../templates/template.service";
+import { reminderToPrintServ } from "../reminders/reminder.service";
 import {
-  assertUnderDailyLimit, attachmentNameOf, defaultEmailTexts, EMAIL_DAILY_LIMITS, EMAIL_LIMIT_WINDOW_MS,
-  emailContentOf, isEmailable, messageToHtml, senderNameOf,
+  assertUnderDailyLimit, attachmentNameOf, EMAIL_DAILY_LIMITS, EMAIL_LIMIT_WINDOW_MS, EmailReminderLevel,
+  emailContentOf, emailTextsOf, isEmailable, isReminderEmailable, messageToHtml, reminderLevelOf, senderNameOf,
 } from "./document-email";
 import {
   countDocumentEmailsSinceInDB, getCompanySubscriptionForUpdateFromDB, getDocumentEmailsFromDB, insertDocumentEmailInDB,
 } from "./document_email.repository";
-import { DocumentEmailDraft, SendDocumentEmailRequest } from "./document_email.types";
+import { DocumentEmail, DocumentEmailDraft, SendDocumentEmailRequest } from "./document_email.types";
 import { recordServerErrorServ } from "../error-log/error_log.service";
 
-// Sending a quote or an invoice to its client by e-mail, its PDF attached
-// (Roadmap's "sending documents"). From MAIL_FROM's address under the
-// company's name ("Dupont Sàrl via Docky"), a reply going to the company's
-// own e-mail. The company's admin only (the routes), never the demo company
-// (its login is public), at most a few a day (document-email.ts). A draft
-// sent this way becomes SENT - frozen like any document sent.
+// Sending a quote, an invoice or one of its payment reminders to the client
+// by e-mail, its PDF attached (see zz_docs/features/document-emails.md).
+// From MAIL_FROM's address under the company's name ("Dupont Sàrl via
+// Docky"), a reply going to the company's own e-mail. The company's admin
+// only (the routes), never the demo company (its login is public), at most
+// a few a day (document-email.ts). A quote or an invoice goes while it's a
+// draft, and becomes SENT - frozen like any document sent; a reminder,
+// once sent (recorded), while its invoice is still SENT - nothing automatic,
+// the user sends it.
 
 // The document as an e-mail needs it: one that can be sent, its client,
-// company, language and texts' values.
-const loadEmailSource = async (id: number, company_id: number) => {
+// company, language, template and texts' values - a reminder's (its date,
+// what it asked for) when `level` is one.
+const loadEmailSource = async (id: number, company_id: number, level: EmailReminderLevel | null) => {
   const document = await getDocumentCompleteServ(id, company_id);
-  if (!isEmailable(document)) {
-    throw new ConflictError("Only an active quote or invoice, not cancelled or rejected, can be e-mailed", "DOCUMENT_NOT_EMAILABLE");
+  if (level === null ? !isEmailable(document) : !isReminderEmailable(document)) {
+    throw new ConflictError(
+      level === null
+        ? "Only a quote or an invoice still a draft can be e-mailed"
+        : "Only a reminder of an invoice still sent and unpaid can be e-mailed",
+      "DOCUMENT_NOT_EMAILABLE"
+    );
   }
+  // That level sent already (a 404 otherwise) - e-mailed as it went out.
+  const reminder = level === null ? null : await reminderToPrintServ(id, company_id, level);
   const client = await getClientByIdServ(document.client_id, company_id);
   const company = await getCompanyByIdServ(company_id);
+  const template = await templateOfDocumentServ(document.template_id, company_id);
   const language = toPdfLanguage(client.language);
   const due = amountDue(document.amount_incl_vat, await getDepositDeductionsServ(document, company_id));
-  const values = buildDocumentValues(placeholderSourceOf(document, client, company, language, due));
-  return { document, client, company, language, values };
+  const source = placeholderSourceOf(document, client, company, language, reminder?.amountDue ?? due);
+  const values = reminder ? buildReminderValues(source, reminder.date) : buildDocumentValues(source);
+  const kind = level === null ? document.type as "QUOTE" | "INVOICE" : "REMINDER";
+  return {
+    document, client, company, language, values,
+    texts: emailTextsOf(template, kind, language, level ?? 1),
+    attachmentName: attachmentNameOf(kind, document.number, language, level ?? 1),
+  };
 };
 
 const windowStart = (now: Date) => new Date(now.getTime() - EMAIL_LIMIT_WINDOW_MS);
 
-export const getDocumentEmailDraftServ = async (id: number, company_id: number): Promise<DocumentEmailDraft> => {
-  const { document, client, company, language, values } = await loadEmailSource(id, company_id);
-  const texts = defaultEmailTexts(document.type, language);
+/** A document's e-mails, the latest first - the form shows the last one, the dialogs all of them. */
+export const getDocumentEmailsServ = async (id: number, company_id: number): Promise<DocumentEmail[]> =>
+  getDocumentEmailsFromDB(id, company_id);
+
+export const getDocumentEmailDraftServ = async (id: number, company_id: number, reminderLevel?: unknown): Promise<DocumentEmailDraft> => {
+  const level = reminderLevelOf(reminderLevel);
+  const { document, client, company, values, texts, attachmentName } = await loadEmailSource(id, company_id, level);
   const status = company.subscription_status ?? "ACTIVE";
   return {
     // A recipient typed by hand on the document has no e-mail stored.
     to: hasTypedRecipient(client, document) ? null : normalizeEmailAddress(client.email),
     subject: fillPlaceholders(texts.subject, values),
     message: fillPlaceholders(texts.message, values),
-    attachmentName: attachmentNameOf(document.type, document.number, language),
-    marksAsSent: document.status === "DRAFT",
+    attachmentName,
+    marksAsSent: level === null,
     sentInWindow: await countDocumentEmailsSinceInDB(company_id, windowStart(new Date())),
     dailyLimit: EMAIL_DAILY_LIMITS[status],
     trial: status === "TRIAL",
@@ -73,13 +98,14 @@ export const sendDocumentEmailServ = async (
   if (company_id === DEMO_COMPANY_ID) {
     throw new ForbiddenError("The demo company can't send e-mails");
   }
+  const level = reminderLevelOf(request.reminderLevel);
   const to = normalizeEmailAddress(request.to);
   if (!to) {
     throw new AppError("One valid e-mail address is required", 400, "EMAIL_RECIPIENT_INVALID");
   }
   const { subject, message } = emailContentOf(request.subject, request.message);
 
-  // One transaction: the limit counted with the company locked, the draft
+  // One transaction: the limit counted with the company locked, a draft
   // marked as sent, its PDF printed as sent (frozen address, look,
   // reference), the e-mail sent, then recorded. The e-mail can't be sent
   // (the SMTP server, a PDF the company's profile can't make yet): nothing
@@ -91,13 +117,15 @@ export const sendDocumentEmailServ = async (
     }
     assertUnderDailyLimit(status, await countDocumentEmailsSinceInDB(company_id, windowStart(new Date())));
 
-    const { document, company, language } = await loadEmailSource(id, company_id);
-    if (document.status === "DRAFT") {
+    const { document, company, attachmentName } = await loadEmailSource(id, company_id, level);
+    if (level === null) {
       await updateDocumentStatusServ(id, company_id, "SENT");
     }
-    const pdf = document.type === "INVOICE"
-      ? await generateInvoicePdfServ(id, company_id)
-      : await generateQuotePdfServ(id, company_id);
+    const pdf = level !== null
+      ? await generateReminderPdfServ(id, company_id, level)
+      : document.type === "INVOICE"
+        ? await generateInvoicePdfServ(id, company_id)
+        : await generateQuotePdfServ(id, company_id);
 
     try {
       await sendEmail({
@@ -109,7 +137,7 @@ export const sendDocumentEmailServ = async (
         // The company's own e-mail, its user's when it has none.
         replyTo: normalizeEmailAddress(company.email) ?? sender.email,
         bcc: request.copyToMe === true ? sender.email : undefined,
-        attachments: [{ filename: attachmentNameOf(document.type, document.number, language), content: Buffer.from(pdf) }],
+        attachments: [{ filename: attachmentName, content: Buffer.from(pdf) }],
       });
     } catch (error) {
       // Recorded (Paramètres > Erreurs, Discord) - an expired mailbox
@@ -117,7 +145,7 @@ export const sendDocumentEmailServ = async (
       void recordServerErrorServ(error, { location: "document e-mail", company_id, user_id: sender.userId });
       throw new AppError("The e-mail couldn't be sent", 502, "EMAIL_SEND_FAILED");
     }
-    await insertDocumentEmailInDB(company_id, id, sender.userId, to, subject);
-    return { status: document.status === "DRAFT" ? "SENT" : document.status, history: await getDocumentEmailsFromDB(id, company_id) };
+    await insertDocumentEmailInDB(company_id, id, sender.userId, to, subject, level);
+    return { status: level === null ? "SENT" : document.status, history: await getDocumentEmailsFromDB(id, company_id) };
   });
 };

@@ -3,7 +3,7 @@ import { createDocument, updateDocument, archiveDocument, unarchiveDocument, get
 import { authenticate } from "../../shared/middlewares/auth.middleware";
 import { documentFromParam, requireDocumentPermission, requireDocumentTypePermission, requirePermission } from "../permissions/permission.middleware";
 import { requireRole } from "../../shared/middlewares/role.middleware";
-import { getDocumentEmailDraft, sendDocumentEmail } from "./document_email.controller";
+import { getDocumentEmailDraft, getDocumentEmails, sendDocumentEmail } from "./document_email.controller";
 
 const router = Router();
 
@@ -39,9 +39,12 @@ router.patch("/:id/status", writeDocument, updateDocumentStatus);
 // A paid invoice's payment date, corrected afterwards.
 router.patch("/:id/paid-date", writeDocument, updatePaidDate);
 
-// Sending a quote or an invoice to its client by e-mail - the company's
-// admin only (document_email.service.ts).
+// Sending a quote, an invoice or one of its reminders to its client by
+// e-mail - the company's admin only (document_email.service.ts); what was
+// sent, to whoever reads the document.
 const sendsEmails = requireRole("ADMIN", "PLATFORM_ADMIN");
+
+router.get("/:id/emails", readDocument, getDocumentEmails);
 
 router.get("/:id/email", sendsEmails, getDocumentEmailDraft);
 

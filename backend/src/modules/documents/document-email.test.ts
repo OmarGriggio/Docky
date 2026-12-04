@@ -1,17 +1,39 @@
 import { describe, expect, it } from "vitest";
 import {
-  assertUnderDailyLimit, attachmentNameOf, defaultEmailTexts, emailContentOf, isEmailable, messageToHtml, senderNameOf,
+  assertUnderDailyLimit, attachmentNameOf, defaultEmailTexts, emailContentOf, emailTextsOf, isEmailable, isReminderEmailable,
+  messageToHtml, reminderLevelOf, senderNameOf,
 } from "./document-email";
 
 describe("isEmailable", () => {
-  it("takes an active quote or invoice, not cancelled or rejected", () => {
+  it("takes an active quote or invoice still a draft - once sent, it's been sent", () => {
     expect(isEmailable({ type: "INVOICE", status: "DRAFT", is_active: true })).toBe(true);
-    expect(isEmailable({ type: "INVOICE", status: "PAID", is_active: true })).toBe(true);
-    expect(isEmailable({ type: "QUOTE", status: "SENT", is_active: true })).toBe(true);
-    expect(isEmailable({ type: "INVOICE", status: "CANCELLED", is_active: true })).toBe(false);
-    expect(isEmailable({ type: "QUOTE", status: "REJECTED", is_active: true })).toBe(false);
-    expect(isEmailable({ type: "QUOTE", status: "SENT", is_active: false })).toBe(false);
+    expect(isEmailable({ type: "QUOTE", status: "DRAFT", is_active: true })).toBe(true);
+    for (const status of ["SENT", "PAID", "CANCELLED", "ACCEPTED", "REJECTED"]) {
+      expect(isEmailable({ type: "INVOICE", status, is_active: true })).toBe(false);
+    }
+    expect(isEmailable({ type: "QUOTE", status: "DRAFT", is_active: false })).toBe(false);
     expect(isEmailable({ type: "PROJECT", status: null, is_active: true })).toBe(false);
+  });
+});
+
+describe("isReminderEmailable", () => {
+  it("takes an active invoice still sent - not once paid or cancelled", () => {
+    expect(isReminderEmailable({ type: "INVOICE", status: "SENT", is_active: true })).toBe(true);
+    expect(isReminderEmailable({ type: "INVOICE", status: "PAID", is_active: true })).toBe(false);
+    expect(isReminderEmailable({ type: "INVOICE", status: "SENT", is_active: false })).toBe(false);
+    expect(isReminderEmailable({ type: "QUOTE", status: "SENT", is_active: true })).toBe(false);
+  });
+});
+
+describe("reminderLevelOf", () => {
+  it("is none without one, 1 to 3, a 400 otherwise", () => {
+    expect(reminderLevelOf(undefined)).toBeNull();
+    expect(reminderLevelOf("")).toBeNull();
+    expect(reminderLevelOf("2")).toBe(2);
+    expect(reminderLevelOf(3)).toBe(3);
+    for (const value of [0, 4, "x", 1.5]) {
+      expect(() => reminderLevelOf(value)).toThrow(expect.objectContaining({ statusCode: 400 }));
+    }
   });
 });
 
@@ -35,12 +57,35 @@ describe("defaultEmailTexts", () => {
     }
     expect(defaultEmailTexts("INVOICE", "DE").subject).toBe("Rechnung {{numero_document}}");
   });
+
+  it("names a reminder's level, with the invoice's number", () => {
+    expect(defaultEmailTexts("REMINDER", "FR", 2).subject).toBe("2e rappel - facture {{numero_facture}}");
+    expect(defaultEmailTexts("REMINDER", "FR", 3).message).toContain("notre mise en demeure");
+    expect(defaultEmailTexts("REMINDER", "DE", 1).subject).toBe("Mahnung - Rechnung {{numero_facture}}");
+    expect(defaultEmailTexts("REMINDER", "EN", 3).message).toContain("our formal notice");
+  });
+});
+
+describe("emailTextsOf", () => {
+  const none = {
+    quote_email_subject: null, quote_email_message: null, invoice_email_subject: null, invoice_email_message: null,
+    reminder_email_subject: null, reminder_email_message: null,
+  };
+
+  it("takes the template's own texts, each blank one the default in the client's language", () => {
+    expect(emailTextsOf(none, "QUOTE", "EN")).toEqual(defaultEmailTexts("QUOTE", "EN"));
+    const own = emailTextsOf({ ...none, invoice_email_subject: "Notre facture {{numero_document}}", invoice_email_message: "  " }, "INVOICE", "DE");
+    expect(own).toEqual({ subject: "Notre facture {{numero_document}}", message: defaultEmailTexts("INVOICE", "DE").message });
+    expect(emailTextsOf({ ...none, reminder_email_message: "Relance" }, "REMINDER", "FR", 2))
+      .toEqual({ subject: "2e rappel - facture {{numero_facture}}", message: "Relance" });
+  });
 });
 
 describe("attachmentNameOf", () => {
   it("names the PDF after the document in the client's language", () => {
     expect(attachmentNameOf("INVOICE", "FAC-2026-0012", "FR")).toBe("Facture FAC-2026-0012.pdf");
     expect(attachmentNameOf("QUOTE", "OFF-2026-0003", "DE")).toBe("Offerte OFF-2026-0003.pdf");
+    expect(attachmentNameOf("REMINDER", "FAC-2026-0012", "FR", 3)).toBe("Mise en demeure FAC-2026-0012.pdf");
   });
 
   it("drops what a file name can't hold", () => {

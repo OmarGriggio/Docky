@@ -19,18 +19,18 @@ export const countDocumentEmailsSinceInDB = async (company_id: number, since: Da
 };
 
 export const insertDocumentEmailInDB = async (
-  company_id: number, document_id: number, sent_by: number, recipient: string, subject: string
+  company_id: number, document_id: number, sent_by: number, recipient: string, subject: string, reminder_level: number | null
 ): Promise<void> => {
   await db().query(
-    "INSERT INTO document_emails (company_id, document_id, sent_by, recipient, subject) VALUES ($1, $2, $3, $4, $5)",
-    [company_id, document_id, sent_by, recipient, subject]
+    "INSERT INTO document_emails (company_id, document_id, sent_by, recipient, subject, reminder_level) VALUES ($1, $2, $3, $4, $5, $6)",
+    [company_id, document_id, sent_by, recipient, subject, reminder_level]
   );
 };
 
 // A document's sending history, the latest first, with who sent each.
 export const getDocumentEmailsFromDB = async (document_id: number, company_id: number): Promise<DocumentEmail[]> => {
   const result = await db().query(
-    `SELECT e.id, e.recipient, e.subject, e.sent_at,
+    `SELECT e.id, e.recipient, e.subject, e.sent_at, e.reminder_level,
             NULLIF(TRIM(CONCAT(u.first_name, ' ', u.last_name)), '') AS sent_by_name, u.email AS sent_by_email
      FROM document_emails e
      LEFT JOIN users u ON u.id = e.sent_by

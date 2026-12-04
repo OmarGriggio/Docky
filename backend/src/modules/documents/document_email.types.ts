@@ -4,6 +4,8 @@ export interface DocumentEmail {
   recipient: string;
   subject: string;
   sent_at: Date;
+  // A payment reminder e-mailed (049) - null: the quote or invoice itself.
+  reminder_level: 1 | 2 | 3 | null;
   // Null once that user is deleted.
   sent_by_name: string | null;
   sent_by_email: string | null;
@@ -29,4 +31,6 @@ export interface SendDocumentEmailRequest {
   subject?: unknown;
   message?: unknown;
   copyToMe?: unknown;
+  // One of the invoice's reminders instead of the invoice itself.
+  reminderLevel?: unknown;
 }
