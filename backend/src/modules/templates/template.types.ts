@@ -82,6 +82,17 @@ export interface Template {
   reminder_text: string | null;
   reminder_text_2: string | null;
   reminder_text_3: string | null;
+
+  // The e-mail a quote, an invoice or a reminder is sent with
+  // (049_add_template_email_texts.sql, documents/document-email.ts) - with
+  // the same {{placeholders}}. Null or blank: the default text in the
+  // client's language.
+  quote_email_subject: string | null;
+  quote_email_message: string | null;
+  invoice_email_subject: string | null;
+  invoice_email_message: string | null;
+  reminder_email_subject: string | null;
+  reminder_email_message: string | null;
 }
 
 /** What a request may set - the rest (id, company, default, archived, header image) has its own route. */

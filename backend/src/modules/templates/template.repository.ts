@@ -17,6 +17,7 @@ const DATA_COLUMNS: (keyof TemplateData)[] = [
   "quote_introduction", "quote_conclusion", "quote_due_days",
   "invoice_introduction", "invoice_conclusion", "invoice_due_days",
   "payment_terms", "early_payment_discount", "early_payment_days", "early_payment_min_amount", "reminder_text", "reminder_text_2", "reminder_text_3",
+  "quote_email_subject", "quote_email_message", "invoice_email_subject", "invoice_email_message", "reminder_email_subject", "reminder_email_message",
 ];
 
 /** The company's templates, its default first, then by name - archived ones only when asked. */

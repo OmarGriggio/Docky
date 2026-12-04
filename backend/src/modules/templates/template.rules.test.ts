@@ -9,6 +9,19 @@ describe("normalizeTemplateData", () => {
     expect(() => normalizeTemplateData({})).toThrow();
   });
 
+  it("keeps the e-mail texts, blank as none, a subject on one line and within the e-mail's limits", () => {
+    const data = normalizeTemplateData({
+      name: "a", quote_email_subject: "Offre\r\n{{numero_document}}", quote_email_message: "Bonjour\n\nCi-joint", invoice_email_subject: "  ", reminder_email_message: null,
+    });
+    expect(data).toMatchObject({
+      quote_email_subject: "Offre {{numero_document}}", quote_email_message: "Bonjour\n\nCi-joint",
+      invoice_email_subject: null, invoice_email_message: null, reminder_email_subject: null, reminder_email_message: null,
+    });
+    expect(() => normalizeTemplateData({ name: "a", reminder_email_subject: "x".repeat(201) })).toThrow();
+    expect(() => normalizeTemplateData({ name: "a", invoice_email_message: "x".repeat(5001) })).toThrow();
+    expect(() => normalizeTemplateData({ name: "a", quote_email_message: 42 })).toThrow();
+  });
+
   it("keeps known layouts and fonts, the defaults otherwise", () => {
     expect(normalizeTemplateData({ name: "a", layout: "MODERN", font: "LATO" })).toMatchObject({ layout: "MODERN", font: "LATO" });
     expect(normalizeTemplateData({ name: "a", layout: "BANNER" })).toMatchObject({ layout: "BANNER" });

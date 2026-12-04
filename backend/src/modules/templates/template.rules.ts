@@ -3,6 +3,7 @@
 
 import { isFontFamily } from "../../pdf/core/pdf-fonts";
 import { AppError } from "../../shared/types/errors";
+import { MESSAGE_MAX_LENGTH, SUBJECT_MAX_LENGTH } from "../documents/document-email";
 import { COLOR_ELEMENTS, ElementColors, layoutOf, FrozenTemplateStyle, MAX_PALETTE, PaletteColor, Template, TemplateData, TemplateStyle } from "./template.types";
 
 const MAX_AMOUNT = 9999999999.99;
@@ -47,14 +48,26 @@ export const normalizeElementColors = (value: unknown, paletteLength: number): E
   return colors;
 };
 
-const text = (value: unknown, field: string): string | null => {
+const text = (value: unknown, field: string, max = MAX_TEXT): string | null => {
   if (value === null || value === undefined) {
     return null;
   }
-  if (typeof value !== "string" || value.length > MAX_TEXT) {
-    throw new AppError(`${field} must be a text of ${MAX_TEXT} characters or fewer`, 400);
+  if (typeof value !== "string" || value.length > max) {
+    throw new AppError(`${field} must be a text of ${max} characters or fewer`, 400);
   }
   return value;
+};
+
+// The e-mail texts, at most what an e-mail sent takes (documents/
+// document-email.ts) - blank is none (the default text). A subject on one line.
+const EMAIL_TEXT_FIELDS = {
+  quote_email_subject: SUBJECT_MAX_LENGTH, invoice_email_subject: SUBJECT_MAX_LENGTH, reminder_email_subject: SUBJECT_MAX_LENGTH,
+  quote_email_message: MESSAGE_MAX_LENGTH, invoice_email_message: MESSAGE_MAX_LENGTH, reminder_email_message: MESSAGE_MAX_LENGTH,
+} as const;
+
+const emailText = (value: unknown, field: keyof typeof EMAIL_TEXT_FIELDS): string | null => {
+  const checked = text(typeof value === "string" && field.endsWith("_subject") ? value.replace(/[\r\n]+/g, " ") : value, field, EMAIL_TEXT_FIELDS[field]);
+  return checked?.trim() ? checked : null;
 };
 
 const days = (value: unknown, field: string): number | null => {
@@ -106,6 +119,8 @@ export const normalizeTemplateData = (data: Partial<Record<keyof TemplateData, u
     element_colors: normalizeElementColors(data.element_colors, palette.length),
     show_currency: data.show_currency === true,
     ...texts,
+    ...Object.fromEntries(Object.keys(EMAIL_TEXT_FIELDS).map(field =>
+      [field, emailText(data[field as keyof typeof EMAIL_TEXT_FIELDS], field as keyof typeof EMAIL_TEXT_FIELDS)])) as Pick<TemplateData, keyof typeof EMAIL_TEXT_FIELDS>,
     quote_due_days: days(data.quote_due_days, "quote_due_days"),
     invoice_due_days: days(data.invoice_due_days, "invoice_due_days"),
     early_payment_discount: discount,
