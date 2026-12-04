@@ -2,6 +2,8 @@ import { formatLongDateIn, greetingOf, letterLanguageOf } from '../../../shared/
 import { PageTitleService } from '../../../shared/services/page-title.service';
 import { InvoiceRemindersDialog } from '../../reminders/invoice-reminders/invoice-reminders';
 import { DocumentEmailDialog } from '../document-email-dialog/document-email-dialog';
+import { DocumentEmail } from '../../../shared/models/document-email';
+import { formatDateTime } from '../../../shared/utils/date-time';
 import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { PricePipe } from '../../../shared/pipes/price.pipe';
 import { FormsModule } from '@angular/forms';
@@ -532,13 +534,24 @@ export class DocumentForm implements OnInit, HasUnsavedChanges {
   // The "Rappels" dialog of a sent invoice.
   remindersVisible = signal(false);
   // "Envoyer par e-mail" (DocumentEmailDialog): the company's admin, a saved
-  // quote or invoice, not archived, cancelled or rejected.
+  // quote or invoice still a draft (once sent, it's been sent - a quote back
+  // to DRAFT can go again).
   emailVisible = signal(false);
   canSendEmail = computed(() =>
     (this.authService.isAdmin() || this.authService.isPlatformAdmin())
     && this.editingDocumentId() !== null
     && this.isActive()
-    && this.status() !== 'CANCELLED' && this.status() !== 'REJECTED');
+    && this.status() === 'DRAFT');
+  // The last time the document itself was e-mailed - shown beside its status.
+  lastEmail = signal<DocumentEmail | null>(null);
+  readonly formatDateTime = formatDateTime;
+
+  private loadLastEmail(id: number): void {
+    this.documentService.getEmails(id).subscribe({
+      next: emails => this.lastEmail.set(emails.find(email => email.reminder_level === null) ?? null),
+      error: err => this.notifications.error('document-form', err)
+    });
+  }
 
   openEmail(): void {
     // The saved version is what's printed and sent.
@@ -1017,6 +1030,7 @@ export class DocumentForm implements OnInit, HasUnsavedChanges {
   // this exact document instead of creating a new one.
   private loadForEdit(id: number): void {
     this.editingDocumentId.set(id);
+    this.loadLastEmail(id);
     // Just created by this same form (see submit()) - say so.
     if (this.justCreated) {
       this.saveMessage.set(this.transloco.translate('documents.form.saved'));

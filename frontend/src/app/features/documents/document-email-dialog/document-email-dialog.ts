@@ -14,6 +14,7 @@ import { NotificationService } from '../../../shared/services/notification.servi
 import { CompanyProfileLink } from '../../../shared/components/company-profile-link/company-profile-link';
 import { needsCompanyProfile } from '../../../shared/utils/api-error';
 import { documentEmailErrorKey } from './document-email-error';
+import { formatDateTime } from '../../../shared/utils/date-time';
 
 // "Envoyer par e-mail": a quote or an invoice sent to its client, its PDF
 // attached - the recipient, subject and message prefilled by the backend in
@@ -36,6 +37,8 @@ export class DocumentEmailDialog {
   visible = model<boolean>(false);
   documentId = input<number | null>(null);
   documentNumber = input<string>('');
+  // One of the invoice's reminders (its level) instead of the document itself.
+  reminderLevel = input<number | null>(null);
 
   sent = output<DocumentStatus>();
 
@@ -61,28 +64,22 @@ export class DocumentEmailDialog {
     // Every opening starts from the backend's prefilled texts.
     effect(() => {
       const id = this.documentId();
+      const level = this.reminderLevel();
       if (this.visible() && id !== null) {
-        this.load(id);
+        this.load(id, level);
       }
     });
   }
 
-  // "04.12.2026 14:05", the viewer's own time - a moment, not a calendar
-  // date like `appDate`'s. Not Angular's DatePipe: its locale data would end
-  // up in the initial bundle (see app-date.pipe.ts).
-  sentAt(value: string): string {
-    const date = new Date(value);
-    const two = (n: number) => String(n).padStart(2, '0');
-    return `${two(date.getDate())}.${two(date.getMonth() + 1)}.${date.getFullYear()} ${two(date.getHours())}:${two(date.getMinutes())}`;
-  }
+  readonly sentAt = formatDateTime;
 
-  private load(id: number): void {
+  private load(id: number, level: number | null): void {
     this.draft.set(null);
     this.errorKey.set(null);
     this.showRequired.set(false);
     this.copyToMe.set(false);
     this.loading.set(true);
-    this.documentService.getEmailDraft(id).subscribe({
+    this.documentService.getEmailDraft(id, level).subscribe({
       next: draft => {
         this.draft.set(draft);
         this.to.set(draft.to ?? '');
@@ -115,6 +112,7 @@ export class DocumentEmailDialog {
       subject: this.subject(),
       message: this.message(),
       copyToMe: this.copyToMe(),
+      reminderLevel: this.reminderLevel(),
     }).subscribe({
       next: result => {
         this.sending.set(false);

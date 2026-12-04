@@ -523,7 +523,7 @@ export class DocumentListComponent implements OnInit {
   }
 
   // "Envoyer par e-mail" (DocumentEmailDialog) - the company's admin, a
-  // quote or invoice not archived, cancelled or rejected.
+  // quote or invoice still a draft.
   emailDocument = signal<Document | null>(null);
   emailVisible = signal(false);
 
@@ -531,7 +531,7 @@ export class DocumentListComponent implements OnInit {
     return (this.auth.isAdmin() || this.auth.isPlatformAdmin())
       && (document.type === 'QUOTE' || document.type === 'INVOICE')
       && document.is_active
-      && document.status !== 'CANCELLED' && document.status !== 'REJECTED';
+      && document.status === 'DRAFT';
   }
 
   private openEmail(document: Document): void {

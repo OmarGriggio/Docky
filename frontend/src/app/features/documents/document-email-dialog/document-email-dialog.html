@@ -1,6 +1,6 @@
 <p-dialog
   [(visible)]="visible"
-  [header]="('documents.email.title' | transloco) + ' – ' + documentNumber()"
+  [header]="('documents.email.title' | transloco) + ' – ' + (reminderLevel() ? ('reminders.levels.' + reminderLevel() | transloco) + ' – ' : '') + documentNumber()"
   [modal]="true"
   [focusOnShow]="false"
   [style]="{ width: '40rem' }"
@@ -68,7 +68,12 @@
           <h3 class="m-0 text-sm font-semibold text-gray-700">{{ 'documents.email.history' | transloco }}</h3>
           @for (email of current.history; track email.id) {
             <div class="flex flex-col border border-gray-200 rounded-md px-3 py-2">
-              <span class="text-sm">{{ email.recipient }} · {{ email.subject }}</span>
+              <span class="text-sm">
+                @if (email.reminder_level) {
+                  <span class="font-medium">{{ 'reminders.levels.' + email.reminder_level | transloco }}</span> ·
+                }
+                {{ email.recipient }} · {{ email.subject }}
+              </span>
               <span class="text-xs text-gray-500">
                 {{ sentAt(email.sent_at) }}
                 @if (email.sent_by_name || email.sent_by_email) {

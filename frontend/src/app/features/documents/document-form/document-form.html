@@ -44,6 +44,13 @@
             (onClick)="askPaidDate('edit')"
           />
         }
+        <!-- The last time it was e-mailed (DocumentEmailDialog). -->
+        @if (lastEmail(); as email) {
+          <span class="flex items-center gap-1 text-xs text-gray-500">
+            <i class="pi pi-envelope" aria-hidden="true"></i>
+            {{ 'documents.email.sentOn' | transloco: { date: formatDateTime(email.sent_at), to: email.recipient } }}
+          </span>
+        }
         <!-- "Comment remplir ?": the guided tour of this form (guideSteps). -->
         <p-button data-tour="help" size="small" type="button" icon="pi pi-question-circle" severity="secondary" [text]="true" [rounded]="true" class="max-md:hidden"
           [title]="'documents.guide.open' | transloco" [ariaLabel]="'documents.guide.open' | transloco" (onClick)="tour.open()" />

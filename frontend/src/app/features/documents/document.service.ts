@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Document, DocumentType, DocumentStatus, DocumentContentSection, DocumentRecipient } from '../../shared/models/document';
 import { environment } from '../../../environments/environment';
 import { DocumentDeductions } from '../../shared/models/billing';
-import { DocumentEmailDraft, DocumentEmailSent, SendDocumentEmail } from '../../shared/models/document-email';
+import { DocumentEmail, DocumentEmailDraft, DocumentEmailSent, SendDocumentEmail } from '../../shared/models/document-email';
 
 const API_BASE = environment.apiUrl;
 
@@ -83,9 +83,17 @@ export class DocumentService {
     return this.http.patch<Document>(`${API_BASE}/document/${id}/paid-date`, { paid_date: paidDate });
   }
 
-  // "Envoyer par e-mail" (DocumentEmailDialog) - the company's admin only.
-  getEmailDraft(id: number) {
-    return this.http.get<DocumentEmailDraft>(`${API_BASE}/document/${id}/email`);
+  // "Envoyer par e-mail" (DocumentEmailDialog) - the company's admin only;
+  // a reminder level: that reminder of the invoice, not the invoice itself.
+  getEmailDraft(id: number, reminderLevel: number | null = null) {
+    return this.http.get<DocumentEmailDraft>(`${API_BASE}/document/${id}/email`, {
+      params: reminderLevel ? { reminderLevel } : {}
+    });
+  }
+
+  // What the document was e-mailed as so far, the latest first.
+  getEmails(id: number) {
+    return this.http.get<DocumentEmail[]>(`${API_BASE}/document/${id}/emails`);
   }
 
   sendEmail(id: number, email: SendDocumentEmail) {

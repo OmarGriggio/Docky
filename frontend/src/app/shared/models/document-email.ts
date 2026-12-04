@@ -7,6 +7,8 @@ export interface DocumentEmail {
   recipient: string;
   subject: string;
   sent_at: string;
+  // A payment reminder e-mailed (its level) - null: the quote or invoice itself.
+  reminder_level: 1 | 2 | 3 | null;
   sent_by_name: string | null;
   sent_by_email: string | null;
 }
@@ -29,6 +31,8 @@ export interface SendDocumentEmail {
   subject: string;
   message: string;
   copyToMe: boolean;
+  // One of the invoice's reminders instead of the invoice itself.
+  reminderLevel: number | null;
 }
 
 export interface DocumentEmailSent {
