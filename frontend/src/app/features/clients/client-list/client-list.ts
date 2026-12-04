@@ -29,6 +29,7 @@ import { BreakpointService } from '../../../shared/services/breakpoint.service';
 import { PostalCodeCity } from '../../../shared/components/postal-code-city/postal-code-city';
 import { splitPostalCodeCity } from '../../../shared/utils/postal-code-search';
 import { NotificationService } from '../../../shared/services/notification.service';
+import { BulkArchiveBarComponent } from '../../../shared/components/bulk-archive-bar/bulk-archive-bar';
 
 // Stable shared reference for "no documents yet" - see document-list.ts's
 // own EMPTY_LINES for why (a freshly-allocated [] on every template check
@@ -38,7 +39,7 @@ const EMPTY_DOCUMENTS: Document[] = [];
 @Component({
   selector: 'app-client-list',
   standalone: true,
-  imports: [RouterLink, ListToolbarComponent, TableModule, TagModule, Menu, Button, Dialog, InputText, Select, Tabs, TabList, Tab, FormsModule, AppDatePipe, PricePipe, ClientForm, ConfirmDialogComponent, PostalCodeCity, TranslocoPipe],
+  imports: [RouterLink, ListToolbarComponent, TableModule, TagModule, Menu, Button, Dialog, InputText, Select, Tabs, TabList, Tab, FormsModule, AppDatePipe, PricePipe, ClientForm, ConfirmDialogComponent, BulkArchiveBarComponent, PostalCodeCity, TranslocoPipe],
   templateUrl: './client-list.html',
   // Tried ChangeDetectionStrategy.OnPush here as an experiment - reverted.
   // It broke switching directly from one cell's edit mode to another
@@ -103,6 +104,14 @@ export class ClientListComponent implements OnInit {
   }
   showArchived = signal(false);
 
+  // The toolbar's ☑ button: the checkbox column shown (off by default).
+  selecting = signal(false);
+  // The rows ticked for "Archiver (n)" / "Restaurer (n)" (app-bulk-archive-bar)
+  // - emptied on every reload and tab switch.
+  selected = signal<ClientListItem[]>([]);
+  archiveOne = (client: ClientListItem) => this.clientService.archiveClient(client.id);
+  unarchiveOne = (client: ClientListItem) => this.clientService.unarchiveClient(client.id);
+
   // Expandable rows - a client's own quotes/invoices (see onRowExpand
   // below), fetched lazily the first time a row is expanded and kept
   // around after that. Signals, not plain mutated Maps/Sets - see
@@ -159,9 +168,10 @@ export class ClientListComponent implements OnInit {
     this.loadClients();
   }
 
-  private loadClients(): void {
+  loadClients(): void {
     this.clientService.getClients(this.showArchived()).subscribe({
       next: data => {
+        this.selected.set([]);
         // "Non défini" isn't a client of its own (see shared/models/client.ts).
         this.clients.set(data.filter(client => !client.is_placeholder));
       },

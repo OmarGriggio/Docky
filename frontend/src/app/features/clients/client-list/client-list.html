@@ -1,4 +1,7 @@
 <app-list-toolbar
+  [selectable]="canWrite() && !isMobile()"
+  [selecting]="selecting()"
+  (selectingChange)="selecting.set($event); selected.set([])"
   [title]="'nav.clients' | transloco"
   [(search)]="search"
   [showArchived]="showArchived()"
@@ -8,7 +11,7 @@
   [extraMenuItems]="toolbarMenuItems()"
 />
 
-<p-tabs [value]="activeType()" (valueChange)="activeType.set($any($event))" class="mb-3">
+<p-tabs [value]="activeType()" (valueChange)="activeType.set($any($event)); selected.set([])" class="mb-3">
   <p-tablist>
     <p-tab value="PROFESSIONAL">{{ 'clients.tabProfessional' | transloco }}</p-tab>
     <p-tab value="INDIVIDUAL">{{ 'clients.tabIndividual' | transloco }}</p-tab>
@@ -59,9 +62,15 @@
     }
   </div>
 } @else {
-  <p-table [value]="filteredClients()" dataKey="id" showGridlines editMode="row" size="small" [expandedRowKeys]="expandedRowKeys" (onRowExpand)="onRowExpand($event)">
+  @if (canWrite()) {
+    <app-bulk-archive-bar [active]="selecting()" [(selection)]="selected" [archive]="archiveOne" [unarchive]="unarchiveOne" source="client-list" (changed)="loadClients()" />
+  }
+  <p-table [value]="filteredClients()" dataKey="id" showGridlines editMode="row" size="small" [expandedRowKeys]="expandedRowKeys" (onRowExpand)="onRowExpand($event)" [selection]="selected()" (selectionChange)="selected.set($event)">
     <ng-template #header>
       <tr>
+        @if (canWrite() && selecting()) {
+          <th class="w-10"><p-tableHeaderCheckbox /></th>
+        }
         @if (canSeeDocuments()) {
           <th style="width: 3rem"></th>
         }
@@ -90,12 +99,15 @@
 
     <ng-template #emptymessage>
       <tr>
-        <td colspan="11" class="text-center text-gray-500">{{ (search().trim() ? 'clients.noSearchResults' : 'clients.noClients') | transloco }}</td>
+        <td colspan="12" class="text-center text-gray-500">{{ (search().trim() ? 'clients.noSearchResults' : 'clients.noClients') | transloco }}</td>
       </tr>
     </ng-template>
 
     <ng-template #body let-client let-editing="editing" let-rowIndex="rowIndex">
       <tr [pEditableRow]="client">
+        @if (canWrite() && selecting()) {
+          <td><p-tableCheckbox [value]="client" /></td>
+        }
         <!-- The client's quotes/invoices: only for whoever may read them. -->
         @if (canSeeDocuments()) {
           <td>
@@ -225,7 +237,7 @@
         <!-- !-prefixed: overrides PrimeNG's own default cell padding
              (higher-specificity descendant selector on p-table's own td),
              which a plain Tailwind utility class wouldn't win against. -->
-        <td colspan="11" class="p-0!">
+        <td colspan="12" class="p-0!">
           @if (isLoadingDocuments(client)) {
             <p>{{ 'common.loading' | transloco }}</p>
           } @else if (documentsFor(client).length === 0) {
