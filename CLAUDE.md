@@ -17,7 +17,7 @@ Solo learning project (SaaS for small construction companies). See [README.md](R
 Read the one you're about to touch first - each holds its rules, endpoints, migrations, edge cases and what's tested:
 
 - [documents.md](zz_docs/features/documents.md) - quotes, invoices and chantiers: lifecycle and editability, frozen address, typed-in recipient ("Saisie manuelle"), saving content, sections, rounding, VAT, service period, default texts, a chantier's resources.
-- [document-emails.md](zz_docs/features/document-emails.md) - sending a quote or an invoice to its client by e-mail: the admin only, a draft becoming SENT, the daily limits, the sender and reply-to, the history.
+- [document-emails.md](zz_docs/features/document-emails.md) - sending a quote, an invoice or a reminder to its client by e-mail: the admin only, a draft becoming SENT, a reminder by hand, the texts in the templates, the daily limits, the sender and reply-to, the history.
 - [deposits.md](zz_docs/features/deposits.md) - deposit invoices, the chantier's billing card, the final invoice deducting them.
 - [pdf.md](zz_docs/features/pdf.md) - PDF generators and layout, styled text, Swiss QR-bill (addresses, payment references, errors), early payment discount, standalone slip.
 - [templates.md](zz_docs/features/templates.md) - templates ("Modèles"): look, texts, conditions, frozen style, live preview.

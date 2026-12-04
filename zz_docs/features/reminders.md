@@ -2,6 +2,8 @@
 
 Reminder levels, their settings, sending and printing them.
 
+A reminder sent (recorded) can then be e-mailed to the client with its PDF, by the company's admin, from its row in the reminders dialog - by hand only, nothing is ever sent automatically: see [document-emails.md](document-emails.md).
+
 Moved out of CLAUDE.md on 2026-11-26 - keep it up to date in the same commit as the code it describes.
 
 ## Backend
