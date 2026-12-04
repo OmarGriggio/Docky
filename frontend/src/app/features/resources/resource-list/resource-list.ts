@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { BulkArchiveBarComponent } from '../../../shared/components/bulk-archive-bar/bulk-archive-bar';
 import { PermissionService } from '../../../shared/services/permission.service';
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -25,7 +26,7 @@ import { NotificationService } from '../../../shared/services/notification.servi
 @Component({
   selector: 'app-resource-list',
   standalone: true,
-  imports: [ListToolbarComponent, TableModule, InputText, InputNumber, Menu, Button, Dialog, FormsModule, PricePipe, ResourceForm, UnitSelect, ConfirmDialogComponent, TranslocoPipe],
+  imports: [ListToolbarComponent, TableModule, InputText, InputNumber, Menu, Button, Dialog, FormsModule, PricePipe, ResourceForm, UnitSelect, ConfirmDialogComponent, BulkArchiveBarComponent, TranslocoPipe],
   templateUrl: './resource-list.html',
   providers: [UnitListStore],
 })
@@ -49,6 +50,14 @@ export class ResourceListComponent implements OnInit {
   // services list.
   showReference = computed(() => this.currentType() !== 'SERVICE');
   showArchived = signal(false);
+
+  // The toolbar's ☑ button: the checkbox column shown (off by default).
+  selecting = signal(false);
+  // The rows ticked for "Archiver (n)" / "Restaurer (n)" (app-bulk-archive-bar)
+  // - emptied on every reload.
+  selected = signal<Resource[]>([]);
+  archiveOne = (resource: Resource) => this.resourceService.archiveResource(resource.id);
+  unarchiveOne = (resource: Resource) => this.resourceService.unarchiveResource(resource.id);
 
   private titleLabel = translateSignal('resources.title');
   private materialLabel = translateSignal('nav.material');
@@ -112,9 +121,10 @@ export class ResourceListComponent implements OnInit {
     });
   }
 
-  private loadResources(): void {
+  loadResources(): void {
     this.resourceService.getResources(this.currentType() ?? undefined, this.showArchived()).subscribe({
       next: data => {
+        this.selected.set([]);
         this.resources.set(data);
       },
       error: err => {
