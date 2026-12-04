@@ -2,6 +2,15 @@
 
 Every release of Docky, newest first. One version for the whole app (backend and frontend ship together from `main`), numbered `MAJOR.MINOR.PATCH` - see CLAUDE.md's Workflow for when each part goes up and how a release is made. Each release is tagged `vX.Y.Z` on `main`.
 
+## [1.11.1] - 2026-12-04
+
+### Added
+- Select several rows at once in the clients, quotes, invoices, chantiers and resources lists - the ☑ button beside the search shows a checkbox column, then archive or restore every row ticked in one go.
+
+### Changed
+- A quote's form has its own discount and payment terms, like an invoice's, printed on its PDF.
+- "Facturer" starts a chantier's final invoice with its quote's discount, still editable.
+
 ## [1.11.0] - 2026-12-02
 
 ### Added
