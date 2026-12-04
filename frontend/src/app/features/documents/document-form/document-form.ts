@@ -843,6 +843,11 @@ export class DocumentForm implements OnInit, HasUnsavedChanges {
     if (project.quote_template_id != null) {
       this.pickTemplate(project.quote_template_id);
     }
+    // And with its quote's discount - the chantier's lines don't carry it;
+    // still changeable on the form.
+    if (project.quote_discount) {
+      this.discount.set(project.quote_discount);
+    }
 
     // The chantier's own address (see project.service.ts's acceptQuoteServ -
     // it lives on the chantier's own backing document, not duplicated on

@@ -35,6 +35,8 @@ export interface Project {
   quote_number: string | null;
   // That quote's template - "Facturer" starts the final invoice from it.
   quote_template_id?: number | null;
+  // That quote's discount % - "Facturer" starts the final invoice with it.
+  quote_discount?: number | null;
 }
 
 export interface CreateProjectPayload {

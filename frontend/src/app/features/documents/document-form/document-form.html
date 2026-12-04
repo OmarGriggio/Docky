@@ -249,23 +249,24 @@
     <app-document-sections [(sections)]="sections" [type]="type()" [locked]="locked()" [showRequired]="showRequired()" />
 
     <div class="ui-form mb-4">
-      @if (type() === 'INVOICE') {
-        <p-floatlabel variant="on">
-          <p-inputnumber
-            size="small"
-            inputId="discount"
-            [ngModel]="discount()"
-            (ngModelChange)="discount.set($event)"
-            [disabled]="locked()"
-            mode="decimal"
-            [minFractionDigits]="2"
-            [min]="0"
-            [max]="100"
-            suffix=" %"
-          />
-          <label for="discount">{{ 'documents.form.discount' | transloco }}</label>
-        </p-floatlabel>
+      <!-- A quote's discount too - its total and PDF already applied one. -->
+      <p-floatlabel variant="on">
+        <p-inputnumber
+          size="small"
+          inputId="discount"
+          [ngModel]="discount()"
+          (ngModelChange)="discount.set($event)"
+          [disabled]="locked()"
+          mode="decimal"
+          [minFractionDigits]="2"
+          [min]="0"
+          [max]="100"
+          suffix=" %"
+        />
+        <label for="discount">{{ 'documents.form.discount' | transloco }}</label>
+      </p-floatlabel>
 
+      @if (type() === 'INVOICE') {
         <p-floatlabel variant="on">
           <p-inputnumber
             size="small"
@@ -295,23 +296,21 @@
           [(text)]="conclusion"
         />
       </div>
-      <!-- An invoice's own payment terms, copied from its template when it's
-           created - a quote prints its template's as they are. -->
-      @if (type() === 'INVOICE') {
-        <div class="ui-form__full" data-tour="payment-terms">
-          <p class="m-0 mb-1 text-sm font-medium text-gray-700">{{ 'documents.form.paymentTerms' | transloco }}</p>
-          <app-document-text-block
-            field="paymentTerms"
-            [placeholder]="'documents.form.paymentTermsPlaceholder' | transloco"
-            [type]="type()"
-            [resolve]="resolvePlaceholders"
-            [template]="canManageTemplates() ? selectedTemplate() : null"
-            (templateSaved)="onTemplateSaved($event)"
-            [locked]="locked()"
-            [(text)]="paymentTerms"
-          />
-        </div>
-      }
+      <!-- The document's own payment terms, copied from its template when
+           it's created - a quote's too (one made before had its template's). -->
+      <div class="ui-form__full" data-tour="payment-terms">
+        <p class="m-0 mb-1 text-sm font-medium text-gray-700">{{ 'documents.form.paymentTerms' | transloco }}</p>
+        <app-document-text-block
+          field="paymentTerms"
+          [placeholder]="'documents.form.paymentTermsPlaceholder' | transloco"
+          [type]="type()"
+          [resolve]="resolvePlaceholders"
+          [template]="canManageTemplates() ? selectedTemplate() : null"
+          (templateSaved)="onTemplateSaved($event)"
+          [locked]="locked()"
+          [(text)]="paymentTerms"
+        />
+      </div>
     </div>
 
   </p-card>
