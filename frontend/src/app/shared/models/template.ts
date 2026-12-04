@@ -70,6 +70,16 @@ export interface Template {
   reminder_text: string | null;
   reminder_text_2: string | null;
   reminder_text_3: string | null;
+
+  // The e-mail a quote, an invoice or a reminder (every level) is sent with
+  // - its subject and message, with the same placeholders. Null or blank:
+  // the default text in the client's language.
+  quote_email_subject: string | null;
+  quote_email_message: string | null;
+  invoice_email_subject: string | null;
+  invoice_email_message: string | null;
+  reminder_email_subject: string | null;
+  reminder_email_message: string | null;
 }
 
 /** What a save sends - the default, the archive and the header image have their own requests. */

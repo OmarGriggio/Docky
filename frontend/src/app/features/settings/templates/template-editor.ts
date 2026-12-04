@@ -184,6 +184,12 @@ export class TemplateEditor implements OnInit, HasUnsavedChanges {
     reminder_text: [''],
     reminder_text_2: [''],
     reminder_text_3: [''],
+    quote_email_subject: ['', Validators.maxLength(200)],
+    quote_email_message: ['', Validators.maxLength(5000)],
+    invoice_email_subject: ['', Validators.maxLength(200)],
+    invoice_email_message: ['', Validators.maxLength(5000)],
+    reminder_email_subject: ['', Validators.maxLength(200)],
+    reminder_email_message: ['', Validators.maxLength(5000)],
   }, { validators: earlyPaymentDaysRequired });
 
   private formStatus = toSignal(this.form.statusChanges, { initialValue: this.form.status });
@@ -321,6 +327,12 @@ export class TemplateEditor implements OnInit, HasUnsavedChanges {
       reminder_text: template.reminder_text ?? '',
       reminder_text_2: template.reminder_text_2 ?? '',
       reminder_text_3: template.reminder_text_3 ?? '',
+      quote_email_subject: template.quote_email_subject ?? '',
+      quote_email_message: template.quote_email_message ?? '',
+      invoice_email_subject: template.invoice_email_subject ?? '',
+      invoice_email_message: template.invoice_email_message ?? '',
+      reminder_email_subject: template.reminder_email_subject ?? '',
+      reminder_email_message: template.reminder_email_message ?? '',
     });
   }
 
@@ -346,6 +358,13 @@ export class TemplateEditor implements OnInit, HasUnsavedChanges {
       reminder_text: value.reminder_text.trim() ? value.reminder_text : null,
       reminder_text_2: value.reminder_text_2.trim() ? value.reminder_text_2 : null,
       reminder_text_3: value.reminder_text_3.trim() ? value.reminder_text_3 : null,
+      // Blank: the default e-mail text, in the client's language.
+      quote_email_subject: value.quote_email_subject.trim() || null,
+      quote_email_message: value.quote_email_message.trim() ? value.quote_email_message : null,
+      invoice_email_subject: value.invoice_email_subject.trim() || null,
+      invoice_email_message: value.invoice_email_message.trim() ? value.invoice_email_message : null,
+      reminder_email_subject: value.reminder_email_subject.trim() || null,
+      reminder_email_message: value.reminder_email_message.trim() ? value.reminder_email_message : null,
       // An emptied number field comes back null - stored as "none" (0).
       early_payment_discount: value.early_payment_discount ?? 0,
       early_payment_min_amount: value.early_payment_min_amount ?? 0,

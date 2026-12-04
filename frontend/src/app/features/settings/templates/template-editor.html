@@ -181,6 +181,20 @@
                   <p-inputnumber [inputId]="kind + '_due_days'" [formControlName]="kind + '_due_days'" [min]="0" [useGrouping]="false" [suffix]="'documentTemplates.daysSuffix' | transloco" />
                   <label [for]="kind + '_due_days'">{{ (kind === 'quote' ? 'documentTemplates.quoteDueDays' : 'documentTemplates.invoiceDueDays') | transloco }}</label>
                 </p-floatlabel>
+
+                <!-- The e-mail it's sent with ("Envoyer par e-mail") - blank: the default text. -->
+                <h4 class="ui-form__full m-0 mt-2 text-sm font-semibold text-gray-700">{{ 'templates.email.title' | transloco }}</h4>
+                <p-floatlabel variant="on" class="ui-form__full">
+                  <input pInputText [id]="kind + '_email_subject'" [formControlName]="kind + '_email_subject'" maxlength="200" class="w-full" />
+                  <label [for]="kind + '_email_subject'">{{ 'templates.email.subject' | transloco }}</label>
+                </p-floatlabel>
+                <div class="ui-form__full">
+                  <p-floatlabel variant="on">
+                    <textarea pTextarea [id]="kind + '_email_message'" [formControlName]="kind + '_email_message'" rows="6" maxlength="5000"></textarea>
+                    <label [for]="kind + '_email_message'">{{ 'templates.email.message' | transloco }}</label>
+                  </p-floatlabel>
+                  <p class="m-0 mt-1 text-xs text-gray-500">{{ 'templates.email.hint' | transloco }}</p>
+                </div>
               </div>
             </p-tabpanel>
           }
@@ -233,6 +247,20 @@
                     }
                   </ul>
                 </details>
+
+              <!-- The e-mail a reminder is sent with - one for every level. -->
+              <h4 class="ui-form__full m-0 mt-2 text-sm font-semibold text-gray-700">{{ 'templates.email.title' | transloco }}</h4>
+              <p-floatlabel variant="on" class="ui-form__full">
+                <input pInputText id="reminder_email_subject" formControlName="reminder_email_subject" maxlength="200" class="w-full" />
+                <label for="reminder_email_subject">{{ 'templates.email.subject' | transloco }}</label>
+              </p-floatlabel>
+              <div class="ui-form__full">
+                <p-floatlabel variant="on">
+                  <textarea pTextarea id="reminder_email_message" formControlName="reminder_email_message" rows="6" maxlength="5000"></textarea>
+                  <label for="reminder_email_message">{{ 'templates.email.message' | transloco }}</label>
+                </p-floatlabel>
+                <p class="m-0 mt-1 text-xs text-gray-500">{{ 'templates.email.reminderHint' | transloco }}</p>
+              </div>
             </div>
           </p-tabpanel>
         </p-tabpanels>
