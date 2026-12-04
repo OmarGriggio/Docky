@@ -45,7 +45,7 @@
       </div>
 
       @if (current.marksAsSent) {
-        <p class="m-0 text-sm text-gray-600">{{ 'documents.email.marksAsSent' | transloco }}</p>
+        <p class="m-0 text-sm text-gray-600">{{ (current.locksDocument ? 'documents.email.marksAsSent' : 'documents.email.marksQuoteAsSent') | transloco }}</p>
       }
       <p class="m-0 text-xs text-gray-500">
         {{ 'documents.email.replyHint' | transloco }}

@@ -20,6 +20,8 @@ export interface DocumentEmailDraft {
   message: string;
   attachmentName: string;
   marksAsSent: boolean;
+  // An invoice can't be changed once sent; a quote sent stays editable.
+  locksDocument: boolean;
   sentInWindow: number;
   dailyLimit: number;
   trial: boolean;
