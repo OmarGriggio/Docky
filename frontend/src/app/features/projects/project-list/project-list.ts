@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { BulkArchiveBarComponent } from '../../../shared/components/bulk-archive-bar/bulk-archive-bar';
 import { PermissionService } from '../../../shared/services/permission.service';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -34,7 +35,7 @@ import { NotificationService } from '../../../shared/services/notification.servi
 @Component({
   selector: 'app-project-list',
   standalone: true,
-  imports: [ListToolbarComponent, RouterLink, TableModule, TagModule, Menu, Button, Dialog, InputText, Select, DatePicker, FormsModule, SectionDatePipe, ProjectForm, ProjectAttachments, ConfirmDialogComponent, DocumentLedger, TranslocoPipe],
+  imports: [ListToolbarComponent, RouterLink, TableModule, TagModule, Menu, Button, Dialog, InputText, Select, DatePicker, FormsModule, SectionDatePipe, ProjectForm, ProjectAttachments, ConfirmDialogComponent, BulkArchiveBarComponent, DocumentLedger, TranslocoPipe],
   templateUrl: './project-list.html'
 })
 export class ProjectListComponent implements OnInit {
@@ -63,6 +64,14 @@ export class ProjectListComponent implements OnInit {
   private projectDocuments = signal<Document[]>([]);
   private addresses = signal<Address[]>([]);
   showArchived = signal(false);
+
+  // The toolbar's ☑ button: the checkbox column shown (off by default).
+  selecting = signal(false);
+  // The rows ticked for "Archiver (n)" / "Restaurer (n)" (app-bulk-archive-bar)
+  // - emptied on every reload.
+  selected = signal<Project[]>([]);
+  archiveOne = (project: Project) => this.projectService.archiveProject(project.id);
+  unarchiveOne = (project: Project) => this.projectService.unarchiveProject(project.id);
 
   // The toolbar's search box - matches any column of the table (name,
   // client, quote number, location, date, type, status), each typed word
@@ -204,9 +213,10 @@ export class ProjectListComponent implements OnInit {
     });
   }
 
-  private loadProjects(): void {
+  loadProjects(): void {
     this.projectService.getProjects(this.showArchived()).subscribe({
       next: data => {
+        this.selected.set([]);
         this.projects.set(data);
       },
       error: err => {

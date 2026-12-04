@@ -3,6 +3,9 @@
      dialog/form below still exist, just unreachable from this page,
      should a manual-creation need come back later. -->
 <app-list-toolbar
+  [selectable]="canWrite() && !isMobile()"
+  [selecting]="selecting()"
+  (selectingChange)="selecting.set($event); selected.set([])"
   [title]="'nav.projects' | transloco"
   [(search)]="search"
   [showArchived]="showArchived()"
@@ -62,13 +65,20 @@
     }
   </div>
 } @else {
+  @if (canWrite()) {
+    <app-bulk-archive-bar [active]="selecting()" [(selection)]="selected" [archive]="archiveOne" [unarchive]="unarchiveOne" source="project-list" (changed)="loadProjects()" />
+  }
   <p-table
     [value]="filteredProjects()" dataKey="id" showGridlines size="small" [tableStyle]="{ 'min-width': '50rem' }"
     editMode="row"
     [expandedRowKeys]="expandedRowKeys"
+    [selection]="selected()" (selectionChange)="selected.set($event)"
   >
     <ng-template #header>
       <tr>
+        @if (canWrite() && selecting()) {
+          <th class="w-10"><p-tableHeaderCheckbox /></th>
+        }
         <th style="width: 3rem"></th>
         <th>{{ 'projects.columnName' | transloco }}</th>
         <th>{{ 'projects.columnClient' | transloco }}</th>
@@ -86,12 +96,15 @@
   
     <ng-template #emptymessage>
       <tr>
-        <td colspan="10" class="text-center text-gray-500">{{ (search().trim() ? 'projects.noSearchResults' : 'projects.noProjects') | transloco }}</td>
+        <td colspan="11" class="text-center text-gray-500">{{ (search().trim() ? 'projects.noSearchResults' : 'projects.noProjects') | transloco }}</td>
       </tr>
     </ng-template>
   
     <ng-template #body let-project let-editing="editing" let-rowIndex="rowIndex">
       <tr [pEditableRow]="project">
+        @if (canWrite() && selecting()) {
+          <td><p-tableCheckbox [value]="project" /></td>
+        }
         <td>
           <p-button
             type="button" [text]="true" size="small"
@@ -191,7 +204,7 @@
   
     <ng-template #expandedrow let-project>
       <tr>
-        <td colspan="10">
+        <td colspan="11">
           <app-document-ledger [documentId]="project.document_id" [columns]="1" />
         </td>
       </tr>
