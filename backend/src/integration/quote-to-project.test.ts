@@ -51,6 +51,14 @@ describe("accepting a quote", () => {
     expect(ledger.amount_excl_vat).toBe(80 + 99 + 50);
   });
 
+  it("gives the chantier its quote's discount - the final invoice starts with it", async () => {
+    const quote = await createDocument(token, "QUOTE", clientId, { discount: 7.5 });
+    await saveContent(token, quote.id, [sectionOf("Travaux", [{}])]).expect(200);
+    await accept(quote.id).expect(200);
+    const [project] = await findProjectsOfQuote(token, quote.number);
+    expect(project).toMatchObject({ quote_discount: 7.5, quote_template_id: quote.template_id });
+  });
+
   it("freezes the accepted quote: no second accept, no edit, no status change", async () => {
     const quote = await createDocument(token, "QUOTE", clientId);
     await accept(quote.id).expect(200);

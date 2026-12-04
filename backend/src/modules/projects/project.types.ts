@@ -37,6 +37,9 @@ export interface ProjectListItem extends ProjectWithType {
   // That quote's template - its final invoice starts from it, like its
   // deposits (null: none, the default template then).
   quote_template_id: number | null;
+  // That quote's discount % - "Facturer" starts the final invoice with it,
+  // still editable (null: no quote).
+  quote_discount: number | null;
 }
 
 export interface CreateProjectData {
