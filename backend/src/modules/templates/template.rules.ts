@@ -115,13 +115,16 @@ export const normalizeTemplateData = (data: Partial<Record<keyof TemplateData, u
 };
 
 /**
- * A quote's payment terms: frozen with its look once it left DRAFT - a
- * template edited later never rewrites a quote the client already holds -
- * its template's as they are now while it's a draft (or frozen before they
- * were frozen with it).
+ * A quote's payment terms: its own, typed on the form like an invoice's
+ * (since 1.11.1). Left blank - a quote made before it had any - its
+ * template's: frozen with its look once it left DRAFT - a template edited
+ * later never rewrites a quote the client already holds - as they are now
+ * while it's a draft (or frozen before they were frozen with it).
  */
-export const quotePaymentTermsOf = (frozen: FrozenTemplateStyle | null, template: Pick<Template, "payment_terms">): string | null =>
-  frozen && "payment_terms" in frozen ? frozen.payment_terms ?? null : template.payment_terms;
+export const quotePaymentTermsOf = (
+  own: string | null | undefined, frozen: FrozenTemplateStyle | null, template: Pick<Template, "payment_terms">
+): string | null =>
+  own?.trim() ? own : frozen && "payment_terms" in frozen ? frozen.payment_terms ?? null : template.payment_terms;
 
 /** The look a template gives a document - what's frozen on it once it's sent. */
 export const styleOf = (template: Pick<Template, keyof TemplateStyle>): TemplateStyle => ({

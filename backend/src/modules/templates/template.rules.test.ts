@@ -80,14 +80,20 @@ describe("documentStyleOf", () => {
 describe("quotePaymentTermsOf", () => {
   const template = { payment_terms: "10 jours net" };
 
-  it("is the template's while the quote is a draft, or was frozen before its terms were", () => {
-    expect(quotePaymentTermsOf(null, template)).toBe("10 jours net");
-    expect(quotePaymentTermsOf({ layout: "CLASSIC" }, template)).toBe("10 jours net");
+  it("is the quote's own when it has any, whatever its template or what was frozen", () => {
+    expect(quotePaymentTermsOf("Acompte de 30 % à la commande", null, template)).toBe("Acompte de 30 % à la commande");
+    expect(quotePaymentTermsOf("60 jours net", { layout: "CLASSIC", payment_terms: "30 jours net" }, template)).toBe("60 jours net");
   });
 
-  it("is what the quote was sent with, whatever its template says now", () => {
-    expect(quotePaymentTermsOf({ layout: "CLASSIC", payment_terms: "30 jours net" }, template)).toBe("30 jours net");
-    expect(quotePaymentTermsOf({ layout: "CLASSIC", payment_terms: null }, template)).toBeNull();
+  it("is the template's while a quote without its own is a draft, or was frozen before its terms were", () => {
+    expect(quotePaymentTermsOf(null, null, template)).toBe("10 jours net");
+    expect(quotePaymentTermsOf("  ", null, template)).toBe("10 jours net");
+    expect(quotePaymentTermsOf("", { layout: "CLASSIC" }, template)).toBe("10 jours net");
+  });
+
+  it("is what a quote without its own was sent with, whatever its template says now", () => {
+    expect(quotePaymentTermsOf(null, { layout: "CLASSIC", payment_terms: "30 jours net" }, template)).toBe("30 jours net");
+    expect(quotePaymentTermsOf(null, { layout: "CLASSIC", payment_terms: null }, template)).toBeNull();
   });
 });
 
