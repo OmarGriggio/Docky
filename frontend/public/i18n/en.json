@@ -649,6 +649,31 @@
       "missing": "Payment date to fill in",
       "edit": "Change the payment date",
       "saved": "Payment date saved."
+    },
+    "email": {
+      "title": "Send by e-mail",
+      "to": "Recipient",
+      "noClientEmail": "This client has no e-mail address stored: type one in.",
+      "subject": "Subject",
+      "message": "Message",
+      "copyToMe": "Send me a copy",
+      "marksAsSent": "This draft will be marked as Sent and can no longer be changed.",
+      "replyHint": "Your client gets it in your company's name, and their replies go to your company's e-mail.",
+      "count": "{{sent}} / {{limit}} e-mails sent in the last 24 hours.",
+      "history": "Already sent",
+      "send": "Send",
+      "sent": "E-mail sent to {{to}}.",
+      "demo": "Sending e-mails is switched off in the demo.",
+      "saveFirst": "Save the document first: it's the saved version that goes by e-mail.",
+      "errors": {
+        "EMAIL_TRIAL_LIMIT": "During the free trial, you can send 5 e-mails a day. Subscribe to send more.",
+        "EMAIL_DAILY_LIMIT": "You've reached the limit of 15 e-mails a day. Try again later.",
+        "EMAIL_SEND_FAILED": "The e-mail couldn't be sent. Try again in a moment.",
+        "EMAIL_RECIPIENT_INVALID": "Type one valid e-mail address.",
+        "EMAIL_CONTENT_REQUIRED": "The subject and the message are required.",
+        "EMAIL_CONTENT_TOO_LONG": "The subject or the message is too long.",
+        "DOCUMENT_NOT_EMAILABLE": "This document can't be sent: it's archived, cancelled or rejected."
+      }
     }
   },
   "dashboard": {

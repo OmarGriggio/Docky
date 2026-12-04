@@ -649,6 +649,31 @@
       "missing": "Date de paiement à renseigner",
       "edit": "Modifier la date de paiement",
       "saved": "Date de paiement enregistrée."
+    },
+    "email": {
+      "title": "Envoyer par e-mail",
+      "to": "Destinataire",
+      "noClientEmail": "Ce client n'a pas d'e-mail enregistré : saisis l'adresse.",
+      "subject": "Objet",
+      "message": "Message",
+      "copyToMe": "M'envoyer une copie",
+      "marksAsSent": "Ce brouillon passera au statut « Envoyée » et ne sera plus modifiable.",
+      "replyHint": "Ton client le reçoit au nom de ton entreprise, ses réponses arrivent à l'e-mail de ton entreprise.",
+      "count": "{{sent}} / {{limit}} e-mails envoyés ces dernières 24 heures.",
+      "history": "Déjà envoyé",
+      "send": "Envoyer",
+      "sent": "E-mail envoyé à {{to}}.",
+      "demo": "L'envoi d'e-mails est désactivé dans la démo.",
+      "saveFirst": "Enregistre d'abord le document : c'est sa version enregistrée qui part par e-mail.",
+      "errors": {
+        "EMAIL_TRIAL_LIMIT": "Pendant l'essai gratuit, tu peux envoyer 5 e-mails par jour. Abonne-toi pour en envoyer plus.",
+        "EMAIL_DAILY_LIMIT": "Tu as atteint la limite de 15 e-mails par jour. Réessaie plus tard.",
+        "EMAIL_SEND_FAILED": "L'e-mail n'a pas pu être envoyé. Réessaie dans un moment.",
+        "EMAIL_RECIPIENT_INVALID": "Saisis une seule adresse e-mail valide.",
+        "EMAIL_CONTENT_REQUIRED": "L'objet et le message sont obligatoires.",
+        "EMAIL_CONTENT_TOO_LONG": "L'objet ou le message est trop long.",
+        "DOCUMENT_NOT_EMAILABLE": "Ce document ne peut pas être envoyé : il est archivé, annulé ou refusé."
+      }
     }
   },
   "dashboard": {
