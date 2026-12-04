@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   assertUnderDailyLimit, attachmentNameOf, defaultEmailTexts, emailContentOf, emailTextsOf, isEmailable, isReminderEmailable,
-  messageToHtml, reminderLevelOf, senderNameOf,
+  messageToHtml, reminderLevelOf, senderNameOf, assertUnderTrialGlobalLimit, TRIAL_EMAILS_GLOBAL_DAILY_LIMIT,
 } from "./document-email";
 
 describe("isEmailable", () => {
@@ -118,6 +118,17 @@ describe("senderNameOf", () => {
     expect(senderNameOf("Dupont Sàrl")).toBe("Dupont Sàrl via Docky");
     expect(senderNameOf("  ")).toBe("Docky");
     expect(senderNameOf(null)).toBe("Docky");
-    expect(senderNameOf("Evil <a@b.ch>\r\nBcc")).toBe("Evil a@b.ch Bcc via Docky");
+    expect(senderNameOf("Evil <a@b.ch>\r\nBcc")).toBe("Evil a b.ch Bcc via Docky");
+  });
+
+  it("never shows an address of its own - a trial named after a bank's support address", () => {
+    expect(senderNameOf("support@ubs.com")).toBe("support ubs.com via Docky");
+  });
+});
+
+describe("assertUnderTrialGlobalLimit", () => {
+  it("refuses once every trial together has sent the global cap", () => {
+    expect(() => assertUnderTrialGlobalLimit(TRIAL_EMAILS_GLOBAL_DAILY_LIMIT - 1)).not.toThrow();
+    expect(() => assertUnderTrialGlobalLimit(TRIAL_EMAILS_GLOBAL_DAILY_LIMIT)).toThrow(expect.objectContaining({ statusCode: 429, code: "EMAIL_TRIAL_GLOBAL_LIMIT" }));
   });
 });

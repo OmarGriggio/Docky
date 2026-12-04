@@ -4,9 +4,12 @@ import { DocumentEmail } from "./document_email.types";
 
 // The company's subscription, its row locked until the transaction ends: two
 // e-mails sent at the same moment count one after the other, never both
-// under the limit.
+// under the limit. FOR NO KEY UPDATE, not FOR UPDATE: held while the PDF is
+// printed and the SMTP server answers, a FOR UPDATE would also block every
+// insert referencing the company (a line, a client - their foreign key
+// check) and deadlock with a document's content being saved meanwhile.
 export const getCompanySubscriptionForUpdateFromDB = async (company_id: number): Promise<SubscriptionStatus | null> => {
-  const result = await db().query("SELECT subscription_status FROM companies WHERE id = $1 FOR UPDATE", [company_id]);
+  const result = await db().query("SELECT subscription_status FROM companies WHERE id = $1 FOR NO KEY UPDATE", [company_id]);
   return result.rows[0]?.subscription_status ?? null;
 };
 
@@ -25,6 +28,19 @@ export const insertDocumentEmailInDB = async (
     "INSERT INTO document_emails (company_id, document_id, sent_by, recipient, subject, reminder_level) VALUES ($1, $2, $3, $4, $5, $6)",
     [company_id, document_id, sent_by, recipient, subject, reminder_level]
   );
+};
+
+// Every trial's e-mails together since `since` - the global cap
+// (TRIAL_EMAILS_GLOBAL_DAILY_LIMIT). Not locked across companies: two trials
+// sending at the same moment can pass it by one, harmless for a cap.
+export const countTrialEmailsSinceInDB = async (since: Date): Promise<number> => {
+  const result = await db().query(
+    `SELECT COUNT(*)::int AS count FROM document_emails e
+     JOIN companies c ON c.id = e.company_id
+     WHERE c.subscription_status = 'TRIAL' AND e.sent_at > $1`,
+    [since]
+  );
+  return result.rows[0].count;
 };
 
 // A document's sending history, the latest first, with who sent each.

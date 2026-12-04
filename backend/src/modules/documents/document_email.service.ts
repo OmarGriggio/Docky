@@ -16,14 +16,15 @@ import { generateInvoicePdfServ, generateQuotePdfServ, generateReminderPdfServ }
 import { templateOfDocumentServ } from "../templates/template.service";
 import { reminderToPrintServ } from "../reminders/reminder.service";
 import {
-  assertUnderDailyLimit, attachmentNameOf, EMAIL_DAILY_LIMITS, EMAIL_LIMIT_WINDOW_MS, EmailReminderLevel,
+  assertUnderDailyLimit, assertUnderTrialGlobalLimit, attachmentNameOf, EMAIL_DAILY_LIMITS, EMAIL_LIMIT_WINDOW_MS, EmailReminderLevel,
   emailContentOf, emailTextsOf, isEmailable, isReminderEmailable, messageToHtml, reminderLevelOf, senderNameOf,
 } from "./document-email";
 import {
-  countDocumentEmailsSinceInDB, getCompanySubscriptionForUpdateFromDB, getDocumentEmailsFromDB, insertDocumentEmailInDB,
+  countDocumentEmailsSinceInDB, countTrialEmailsSinceInDB, getCompanySubscriptionForUpdateFromDB, getDocumentEmailsFromDB, insertDocumentEmailInDB,
 } from "./document_email.repository";
 import { DocumentEmail, DocumentEmailDraft, SendDocumentEmailRequest } from "./document_email.types";
 import { recordServerErrorServ } from "../error-log/error_log.service";
+import { notifyDiscord } from "../../shared/notifications/discord";
 
 // Sending a quote, an invoice or one of its payment reminders to the client
 // by e-mail, its PDF attached (see zz_docs/features/document-emails.md).
@@ -67,6 +68,26 @@ const loadEmailSource = async (id: number, company_id: number, level: EmailRemin
 
 const windowStart = (now: Date) => new Date(now.getTime() - EMAIL_LIMIT_WINDOW_MS);
 
+// The SMTP server refusing, carried out of the transaction: recorded once
+// it's rolled back - recorded inside, the record would be rolled back too.
+class EmailSendFailure extends Error {
+  constructor(public readonly cause: unknown) {
+    super("The e-mail couldn't be sent");
+  }
+}
+
+// The trials' global cap reached: Discord told, at most once an hour - it
+// may be someone using trials to send spam, or just a busy day.
+const GLOBAL_CAP_ALERT_INTERVAL_MS = 60 * 60 * 1000;
+let lastGlobalCapAlert = 0;
+const alertTrialGlobalCap = (): void => {
+  const now = Date.now();
+  if (now - lastGlobalCapAlert >= GLOBAL_CAP_ALERT_INTERVAL_MS) {
+    lastGlobalCapAlert = now;
+    notifyDiscord("📧 **Plafond global des e-mails d'essai atteint** - les essais ne peuvent plus envoyer de documents pour l'instant. Vérifier qui envoie quoi (document_emails).");
+  }
+};
+
 /** A document's e-mails, the latest first - the form shows the last one, the dialogs all of them. */
 export const getDocumentEmailsServ = async (id: number, company_id: number): Promise<DocumentEmail[]> =>
   getDocumentEmailsFromDB(id, company_id);
@@ -82,6 +103,7 @@ export const getDocumentEmailDraftServ = async (id: number, company_id: number, 
     message: fillPlaceholders(texts.message, values),
     attachmentName,
     marksAsSent: level === null,
+    locksDocument: level === null && document.type === "INVOICE",
     sentInWindow: await countDocumentEmailsSinceInDB(company_id, windowStart(new Date())),
     dailyLimit: EMAIL_DAILY_LIMITS[status],
     trial: status === "TRIAL",
@@ -110,12 +132,40 @@ export const sendDocumentEmailServ = async (
   // reference), the e-mail sent, then recorded. The e-mail can't be sent
   // (the SMTP server, a PDF the company's profile can't make yet): nothing
   // stays - the draft is still a draft, nothing counted.
-  return await withTransaction(async () => {
+  try {
+    return await sendInTransaction(id, company_id, sender, { to, subject, message, level, copyToMe: request.copyToMe === true });
+  } catch (error) {
+    if (error instanceof EmailSendFailure) {
+      // Recorded (Paramètres > Erreurs, Discord) - an expired mailbox
+      // password would otherwise only show as a message to the user.
+      await recordServerErrorServ(error.cause, { location: "document e-mail", company_id, user_id: sender.userId });
+      throw new AppError("The e-mail couldn't be sent", 502, "EMAIL_SEND_FAILED");
+    }
+    throw error;
+  }
+};
+
+const sendInTransaction = async (
+  id: number,
+  company_id: number,
+  sender: { userId: number; email: string },
+  { to, subject, message, level, copyToMe }: { to: string; subject: string; message: string; level: EmailReminderLevel | null; copyToMe: boolean }
+) =>
+  withTransaction(async () => {
     const status = await getCompanySubscriptionForUpdateFromDB(company_id);
     if (!status) {
       throw new NotFoundError("Company not found");
     }
-    assertUnderDailyLimit(status, await countDocumentEmailsSinceInDB(company_id, windowStart(new Date())));
+    const since = windowStart(new Date());
+    assertUnderDailyLimit(status, await countDocumentEmailsSinceInDB(company_id, since));
+    if (status === "TRIAL") {
+      try {
+        assertUnderTrialGlobalLimit(await countTrialEmailsSinceInDB(since));
+      } catch (error) {
+        alertTrialGlobalCap();
+        throw error;
+      }
+    }
 
     const { document, company, attachmentName } = await loadEmailSource(id, company_id, level);
     if (level === null) {
@@ -136,16 +186,12 @@ export const sendDocumentEmailServ = async (
         fromName: senderNameOf(company.name),
         // The company's own e-mail, its user's when it has none.
         replyTo: normalizeEmailAddress(company.email) ?? sender.email,
-        bcc: request.copyToMe === true ? sender.email : undefined,
+        bcc: copyToMe ? sender.email : undefined,
         attachments: [{ filename: attachmentName, content: Buffer.from(pdf) }],
       });
     } catch (error) {
-      // Recorded (Paramètres > Erreurs, Discord) - an expired mailbox
-      // password would otherwise only show as a message to the user.
-      void recordServerErrorServ(error, { location: "document e-mail", company_id, user_id: sender.userId });
-      throw new AppError("The e-mail couldn't be sent", 502, "EMAIL_SEND_FAILED");
+      throw new EmailSendFailure(error);
     }
     await insertDocumentEmailInDB(company_id, id, sender.userId, to, subject, level);
     return { status: level === null ? "SENT" : document.status, history: await getDocumentEmailsFromDB(id, company_id) };
   });
-};

@@ -107,6 +107,18 @@ export const clientImportWriteRateLimiter = rateLimit({
   message: { message: "Too many imports, please try again later" },
 });
 
+// Sending a document by e-mail (POST /document/:id/email): the daily limit
+// only counts what went out - this caps the attempts (each locks the
+// company and prints a PDF), refused ones included.
+export const documentEmailRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  limit: 30, // 30 attempts per company per 15 minutes
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => `company:${req.user.company_id}`,
+  message: { message: "Too many e-mails, please try again later" },
+});
+
 // The template editor's live preview (POST /template/:id/preview): a whole
 // PDF built on every call, fonts embedded - the editor asks at most every
 // 600 ms while typing, so a busy afternoon stays far under this; a script

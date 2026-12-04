@@ -44,6 +44,7 @@ describe("document e-mails", () => {
       subject: `Facture ${created.number}`,
       attachmentName: `Facture ${created.number}.pdf`,
       marksAsSent: true,
+      locksDocument: true,
       dailyLimit: 15,
       trial: false,
       history: [],
@@ -142,6 +143,26 @@ describe("document e-mails", () => {
     expect((await api().get(`/document/${created.id}/email`).set(auth(other.token)).expect(200)).body.history).toEqual([]);
   });
 
+  it("keeps the draft a draft when the SMTP server fails, and records the failure", async () => {
+    const created = await invoice();
+    // A server (APP_URL) without SMTP_HOST: sendEmail throws, like a
+    // mailbox whose password expired.
+    process.env.APP_URL = "https://app.example.ch";
+    try {
+      expect((await send(created.id).expect(502)).body.code).toBe("EMAIL_SEND_FAILED");
+    } finally {
+      delete process.env.APP_URL;
+    }
+    expect(await statusOf(created.id)).toBe("DRAFT");
+    expect((await draftOf(created.id).expect(200)).body.history).toEqual([]);
+    // Recorded once the transaction is rolled back - not rolled back with it.
+    const recorded = await db().query(
+      "SELECT occurrences FROM error_groups WHERE location = 'document e-mail' AND last_company_id = $1",
+      [companyId]
+    );
+    expect(recorded.rows).toHaveLength(1);
+  });
+
   it("is the admin's only, and another company's document is a 404", async () => {
     const created = await invoice();
     const employee = await login(await createUser(companyId, "USER"));
@@ -183,6 +204,33 @@ describe("document e-mails", () => {
     );
     await sendTrial(200);
     expect((await sendTrial(429)).body.code).toBe("EMAIL_DAILY_LIMIT");
+  });
+
+  it("stops every trial once trials together reach the global cap - never a paying company", async () => {
+    // Another trial's 50 e-mails in the last 24 hours.
+    const busy = await createCompanyWithAdmin();
+    await db().query("UPDATE companies SET subscription_status = 'TRIAL', trial_ends_at = now() + interval '10 days' WHERE id = $1", [busy.companyId]);
+    const busyClient = await createClient(busy.token);
+    const busyQuote = await createDocument(busy.token, "QUOTE", busyClient.id);
+    await db().query(
+      "INSERT INTO document_emails (company_id, document_id, recipient, subject, sent_at) SELECT $1::int, $2::int, 'x@y.ch', 'Offre', now() - interval '1 hour' FROM generate_series(1, 50)",
+      [busy.companyId, busyQuote.id]
+    );
+    try {
+      const trial = await createCompanyWithAdmin();
+      await db().query("UPDATE companies SET subscription_status = 'TRIAL', trial_ends_at = now() + interval '10 days' WHERE id = $1", [trial.companyId]);
+      const trialClient = await createClient(trial.token);
+      const quote = await createDocument(trial.token, "QUOTE", trialClient.id);
+      const refused = await api().post(`/document/${quote.id}/email`).set(auth(trial.token))
+        .send({ to: trialClient.email, subject: "Offre", message: "Bonjour" }).expect(429);
+      expect(refused.body.code).toBe("EMAIL_TRIAL_GLOBAL_LIMIT");
+      expect((await api().get(`/document/${quote.id}`).set(auth(trial.token)).expect(200)).body.status).toBe("DRAFT");
+
+      const paying = await createDocument(token, "QUOTE", client.id);
+      await send(paying.id).expect(200);
+    } finally {
+      await db().query("DELETE FROM document_emails WHERE company_id = $1", [busy.companyId]);
+    }
   });
 
   it("never sends from the public demo company", async () => {

@@ -3,6 +3,7 @@ import { createDocument, updateDocument, archiveDocument, unarchiveDocument, get
 import { authenticate } from "../../shared/middlewares/auth.middleware";
 import { documentFromParam, requireDocumentPermission, requireDocumentTypePermission, requirePermission } from "../permissions/permission.middleware";
 import { requireRole } from "../../shared/middlewares/role.middleware";
+import { documentEmailRateLimiter } from "../../shared/middlewares/rate-limit.middleware";
 import { getDocumentEmailDraft, getDocumentEmails, sendDocumentEmail } from "./document_email.controller";
 
 const router = Router();
@@ -48,6 +49,6 @@ router.get("/:id/emails", readDocument, getDocumentEmails);
 
 router.get("/:id/email", sendsEmails, getDocumentEmailDraft);
 
-router.post("/:id/email", sendsEmails, sendDocumentEmail);
+router.post("/:id/email", sendsEmails, documentEmailRateLimiter, sendDocumentEmail);
 
 export default router;

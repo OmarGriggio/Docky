@@ -20,6 +20,8 @@ export interface DocumentEmailDraft {
   attachmentName: string;
   // Whether sending it turns a draft into a sent document.
   marksAsSent: boolean;
+  // Whether it can't be changed once sent - an invoice; a quote sent stays editable.
+  locksDocument: boolean;
   sentInWindow: number;
   dailyLimit: number;
   trial: boolean;

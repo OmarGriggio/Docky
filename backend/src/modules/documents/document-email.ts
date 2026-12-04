@@ -15,6 +15,12 @@ export const EMAIL_DAILY_LIMITS: Record<SubscriptionStatus, number> = { TRIAL: 5
 
 export const EMAIL_LIMIT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
+// Every trial together, in the same 24 hours: anyone can open a trial, so
+// many trials opened at once to send phishing through docky-app.ch would
+// each stay under their own 5 - this caps them all (decided 2026-12-04). A
+// paying company isn't counted nor stopped by it.
+export const TRIAL_EMAILS_GLOBAL_DAILY_LIMIT = 50;
+
 export const SUBJECT_MAX_LENGTH = 200;
 export const MESSAGE_MAX_LENGTH = 5000;
 
@@ -54,6 +60,13 @@ export const assertUnderDailyLimit = (status: SubscriptionStatus, sentInWindow: 
     throw status === "TRIAL"
       ? new AppError("The free trial sends at most 5 e-mails a day", 429, "EMAIL_TRIAL_LIMIT")
       : new AppError("At most 15 e-mails a day", 429, "EMAIL_DAILY_LIMIT");
+  }
+};
+
+/** Every trial's e-mails together past the global cap - a 429 until the oldest leave the 24 hours. */
+export const assertUnderTrialGlobalLimit = (sentByTrialsInWindow: number): void => {
+  if (sentByTrialsInWindow >= TRIAL_EMAILS_GLOBAL_DAILY_LIMIT) {
+    throw new AppError("Free trials together have reached their e-mails for today", 429, "EMAIL_TRIAL_GLOBAL_LIMIT");
   }
 };
 
@@ -186,6 +199,6 @@ export const messageToHtml = (message: string): string =>
 
 /** The name the e-mail comes from: "Dupont Sàrl via Docky" - only the company's name, never an address of its own. */
 export const senderNameOf = (companyName: string | null | undefined): string => {
-  const name = (companyName ?? "").replace(/[\r\n"<>]/g, " ").replace(/\s+/g, " ").trim();
+  const name = (companyName ?? "").replace(/[\r\n"<>@]/g, " ").replace(/\s+/g, " ").trim();
   return name ? `${name} via Docky` : "Docky";
 };
